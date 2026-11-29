@@ -28,7 +28,10 @@
     },
     "today": "Aujourd'hui",
     "tomorrow": "Demain",
-    "overdueOn": "En retard · {date}",
+    "urgency": {
+      "overdue": "En retard",
+      "today": "Aujourd'hui"
+    },
     "inProgress": "En cours",
     "markDone": "Marquer « {title} » comme faite",
     "reopen": "Rouvrir « {title} »",
@@ -48,7 +51,6 @@
     "dueDate": "Échéance",
     "status": "Statut",
     "origin": "Ajoutée",
-    "overdue": "en retard",
     "markDone": "Marquer comme faite",
     "reopen": "Rouvrir",
     "start": "Commencer",

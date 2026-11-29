@@ -33,7 +33,18 @@ function groupOf(dueDate: string, today: string, in7Days: string): DueGroup {
   return "later";
 }
 
-const byDueDate = (a: Task, b: Task) => a.dueDate.localeCompare(b.dueDate) || a.createdAt.localeCompare(b.createdAt);
+/** An urgency worth a badge on the task itself (US-4.2), whatever the view. */
+export type Urgency = "overdue" | "today";
+
+/** "overdue" or "today" for an unfinished task, null otherwise (a finished task is never urgent). */
+export function urgencyOf(task: Pick<Task, "status" | "dueDate">, today: string): Urgency | null {
+  if (task.status === "done") return null;
+  if (task.dueDate < today) return "overdue";
+  if (task.dueDate === today) return "today";
+  return null;
+}
+
+const byDueDate =(a: Task, b: Task) => a.dueDate.localeCompare(b.dueDate) || a.createdAt.localeCompare(b.createdAt);
 
 /** Splits tasks into urgency groups (each sorted by due date); finished tasks go apart in "done". */
 export function groupByDueDate(tasks: Task[], today: string): GroupedTasks {
