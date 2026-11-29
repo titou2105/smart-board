@@ -4,6 +4,7 @@
 > for whatever is missing (title, description, due date) before filing a complete card.
 
 **[Live demo →](https://smart-board-puce.vercel.app)** · no sign-up, sample data, your changes stay in your browser.
+· **[Product cockpit →](https://titou2105.github.io/smart-board/cockpit/)**
 
 ![Smart Board, light theme](docs/screenshots/board-light.png)
 
@@ -119,9 +120,11 @@ to `data/tasks.json` (git-ignored).
 The project is run like a product, with a vision, milestones, epics and user stories, and one branch and
 pull request per story.
 
+- **[Product cockpit →](https://titou2105.github.io/smart-board/cockpit/)**: vision, milestones, backlog,
+  decisions and risks on one page (in French), regenerated from the backlog on every change.
 - Vision: [`docs/product.md`](docs/product.md) (in French)
-- Backlog: [`docs/cockpit/backlog.json`](docs/cockpit/backlog.json)
+- Backlog: [`docs/cockpit/backlog.json`](docs/cockpit/backlog.json) (source of truth for the cockpit)
 - Technical decisions: [`docs/decisions.md`](docs/decisions.md)
 
-**Roadmap**: capture via Claude Code ✅ · usable app online (in progress) · cloud storage and in-app assistant ·
+**Roadmap**: capture via Claude Code ✅ · usable app online ✅ · cloud storage and in-app assistant (in progress) ·
 first integrations (email, calendar).
