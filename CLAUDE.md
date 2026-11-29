@@ -53,8 +53,8 @@ Voir `.env.example`. Copier en `.env.local`. Ne jamais commiter `.env.local`.
 
 ## Où on en est
 <!-- Remplacé (pas complété) en fin de session, 5 lignes maximum : date — état actuel — prochaine étape — blocages -->
-2026-11-29 — M1 et M2 livrés, M3 entamé : US-4.1 (supprimer une tâche, avec confirmation) faite (16/30 US). Démo : https://smart-board-puce.vercel.app
-Prochaine étape : US-4.2 (repérer les urgences). À découper avant de les commencer : US-6.1, US-8.1, US-8.2.
+2026-11-29 — M1 et M2 livrés, M3 entamé : US-4.2 (badges « En retard » / « Aujourd'hui ») faite sur sa branche, PR à ouvrir (17/30 US). Démo : https://smart-board-puce.vercel.app
+Prochaine étape : US-4.3 (cockpit public). À découper avant de les commencer : US-6.1, US-8.1, US-8.2.
 Blocages : aucun.
 
 ## Décisions
