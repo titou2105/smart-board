@@ -53,6 +53,10 @@
     "reopen": "Reopen",
     "start": "Start",
     "tomorrow": "Tomorrow",
+    "delete": "Delete",
+    "deleteConfirm": "Delete this task? This cannot be undone.",
+    "deleteCancel": "Cancel",
+    "deleteFailed": "The task could not be deleted.",
     "statuses": {
       "todo": "To do",
       "in_progress": "In progress",

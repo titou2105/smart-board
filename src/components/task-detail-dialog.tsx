@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
-import { postponeToTomorrow, setTaskStatus, updateTaskFields } from "@/app/[locale]/actions";
+import { deleteTask, postponeToTomorrow, setTaskStatus, updateTaskFields } from "@/app/[locale]/actions";
 import { TaskForm, type TaskFormLabels } from "@/components/task-form";
 import type { TaskStatus } from "@/core/task";
 import { cn } from "@/lib/utils";
@@ -34,6 +34,10 @@ export interface TaskDetailLabels {
   start: string;
   tomorrow: string;
   edit: string;
+  delete: string;
+  deleteConfirm: string;
+  deleteCancel: string;
+  deleteFailed: string;
   form: TaskFormLabels;
 }
 
@@ -57,6 +61,9 @@ export function TaskDetailDialog({ task, closeHref, labels }: { task: TaskDetail
   // "Modifier" swaps the detail for the form (US-2.6); saving or cancelling swaps back.
   const [editing, setEditing] = useState(false);
   const stopEditing = useCallback(() => setEditing(false), []);
+  // "Supprimer" first asks for a confirmation inside the sheet (US-4.1); nothing is deleted before.
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const [deleteFailed, setDeleteFailed] = useState(false);
   // The server action receives the task id first, then the form state and data.
   const saveFields = useMemo(() => updateTaskFields.bind(null, task.id), [task.id]);
 
@@ -68,10 +75,11 @@ export function TaskDetailDialog({ task, closeHref, labels }: { task: TaskDetail
   // Closing (Escape, ✕, click outside, or after an action) removes ?task= from the URL.
   const onClose = () => router.replace(closeHref, { scroll: false });
 
-  function run(action: () => Promise<{ ok: boolean }>) {
+  function run(action: () => Promise<{ ok: boolean }>, onFailure?: () => void) {
     startTransition(async () => {
       const result = await action();
       if (result.ok) dialogRef.current?.close();
+      else onFailure?.();
     });
   }
 
@@ -161,7 +169,42 @@ export function TaskDetailDialog({ task, closeHref, labels }: { task: TaskDetail
           <button type="button" disabled={pending} onClick={() => setEditing(true)} className={cn(BUTTON, "bg-secondary")}>
             {labels.edit}
           </button>
+          {!confirmingDelete && (
+            <button type="button" disabled={pending} onClick={() => setConfirmingDelete(true)} className={cn(BUTTON, "bg-secondary text-destructive")}>
+              {labels.delete}
+            </button>
+          )}
         </div>
+
+        {confirmingDelete && (
+          // role="alert": a screen reader reads the question as soon as it appears.
+          <div role="alert" className="flex flex-col gap-3 rounded-md border border-destructive p-3">
+            <p className="font-medium">{labels.deleteConfirm}</p>
+            {deleteFailed && <p className="text-sm text-destructive">{labels.deleteFailed}</p>}
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                disabled={pending}
+                onClick={() => run(() => deleteTask(task.id), () => setDeleteFailed(true))}
+                className={cn(BUTTON, "bg-destructive text-destructive-foreground")}
+              >
+                {labels.delete}
+              </button>
+              <button
+                type="button"
+                disabled={pending}
+                autoFocus
+                onClick={() => {
+                  setConfirmingDelete(false);
+                  setDeleteFailed(false);
+                }}
+                className={cn(BUTTON, "bg-secondary")}
+              >
+                {labels.deleteCancel}
+              </button>
+            </div>
+          </div>
+        )}
         </>
         )}
       </div>
