@@ -397,7 +397,7 @@
       "epic": "E4",
       "title": "Synchroniser le backlog avec GitHub Issues",
       "size": "S",
-      "status": "todo",
+      "status": "in_progress",
       "story": "En tant que porteur du projet, je veux que les US de backlog.json apparaissent en Issues, afin de les suivre aussi sur GitHub.",
       "criteria": [
         "Un script crée ou met à jour les Issues à partir du JSON (le JSON reste la source de vérité)."
