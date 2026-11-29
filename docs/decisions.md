@@ -51,3 +51,7 @@
   sans pistage, strictement nécessaire au service demandé (comme un panier d'achat), donc exempté selon la CNIL ;
   une ligne l'explique sous la démo. Pourquoi un cookie plutôt que `localStorage` : l'affichage est fait côté serveur,
   les écrans ne changent pas. Liste d'exemple datée par rapport au jour de la visite, pour que la démo ne vieillisse pas.
+- 2026-11-29 — Cockpit public (US-4.3) : GitHub Pages publie le dossier `docs/` de `main`
+  (https://titou2105.github.io/smart-board/cockpit/). Pourquoi pas Vercel : la doc produit reste séparée de l'app,
+  et le cockpit en ligne se met à jour tout seul à chaque fusion, sans copie à faire. `docs/.nojekyll` pour que
+  GitHub serve les fichiers tels quels.
