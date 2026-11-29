@@ -373,7 +373,7 @@
       "epic": "E4",
       "title": "Repérer les urgences",
       "size": "S",
-      "status": "todo",
+      "status": "in_progress",
       "story": "En tant qu'utilisateur, je veux un signal visuel sur les tâches en retard ou dues aujourd'hui, afin de ne rien rater.",
       "criteria": [
         "Un badge « En retard » ou « Aujourd'hui » s'affiche sur les tâches non terminées concernées."
