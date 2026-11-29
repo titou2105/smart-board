@@ -103,6 +103,18 @@ describe("createDemoRepository", () => {
     expect(later.find((task) => task.id === "t1")?.title).toBe("Appeler le plombier");
   });
 
+  it("deletes a task in the visitor's own list only, down to an empty list", async () => {
+    const alice = createDemoRepository(fakeJar(), () => TODAY, () => "en");
+    const bob = createDemoRepository(fakeJar(), () => TODAY, () => "en");
+    await alice.delete("t1");
+    expect((await alice.list()).some((task) => task.id === "t1")).toBe(false);
+    expect(await bob.list()).toEqual(buildSampleTasks(TODAY, "en"));
+
+    // An empty list stays empty: it must not bring the sample list back.
+    for (const task of await alice.list()) await alice.delete(task.id);
+    expect(await alice.list()).toEqual([]);
+  });
+
   it(`refuses a new task once the demo holds ${DEMO_MAX_TASKS} tasks`, async () => {
     const repository = createDemoRepository(fakeJar(), () => TODAY, () => "en");
     while ((await repository.list()).length < DEMO_MAX_TASKS) await repository.add(newTask);

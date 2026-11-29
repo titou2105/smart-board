@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addTasks, emptyTaskFile, updateTask, validateTaskFile, type TaskFile } from "./task-file";
+import { addTasks, deleteTask, emptyTaskFile, updateTask, validateTaskFile, type TaskFile } from "./task-file";
 
 const validTask = {
   id: "t1",
@@ -116,6 +116,26 @@ describe("updateTask", () => {
 
   it("rejects an unknown id", () => {
     const result = updateTask(file, "nope", { status: "done" }, now);
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.errors[0]).toContain("nope");
+  });
+});
+
+describe("deleteTask", () => {
+  const other = { ...validTask, id: "t2", title: "Autre tâche" };
+  const file = { schemaVersion: 1, tasks: [validTask, other] } as TaskFile;
+
+  it("removes only the chosen task, without touching the original file", () => {
+    const result = deleteTask(file, "t1");
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.file.tasks).toEqual([other]);
+    expect(result.deleted).toEqual(validTask);
+    expect(file.tasks).toHaveLength(2);
+  });
+
+  it("rejects an unknown id", () => {
+    const result = deleteTask(file, "nope");
     expect(result.ok).toBe(false);
     if (!result.ok) expect(result.errors[0]).toContain("nope");
   });

@@ -66,6 +66,20 @@ describe("createFileRepository.update", () => {
   });
 });
 
+describe("createFileRepository.delete", () => {
+  it("removes the task from the file and refuses an unknown id", async () => {
+    const repository = createFileRepository(join(dir, "delete.json"));
+    const kept = await repository.add({ title: "Garder", description: "x", dueDate: "2026-11-25", source: "manual" });
+    const removed = await repository.add({ title: "Supprimer", description: "y", dueDate: "2026-11-26", source: "manual" });
+
+    await repository.delete(removed.id);
+    expect(await repository.list()).toEqual([kept]);
+
+    await expect(repository.delete("nope")).rejects.toBeInstanceOf(TaskSourceError);
+    expect(await repository.list()).toEqual([kept]);
+  });
+});
+
 describe("createFileRepository.add", () => {
   it("creates the file with a manual task, todo by default", async () => {
     const repository = createFileRepository(join(dir, "add.json"));
