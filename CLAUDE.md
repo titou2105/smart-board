@@ -21,6 +21,7 @@ l'assistant pose les questions qui manquent (titre, description, échéance) et 
 - Tests : `npm test` · Types : `npm run typecheck` · Linter : `npm run lint` · Build : `npm run build`
 - Ajouter un composant shadcn : `npx shadcn@latest add <composant>`
 - Vérifier le fichier de tâches : `npm run tasks:check` (à lancer après chaque écriture dans `data/tasks.json`)
+- Copier le backlog dans GitHub Issues : `npm run issues:sync` (`-- --dry-run` pour simuler) ; relancer après chaque fusion qui touche le backlog
 - Ajouter des tâches : skill `/tache` (`.claude/skills/tache/`), qui appelle `npm run --silent tasks:add` (JSON sur l'entrée standard)
 
 ## Structure
@@ -53,8 +54,8 @@ Voir `.env.example`. Copier en `.env.local`. Ne jamais commiter `.env.local`.
 
 ## Où on en est
 <!-- Remplacé (pas complété) en fin de session, 5 lignes maximum : date — état actuel — prochaine étape — blocages -->
-2026-11-29 — M1 et M2 livrés, M3 en cours : US-4.3 (cockpit public sur GitHub Pages) faite (18/30 US). Démo : https://smart-board-puce.vercel.app · Cockpit : https://titou2105.github.io/smart-board/cockpit/
-Prochaine étape : US-4.4 (synchro GitHub Issues), puis le connecteur mails (US-8.1 → 8.3, D24). À découper avant de les commencer : US-6.1, US-7.2.
+2026-11-29 — M1 et M2 livrés, M3 en cours : US-4.4 faite (backlog miroir dans GitHub Issues, 19/32 US). Démo : https://smart-board-puce.vercel.app · Cockpit : https://titou2105.github.io/smart-board/cockpit/
+Prochaine étape : le connecteur mails, US-8.1 (interface + mails fictifs) puis 8.2 Gmail et 8.3 (D24). À découper avant de les commencer : US-6.1, US-7.2.
 Blocages : aucun.
 
 ## Décisions

@@ -47,91 +47,106 @@
       "id": "E1",
       "milestone": "M1",
       "title": "Capturer ses tâches avec Claude Code",
-      "description": "Dicter une tâche dans Claude Code, être relancé sur ce qui manque, la retrouver dans l'app."
+      "description": "Dicter une tâche dans Claude Code, être relancé sur ce qui manque, la retrouver dans l'app.",
+      "issue": "https://github.com/titou2105/smart-board/issues/22"
     },
     {
       "id": "E2",
       "milestone": "M2",
       "title": "Gérer ses tâches dans l'app",
-      "description": "Atelier UI, ajout et modification à la main."
+      "description": "Atelier UI, ajout et modification à la main.",
+      "issue": "https://github.com/titou2105/smart-board/issues/28"
     },
     {
       "id": "E3",
       "milestone": "M2",
       "title": "Démo en ligne et vitrine",
-      "description": "Une démo publique sur Vercel et un README portfolio."
+      "description": "Une démo publique sur Vercel et un README portfolio.",
+      "issue": "https://github.com/titou2105/smart-board/issues/35"
     },
     {
       "id": "E4",
       "milestone": "M3",
       "title": "Finitions",
-      "description": "Suppression, urgences, cockpit public, synchronisation GitHub Issues."
+      "description": "Suppression, urgences, cockpit public, synchronisation GitHub Issues.",
+      "issue": "https://github.com/titou2105/smart-board/issues/40"
     },
     {
       "id": "E5",
       "milestone": "M3",
       "title": "Mes tâches partout",
-      "description": "Retrouver et ajouter ses tâches depuis le téléphone comme depuis l'ordinateur."
+      "description": "Retrouver et ajouter ses tâches depuis le téléphone comme depuis l'ordinateur.",
+      "issue": "https://github.com/titou2105/smart-board/issues/45"
     },
     {
       "id": "E6",
       "milestone": "M3",
       "title": "L'assistant dans l'app",
-      "description": "La saisie en une phrase, d'abord via Claude Code, puis via l'API Claude."
+      "description": "La saisie en une phrase, d'abord via Claude Code, puis via l'API Claude.",
+      "issue": "https://github.com/titou2105/smart-board/issues/49"
     },
     {
       "id": "E7",
       "milestone": "M4",
       "title": "Boîte de réception",
-      "description": "Rien n'entre dans la liste sans validation."
+      "description": "Rien n'entre dans la liste sans validation.",
+      "issue": "https://github.com/titou2105/smart-board/issues/54"
     },
     {
       "id": "E8",
       "milestone": "M3",
       "title": "Mails perso : connexion",
-      "description": "Lire ma boîte mail perso en lecture seule (Gmail, puis Yahoo), et pouvoir couper l'accès. Le repérage des tâches dans les mails est dans E7 (US-7.2)."
+      "description": "Lire ma boîte mail perso en lecture seule (Gmail, puis Yahoo), et pouvoir couper l'accès. Le repérage des tâches dans les mails est dans E7 (US-7.2).",
+      "issue": "https://github.com/titou2105/smart-board/issues/57"
     },
     {
       "id": "E9",
       "milestone": "LATER",
       "title": "Champs enrichis",
-      "description": "Priorité, projet, sous-tâches, durée (le modèle est prévu pour)."
+      "description": "Priorité, projet, sous-tâches, durée (le modèle est prévu pour).",
+      "issue": "https://github.com/titou2105/smart-board/issues/62"
     },
     {
       "id": "E10",
       "milestone": "LATER",
       "title": "Dictée vocale",
-      "description": "Parler au lieu de taper."
+      "description": "Parler au lieu de taper.",
+      "issue": "https://github.com/titou2105/smart-board/issues/63"
     },
     {
       "id": "E11",
       "milestone": "LATER",
       "title": "« Ma journée »",
-      "description": "L'assistant propose chaque matin 3 tâches à attaquer."
+      "description": "L'assistant propose chaque matin 3 tâches à attaquer.",
+      "issue": "https://github.com/titou2105/smart-board/issues/64"
     },
     {
       "id": "E12",
       "milestone": "LATER",
       "title": "App mobile native",
-      "description": "Expo, en réutilisant src/core/."
+      "description": "Expo, en réutilisant src/core/.",
+      "issue": "https://github.com/titou2105/smart-board/issues/65"
     },
     {
       "id": "E13",
       "milestone": "LATER",
       "title": "Rappels",
-      "description": "Notification avant l'échéance."
+      "description": "Notification avant l'échéance.",
+      "issue": "https://github.com/titou2105/smart-board/issues/66"
     },
     {
       "id": "E14",
       "milestone": "LATER",
       "title": "Agenda",
-      "description": "Synchroniser les échéances, tâches de suivi de réunion."
+      "description": "Synchroniser les échéances, tâches de suivi de réunion.",
+      "issue": "https://github.com/titou2105/smart-board/issues/67"
     },
     {
       "id": "E15",
       "milestone": "LATER",
       "title": "Partage vers Smart Board",
-      "description": "Créer une tâche depuis n'importe quelle app du téléphone."
+      "description": "Créer une tâche depuis n'importe quelle app du téléphone.",
+      "issue": "https://github.com/titou2105/smart-board/issues/68"
     }
   ],
   "stories": [
@@ -148,7 +163,8 @@
         "data/tasks.json est exclu de git ; data/tasks.example.json est versionné.",
         "Une fonction de src/core/ valide le fichier et signale clairement une tâche invalide."
       ],
-      "doneAt": "2026-11-14"
+      "doneAt": "2026-11-14",
+      "issue": "https://github.com/titou2105/smart-board/issues/23"
     },
     {
       "id": "US-1.2",
@@ -163,7 +179,8 @@
         "Claude montre la tâche finale et n'écrit dans data/tasks.json qu'après ma validation."
       ],
       "note": "Skill .claude/skills/tache + script npm run tasks:add. Test d'acceptation de Thomas OK le 2026-11-16 (2 tâches ajoutées). Critère 1 réécrit : questions regroupées en un message plutôt qu'une à la fois, à l'usage c'est ce que Thomas préfère.",
-      "doneAt": "2026-11-16"
+      "doneAt": "2026-11-16",
+      "issue": "https://github.com/titou2105/smart-board/issues/24"
     },
     {
       "id": "US-1.3",
@@ -177,7 +194,8 @@
         "En cas de doute entre plusieurs tâches, Claude demande laquelle."
       ],
       "doneAt": "2026-11-16",
-      "note": "updateTask (src/core) + npm run tasks:update + section « Mettre à jour » du skill /tache. Test d'acceptation de Thomas OK le 2026-11-16 : passeport décalé au 20 nov., inventaire Engie en cours, « Londres » → demande laquelle."
+      "note": "updateTask (src/core) + npm run tasks:update + section « Mettre à jour » du skill /tache. Test d'acceptation de Thomas OK le 2026-11-16 : passeport décalé au 20 nov., inventaire Engie en cours, « Londres » → demande laquelle.",
+      "issue": "https://github.com/titou2105/smart-board/issues/25"
     },
     {
       "id": "US-1.4",
@@ -190,7 +208,8 @@
         "La langue suit celle du navigateur, avec l'anglais par défaut ; tous les textes passent par des fichiers en / fr."
       ],
       "note": "À faire avant US-1.5, pour que chaque écran soit bilingue dès sa livraison (voir DoD).",
-      "doneAt": "2026-11-15"
+      "doneAt": "2026-11-15",
+      "issue": "https://github.com/titou2105/smart-board/issues/26"
     },
     {
       "id": "US-1.5",
@@ -204,7 +223,8 @@
         "Les tâches terminées sont repliées en bas."
       ],
       "note": "Vue provisoire, à revoir lors de l'atelier UI (US-2.1). Les détails techniques d'un fichier invalide ne sont qu'en français (messages de validation de src/core).",
-      "doneAt": "2026-11-15"
+      "doneAt": "2026-11-15",
+      "issue": "https://github.com/titou2105/smart-board/issues/27"
     },
     {
       "id": "US-2.1",
@@ -218,7 +238,8 @@
         "Décision notée dans le CLAUDE.md (vue par défaut, vues secondaires, données affichées)."
       ],
       "doneAt": "2026-11-16",
-      "note": "Prototype cliquable : docs/design/atelier.html (3 directions, 3 accents, clair/sombre, téléphone/ordinateur). Choix : direction A (D14)."
+      "note": "Prototype cliquable : docs/design/atelier.html (3 directions, 3 accents, clair/sombre, téléphone/ordinateur). Choix : direction A (D14).",
+      "issue": "https://github.com/titou2105/smart-board/issues/29"
     },
     {
       "id": "US-2.2",
@@ -234,7 +255,8 @@
         "L'enregistrement est refusé tant qu'un champ obligatoire est vide, avec un message clair.",
         "Une fois enregistrée, la tâche apparaît tout de suite dans le bon groupe d'échéance, avec le statut « à faire ».",
         "Ça marche en mode mock (démo) comme en mode file (vraies tâches)."
-      ]
+      ],
+      "issue": "https://github.com/titou2105/smart-board/issues/30"
     },
     {
       "id": "US-2.3",
@@ -249,7 +271,8 @@
         "Les changements sont écrits dans data/tasks.json (le même fichier que /tache) ; vérifié à 375 px et en large, en clair et en sombre, en FR et en EN."
       ],
       "note": "Découpée le 2026-11-16 : la correction du titre, de la description et de l'échéance passe dans l'US-2.6. Fenêtre <dialog> native (sans dépendance), tâche ouverte dans l'adresse (?task=), filtre conservé.",
-      "doneAt": "2026-11-16"
+      "doneAt": "2026-11-16",
+      "issue": "https://github.com/titou2105/smart-board/issues/31"
     },
     {
       "id": "US-2.4",
@@ -265,7 +288,8 @@
         "Aucune couleur en dur dans le code des écrans (recherche #rrggbb, rgb(, bg-[#)."
       ],
       "note": "Débloque US-2.5. Thème généré (src/app/theme.css), Inter, next-themes (suit le système, sans bouton). Vérifié à 375 px et en large, clair et sombre.",
-      "doneAt": "2026-11-16"
+      "doneAt": "2026-11-16",
+      "issue": "https://github.com/titou2105/smart-board/issues/32"
     },
     {
       "id": "US-2.5",
@@ -281,7 +305,8 @@
         "Vérifié à 375 px et en large, en clair et en sombre ; textes en anglais et en français."
       ],
       "note": "Remplace la vue provisoire de l'US-1.5. Bilan lundi-dimanche (D22). Cocher passe par une Server Action et TaskRepository.update. La description et l'ajout restent pour les US-2.3 et US-2.2. En mode mock, les changements vivent en mémoire jusqu'à l'US-3.2.",
-      "doneAt": "2026-11-16"
+      "doneAt": "2026-11-16",
+      "issue": "https://github.com/titou2105/smart-board/issues/33"
     },
     {
       "id": "US-2.6",
@@ -296,7 +321,8 @@
         "Les changements sont écrits dans data/tasks.json."
       ],
       "note": "Validation par champ dans src/core/task-validation.ts (codes traduits à l'écran), formulaire réutilisable src/components/task-form.tsx (servira à l'US-2.2), sélecteur de date natif, revalidation côté serveur.",
-      "doneAt": "2026-11-18"
+      "doneAt": "2026-11-18",
+      "issue": "https://github.com/titou2105/smart-board/issues/34"
     },
     {
       "id": "US-3.1",
@@ -310,7 +336,8 @@
         "Chaque push sur main met à jour la démo automatiquement."
       ],
       "note": "Démo : https://smart-board-puce.vercel.app (compte Vercel Hobby titou2105, app GitHub Vercel limitée au dépôt smart-board). Aucune variable d'environnement : DATA_PROVIDER=mock par défaut. Les changements faits sur la démo restent en mémoire du serveur jusqu'à l'US-3.2.",
-      "doneAt": "2026-11-19"
+      "doneAt": "2026-11-19",
+      "issue": "https://github.com/titou2105/smart-board/issues/36"
     },
     {
       "id": "US-3.2",
@@ -327,7 +354,8 @@
         "Les changements tiennent après un rechargement de la page.",
         "Le cookie est conforme (CNIL) : propriétaire, sans pistage, strictement nécessaire au service demandé, durée limitée ; une ligne d'information l'explique sous la démo."
       ],
-      "note": "Stockage dans un cookie compressé (environ 4 Ko), démo plafonnée à 25 tâches. Le lien web / mobile par compte utilisateur relève de l'US-5.2 (connexion par lien magique) et de l'US-5.1 (Supabase)."
+      "note": "Stockage dans un cookie compressé (environ 4 Ko), démo plafonnée à 25 tâches. Le lien web / mobile par compte utilisateur relève de l'US-5.2 (connexion par lien magique) et de l'US-5.1 (Supabase).",
+      "issue": "https://github.com/titou2105/smart-board/issues/37"
     },
     {
       "id": "US-3.3",
@@ -340,7 +368,8 @@
       "criteria": [
         "README en anglais avec pitch, lien de démo, captures ou GIF, stack, lancement en local.",
         "La capture via Claude Code est expliquée (c'est un point original du projet)."
-      ]
+      ],
+      "issue": "https://github.com/titou2105/smart-board/issues/38"
     },
     {
       "id": "US-3.4",
@@ -354,7 +383,8 @@
         "Les tâches d'exemple s'affichent dans la langue de l'interface (anglais ou français), pour un nouveau visiteur comme après « Réinitialiser ».",
         "Les tâches que le visiteur a déjà modifiées ne changent pas de langue (elles sont à lui).",
         "Aucune tâche d'exemple ne dévoile d'information personnelle (projet de mobilité)."
-      ]
+      ],
+      "issue": "https://github.com/titou2105/smart-board/issues/39"
     },
     {
       "id": "US-4.1",
@@ -366,7 +396,8 @@
       "story": "En tant qu'utilisateur, je veux supprimer une tâche devenue inutile, afin de garder une liste propre.",
       "criteria": [
         "Une confirmation est demandée avant la suppression."
-      ]
+      ],
+      "issue": "https://github.com/titou2105/smart-board/issues/41"
     },
     {
       "id": "US-4.2",
@@ -378,7 +409,8 @@
       "story": "En tant qu'utilisateur, je veux un signal visuel sur les tâches en retard ou dues aujourd'hui, afin de ne rien rater.",
       "criteria": [
         "Un badge « En retard » ou « Aujourd'hui » s'affiche sur les tâches non terminées concernées."
-      ]
+      ],
+      "issue": "https://github.com/titou2105/smart-board/issues/42"
     },
     {
       "id": "US-4.3",
@@ -390,19 +422,22 @@
       "story": "En tant que recruteur, je veux voir la vision et le backlog du projet, afin de constater la démarche produit.",
       "criteria": [
         "Le cockpit et la vision sont accessibles en ligne depuis le README."
-      ]
+      ],
+      "issue": "https://github.com/titou2105/smart-board/issues/43"
     },
     {
       "id": "US-4.4",
       "epic": "E4",
       "title": "Synchroniser le backlog avec GitHub Issues",
       "size": "S",
-      "status": "in_progress",
+      "status": "done",
+      "doneAt": "2026-11-29",
       "story": "En tant que porteur du projet, je veux que les US de backlog.json apparaissent en Issues, afin de les suivre aussi sur GitHub.",
       "criteria": [
         "Un script crée ou met à jour les Issues à partir du JSON (le JSON reste la source de vérité)."
       ],
-      "note": "Réutiliser le script de PreDriver Coach. Nécessite le dépôt GitHub."
+      "note": "npm run issues:sync (-- --dry-run pour simuler). À relancer après chaque fusion qui touche le backlog.",
+      "issue": "https://github.com/titou2105/smart-board/issues/44"
     },
     {
       "id": "US-8.1",
@@ -417,7 +452,8 @@
         "MAIL_PROVIDER=mock|gmail|yahoo choisit l'implémentation ; mock par défaut, et toujours en démo.",
         "Tests de l'implémentation mock."
       ],
-      "note": "Découpée le 2026-11-29 (D24). Aucune dépendance."
+      "note": "Découpée le 2026-11-29 (D24). Aucune dépendance.",
+      "issue": "https://github.com/titou2105/smart-board/issues/58"
     },
     {
       "id": "US-8.2",
@@ -432,7 +468,8 @@
         "Le jeton est gardé côté serveur dans un fichier local ignoré par git (puis dans Supabase avec US-5.1) ; jamais envoyé au navigateur.",
         "Le .env.example documente les variables Google sans valeur réelle."
       ],
-      "note": "Gratuit en mode « Testing » de Google (ton compte comme testeur) ; il faut se reconnecter tous les 7 jours tant que l'app n'est pas vérifiée par Google. Tourne en local d'abord, pas sur la démo."
+      "note": "Gratuit en mode « Testing » de Google (ton compte comme testeur) ; il faut se reconnecter tous les 7 jours tant que l'app n'est pas vérifiée par Google. Tourne en local d'abord, pas sur la démo.",
+      "issue": "https://github.com/titou2105/smart-board/issues/59"
     },
     {
       "id": "US-8.3",
@@ -443,7 +480,8 @@
       "story": "En tant qu'utilisateur, je veux déconnecter ma boîte mail en un clic, afin de garder le contrôle sur mes données.",
       "criteria": [
         "La déconnexion révoque l'accès et supprime les jetons stockés."
-      ]
+      ],
+      "issue": "https://github.com/titou2105/smart-board/issues/60"
     },
     {
       "id": "US-5.1",
@@ -456,7 +494,8 @@
         "Implémentation Supabase (offre gratuite) de TaskRepository ; les écrans ne changent pas.",
         "Un script importe une fois les tâches de data/tasks.json.",
         "/tache écrit dans Supabase."
-      ]
+      ],
+      "issue": "https://github.com/titou2105/smart-board/issues/46"
     },
     {
       "id": "US-5.2",
@@ -469,7 +508,8 @@
         "Connexion Supabase Auth par lien magique, sans mot de passe.",
         "Chaque utilisateur ne voit que ses propres tâches (règles de sécurité côté base).",
         "La démo publique reste accessible sans compte, sur des données fictives."
-      ]
+      ],
+      "issue": "https://github.com/titou2105/smart-board/issues/47"
     },
     {
       "id": "US-5.3",
@@ -481,7 +521,8 @@
       "criteria": [
         "L'app s'installe sur l'écran d'accueil du téléphone (web app installable).",
         "L'ajout manuel est confortable sur petit écran."
-      ]
+      ],
+      "issue": "https://github.com/titou2105/smart-board/issues/48"
     },
     {
       "id": "US-6.1",
@@ -494,7 +535,8 @@
         "Sur l'ordinateur, l'assistant passe par Claude Code (claude -p, abonnement) ; en démo, par le mock.",
         "La réponse respecte le contrat AssistantTurn de src/core/assistant.ts."
       ],
-      "note": "Socle déjà en place : findMissingFields et l'assistant mock, testés."
+      "note": "Socle déjà en place : findMissingFields et l'assistant mock, testés.",
+      "issue": "https://github.com/titou2105/smart-board/issues/50"
     },
     {
       "id": "US-6.2",
@@ -505,7 +547,8 @@
       "story": "En tant qu'utilisateur, je veux que l'assistant me demande ce qui manque puis me montre la tâche, afin de ne rien enregistrer d'incomplet ou de faux.",
       "criteria": [
         "Une question par champ manquant ; je peux abandonner à tout moment ; rien n'est créé sans validation."
-      ]
+      ],
+      "issue": "https://github.com/titou2105/smart-board/issues/51"
     },
     {
       "id": "US-6.3",
@@ -518,7 +561,8 @@
         "LLM_PROVIDER=claude utilise l'API côté serveur ; la clé n'est jamais envoyée au navigateur.",
         "Un plafond d'appels par jour évite toute mauvaise surprise sur la facture."
       ],
-      "note": "⚠️ L'API Claude est payante à l'usage (quelques centimes par mois avec un petit modèle et un plafond)."
+      "note": "⚠️ L'API Claude est payante à l'usage (quelques centimes par mois avec un petit modèle et un plafond).",
+      "issue": "https://github.com/titou2105/smart-board/issues/52"
     },
     {
       "id": "US-6.4",
@@ -529,7 +573,8 @@
       "story": "En tant que porteur du projet, je veux un jeu de 20 phrases avec le résultat attendu, afin de mesurer la qualité de l'assistant à chaque changement.",
       "criteria": [
         "Un script affiche le taux de champs correctement extraits."
-      ]
+      ],
+      "issue": "https://github.com/titou2105/smart-board/issues/53"
     },
     {
       "id": "US-8.4",
@@ -541,7 +586,8 @@
       "criteria": [
         "Implémentation yahoo de MailReader, mêmes garanties que Gmail : lecture seule, OAuth, aucun mot de passe stocké."
       ],
-      "note": "⚠️ À vérifier avant de commencer : Yahoo ouvre-t-il encore la lecture des mails en OAuth aux petits développeurs ? Sinon, revoir D16 (le mot de passe d'application contredit le critère « aucun mot de passe stocké »)."
+      "note": "⚠️ À vérifier avant de commencer : Yahoo ouvre-t-il encore la lecture des mails en OAuth aux petits développeurs ? Sinon, revoir D16 (le mot de passe d'application contredit le critère « aucun mot de passe stocké »).",
+      "issue": "https://github.com/titou2105/smart-board/issues/61"
     },
     {
       "id": "US-7.1",
@@ -552,7 +598,8 @@
       "story": "En tant qu'utilisateur, je veux voir les tâches proposées et les accepter, modifier ou rejeter, afin que rien n'entre dans ma liste sans mon accord.",
       "criteria": [
         "Une tâche acceptée passe dans la liste avec sa source ; une tâche rejetée disparaît."
-      ]
+      ],
+      "issue": "https://github.com/titou2105/smart-board/issues/55"
     },
     {
       "id": "US-7.2",
@@ -565,7 +612,8 @@
         "Chaque proposition arrive dans la boîte de réception avec un lien vers le mail d'origine.",
         "Seuls le titre, un résumé et le lien sont conservés, pas le contenu complet du mail."
       ],
-      "note": "Ex-US-8.2, déplacée dans E7 (D24). Dépend de US-8.2 (Gmail), US-6.3 (API Claude) et US-7.1 (boîte de réception). Peut se prototyper avant, sur les mails fictifs de US-8.1."
+      "note": "Ex-US-8.2, déplacée dans E7 (D24). Dépend de US-8.2 (Gmail), US-6.3 (API Claude) et US-7.1 (boîte de réception). Peut se prototyper avant, sur les mails fictifs de US-8.1.",
+      "issue": "https://github.com/titou2105/smart-board/issues/56"
     }
   ],
   "decisions": [
