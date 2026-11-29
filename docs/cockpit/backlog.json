@@ -508,7 +508,7 @@
       "criteria": [
         "Connexion sécurisée (OAuth), lecture seule, aucun mot de passe stocké par l'app."
       ],
-      "note": "⚠️ Fournisseur à confirmer (Gmail, Outlook…) : les API diffèrent."
+      "note": "Fournisseurs : Yahoo et Gmail, deux implémentations derrière la même interface (D16). À découper avant de commencer."
     },
     {
       "id": "US-8.2",
