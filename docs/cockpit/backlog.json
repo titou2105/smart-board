@@ -24,14 +24,14 @@
       "id": "M3",
       "title": "Partout, avec l'assistant",
       "goal": "Tâches dans le cloud, ajout depuis le téléphone, assistant dans l'app.",
-      "estimate": "~19 sessions",
+      "estimate": "~25 sessions",
       "targetDate": "2027-02-07"
     },
     {
       "id": "M4",
       "title": "Premières intégrations",
       "goal": "Boîte de réception + mails perso.",
-      "estimate": "~9 sessions",
+      "estimate": "~5 sessions",
       "targetDate": "2027-02-28"
     },
     {
@@ -87,9 +87,9 @@
     },
     {
       "id": "E8",
-      "milestone": "M4",
-      "title": "Mails perso",
-      "description": "Repérer les mails qui demandent une action et proposer une tâche."
+      "milestone": "M3",
+      "title": "Mails perso : connexion",
+      "description": "Lire ma boîte mail perso en lecture seule (Gmail, puis Yahoo), et pouvoir couper l'accès. Le repérage des tâches dans les mails est dans E7 (US-7.2)."
     },
     {
       "id": "E9",
@@ -405,6 +405,47 @@
       "note": "Réutiliser le script de PreDriver Coach. Nécessite le dépôt GitHub."
     },
     {
+      "id": "US-8.1",
+      "epic": "E8",
+      "title": "Lire des mails (interface et mails fictifs)",
+      "size": "S",
+      "status": "todo",
+      "story": "En tant que porteur du projet, je veux une interface unique de lecture des mails avec une version fictive, afin de construire la suite sans dépendre d'un fournisseur.",
+      "criteria": [
+        "Interface MailReader dans src/core/ : lister les mails récents (expéditeur, objet, date, extrait, lien vers le mail d'origine).",
+        "Implémentation mock avec une vingtaine de mails fictifs réalistes dans src/mocks/ (dont certains qui demandent une action).",
+        "MAIL_PROVIDER=mock|gmail|yahoo choisit l'implémentation ; mock par défaut, et toujours en démo.",
+        "Tests de l'implémentation mock."
+      ],
+      "note": "Découpée le 2026-11-29 (D24). Aucune dépendance."
+    },
+    {
+      "id": "US-8.2",
+      "epic": "E8",
+      "title": "Connecter Gmail en lecture seule",
+      "size": "M",
+      "status": "todo",
+      "story": "En tant qu'utilisateur, je veux connecter ma boîte Gmail en lecture seule, afin que l'assistant puisse y repérer des tâches.",
+      "criteria": [
+        "Connexion OAuth Google avec le seul droit de lecture (gmail.readonly) ; aucun mot de passe stocké par l'app.",
+        "Implémentation gmail de MailReader : un script liste mes 20 derniers mails dans le terminal.",
+        "Le jeton est gardé côté serveur dans un fichier local ignoré par git (puis dans Supabase avec US-5.1) ; jamais envoyé au navigateur.",
+        "Le .env.example documente les variables Google sans valeur réelle."
+      ],
+      "note": "Gratuit en mode « Testing » de Google (ton compte comme testeur) ; il faut se reconnecter tous les 7 jours tant que l'app n'est pas vérifiée par Google. Tourne en local d'abord, pas sur la démo."
+    },
+    {
+      "id": "US-8.3",
+      "epic": "E8",
+      "title": "Couper la connexion",
+      "size": "S",
+      "status": "todo",
+      "story": "En tant qu'utilisateur, je veux déconnecter ma boîte mail en un clic, afin de garder le contrôle sur mes données.",
+      "criteria": [
+        "La déconnexion révoque l'accès et supprime les jetons stockés."
+      ]
+    },
+    {
       "id": "US-5.1",
       "epic": "E5",
       "title": "Mes tâches dans le cloud",
@@ -491,6 +532,18 @@
       ]
     },
     {
+      "id": "US-8.4",
+      "epic": "E8",
+      "title": "Connecter Yahoo en lecture seule",
+      "size": "M",
+      "status": "todo",
+      "story": "En tant qu'utilisateur, je veux connecter aussi ma boîte Yahoo en lecture seule, afin que l'assistant y repère des tâches comme dans Gmail.",
+      "criteria": [
+        "Implémentation yahoo de MailReader, mêmes garanties que Gmail : lecture seule, OAuth, aucun mot de passe stocké."
+      ],
+      "note": "⚠️ À vérifier avant de commencer : Yahoo ouvre-t-il encore la lecture des mails en OAuth aux petits développeurs ? Sinon, revoir D16 (le mot de passe d'application contredit le critère « aucun mot de passe stocké »)."
+    },
+    {
       "id": "US-7.1",
       "epic": "E7",
       "title": "Valider les tâches proposées",
@@ -502,20 +555,8 @@
       ]
     },
     {
-      "id": "US-8.1",
-      "epic": "E8",
-      "title": "Connecter ma boîte mail perso",
-      "size": "L",
-      "status": "todo",
-      "story": "En tant qu'utilisateur, je veux connecter ma boîte mail perso en lecture seule, afin que l'assistant puisse y repérer des tâches.",
-      "criteria": [
-        "Connexion sécurisée (OAuth), lecture seule, aucun mot de passe stocké par l'app."
-      ],
-      "note": "Fournisseurs : Yahoo et Gmail, deux implémentations derrière la même interface (D16). À découper avant de commencer."
-    },
-    {
-      "id": "US-8.2",
-      "epic": "E8",
+      "id": "US-7.2",
+      "epic": "E7",
       "title": "Repérer les mails qui demandent une action",
       "size": "L",
       "status": "todo",
@@ -523,18 +564,8 @@
       "criteria": [
         "Chaque proposition arrive dans la boîte de réception avec un lien vers le mail d'origine.",
         "Seuls le titre, un résumé et le lien sont conservés, pas le contenu complet du mail."
-      ]
-    },
-    {
-      "id": "US-8.3",
-      "epic": "E8",
-      "title": "Couper la connexion",
-      "size": "S",
-      "status": "todo",
-      "story": "En tant qu'utilisateur, je veux déconnecter ma boîte mail en un clic, afin de garder le contrôle sur mes données.",
-      "criteria": [
-        "La déconnexion révoque l'accès et supprime les jetons stockés."
-      ]
+      ],
+      "note": "Ex-US-8.2, déplacée dans E7 (D24). Dépend de US-8.2 (Gmail), US-6.3 (API Claude) et US-7.1 (boîte de réception). Peut se prototyper avant, sur les mails fictifs de US-8.1."
     }
   ],
   "decisions": [
@@ -681,7 +712,9 @@
       "question": "Quel fournisseur de mail perso ? Les API diffèrent.",
       "decision": "Yahoo et Gmail : deux implémentations derrière la même interface de lecture des mails.",
       "related": [
-        "US-8.1"
+        "US-8.1",
+        "US-8.2",
+        "US-8.4"
       ]
     },
     {
@@ -756,6 +789,18 @@
         "US-3.2",
         "US-3.3",
         "US-3.4"
+      ]
+    },
+    {
+      "id": "D24",
+      "status": "decided",
+      "date": "2026-11-29",
+      "question": "Comment accélérer sur le connecteur mails ?",
+      "decision": "US-8.1 (L) découpée : interface + mails fictifs (US-8.1), Gmail (US-8.2), couper la connexion (US-8.3), Yahoo (US-8.4, après vérification de l'accès OAuth). E8 passe en M3, juste après US-4.4 ; Yahoo en fin de M3. Le repérage des mails à action devient US-7.2 (E7, M4), car il dépend de l'assistant et de la boîte de réception.",
+      "related": [
+        "E7",
+        "E8",
+        "US-7.2"
       ]
     }
   ],

@@ -54,7 +54,7 @@ Voir `.env.example`. Copier en `.env.local`. Ne jamais commiter `.env.local`.
 ## Où on en est
 <!-- Remplacé (pas complété) en fin de session, 5 lignes maximum : date — état actuel — prochaine étape — blocages -->
 2026-11-29 — M1 et M2 livrés, M3 en cours : US-4.3 (cockpit public sur GitHub Pages) faite (18/30 US). Démo : https://smart-board-puce.vercel.app · Cockpit : https://titou2105.github.io/smart-board/cockpit/
-Prochaine étape : US-4.4 (synchro GitHub Issues). À découper avant de les commencer : US-6.1, US-8.1, US-8.2.
+Prochaine étape : US-4.4 (synchro GitHub Issues), puis le connecteur mails (US-8.1 → 8.3, D24). À découper avant de les commencer : US-6.1, US-7.2.
 Blocages : aucun.
 
 ## Décisions
