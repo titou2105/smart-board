@@ -3,7 +3,7 @@
   "project": {
     "name": "Smart Board",
     "tagline": "« Dis-le, c'est rangé. » Une to-do où l'assistant te pose les questions qui manquent.",
-    "updatedAt": "2026-11-26"
+    "updatedAt": "2026-11-29"
   },
   "milestones": [
     {
@@ -361,7 +361,7 @@
       "epic": "E4",
       "title": "Supprimer une tâche",
       "size": "S",
-      "status": "todo",
+      "status": "in_progress",
       "story": "En tant qu'utilisateur, je veux supprimer une tâche devenue inutile, afin de garder une liste propre.",
       "criteria": [
         "Une confirmation est demandée avant la suppression."
