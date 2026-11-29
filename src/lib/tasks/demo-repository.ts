@@ -1,4 +1,4 @@
-import { addTasks, CURRENT_SCHEMA_VERSION, updateTask, type TaskFile } from "@/core/task-file";
+import { addTasks, CURRENT_SCHEMA_VERSION, deleteTask, updateTask, type TaskFile } from "@/core/task-file";
 import { TaskSourceError, type TaskRepository } from "@/core/task-repository";
 import type { Locale } from "@/i18n/routing";
 import { buildSampleTasks } from "@/mocks/tasks";
@@ -56,6 +56,11 @@ export function createDemoRepository(
       if (!result.ok) throw new TaskSourceError("La tâche n'a pas été ajoutée.", result.errors);
       await save(result.file);
       return result.added[0];
+    },
+    async delete(id) {
+      const result = deleteTask(await load(), id);
+      if (!result.ok) throw new TaskSourceError("La tâche n'a pas été supprimée.", result.errors);
+      await save(result.file);
     },
   };
 }

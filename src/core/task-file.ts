@@ -162,3 +162,15 @@ export function updateTask(file: TaskFile, id: string, changes: TaskChanges, now
   const result = validateTaskFile({ ...file, tasks });
   return result.ok ? { ok: true, file: result.file, before, after } : result;
 }
+
+export type DeleteTaskResult = { ok: true; file: TaskFile; deleted: Task } | { ok: false; errors: string[] };
+
+/**
+ * Removes one task for good, without mutating the file (US-4.1).
+ * The screen asks for a confirmation first: there is no undo.
+ */
+export function deleteTask(file: TaskFile, id: string): DeleteTaskResult {
+  const deleted = file.tasks.find((task) => task.id === id);
+  if (!deleted) return { ok: false, errors: [`Aucune tâche avec l'id « ${id} ».`] };
+  return { ok: true, file: { ...file, tasks: file.tasks.filter((task) => task.id !== id) }, deleted };
+}

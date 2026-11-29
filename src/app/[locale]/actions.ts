@@ -95,6 +95,18 @@ export async function createTask(_previous: TaskFormState, formData: FormData): 
   return { status: "saved", savedAt: Date.now() };
 }
 
+/** "Supprimer", once confirmed in the task detail (US-4.1). There is no undo. */
+export async function deleteTask(id: string): Promise<{ ok: boolean }> {
+  if (typeof id !== "string" || !id.trim()) return { ok: false };
+  try {
+    await getTaskRepository().delete(id);
+  } catch {
+    return { ok: false };
+  }
+  refresh();
+  return { ok: true };
+}
+
 /** "Demain": moves the due date to tomorrow, in Paris time (US-2.3). */
 export async function postponeToTomorrow(id: string): Promise<{ ok: boolean }> {
   return applyChange(id, { dueDate: addDays(todayIn(APP_TIME_ZONE), 1) });

@@ -278,6 +278,10 @@ async function TaskDetail({ task, today, closeHref }: { task: Task; today: strin
     start: d("start"),
     tomorrow: d("tomorrow"),
     edit: d("edit"),
+    delete: d("delete"),
+    deleteConfirm: d("deleteConfirm"),
+    deleteCancel: d("deleteCancel"),
+    deleteFailed: d("deleteFailed"),
     form: formLabels(f),
   };
   return <TaskDetailDialog task={view} closeHref={hrefString(closeHref)} labels={labels} />;

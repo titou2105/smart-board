@@ -53,6 +53,10 @@
     "reopen": "Rouvrir",
     "start": "Commencer",
     "tomorrow": "Demain",
+    "delete": "Supprimer",
+    "deleteConfirm": "Supprimer cette tâche ? C'est définitif.",
+    "deleteCancel": "Annuler",
+    "deleteFailed": "La tâche n'a pas pu être supprimée.",
     "statuses": {
       "todo": "À faire",
       "in_progress": "En cours",
