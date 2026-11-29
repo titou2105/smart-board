@@ -385,7 +385,7 @@
       "epic": "E4",
       "title": "Cockpit public",
       "size": "S",
-      "status": "todo",
+      "status": "in_progress",
       "story": "En tant que recruteur, je veux voir la vision et le backlog du projet, afin de constater la démarche produit.",
       "criteria": [
         "Le cockpit et la vision sont accessibles en ligne depuis le README."
