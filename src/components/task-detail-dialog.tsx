@@ -4,6 +4,8 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { deleteTask, postponeToTomorrow, setTaskStatus, updateTaskFields } from "@/app/[locale]/actions";
 import { TaskForm, type TaskFormLabels } from "@/components/task-form";
+import { UrgencyBadge } from "@/components/urgency-badge";
+import type { Urgency } from "@/core/due-groups";
 import type { TaskStatus } from "@/core/task";
 import { cn } from "@/lib/utils";
 
@@ -16,7 +18,7 @@ export interface TaskDetailView {
   dueDate: string;
   status: TaskStatus;
   dueLong: string;
-  overdue: boolean;
+  urgency: Urgency | null;
   statusLabel: string;
   originLabel: string;
   categoryLabel: string | null;
@@ -28,7 +30,7 @@ export interface TaskDetailLabels {
   dueDate: string;
   status: string;
   origin: string;
-  overdue: string;
+  urgency: Record<Urgency, string>;
   markDone: string;
   reopen: string;
   start: string;
@@ -125,9 +127,9 @@ export function TaskDetailDialog({ task, closeHref, labels }: { task: TaskDetail
           </div>
           <div>
             <dt className="text-xs font-semibold tracking-[.06em] text-muted-foreground uppercase">{labels.dueDate}</dt>
-            <dd className={cn("mt-1", task.overdue && "font-medium text-destructive")}>
-              {task.dueLong}
-              {task.overdue && ` · ${labels.overdue}`}
+            <dd className="mt-1 flex flex-wrap items-center gap-2">
+              <span className={cn(task.urgency === "overdue" && "font-medium text-destructive")}>{task.dueLong}</span>
+              {task.urgency && <UrgencyBadge urgency={task.urgency} label={labels.urgency[task.urgency]} />}
             </dd>
           </div>
           <div>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addDays, groupByDueDate, todayIn } from "./due-groups";
+import { addDays, groupByDueDate, todayIn, urgencyOf } from "./due-groups";
 import type { Task } from "./task";
 
 function task(id: string, dueDate: string, status: Task["status"] = "todo"): Task {
@@ -46,6 +46,24 @@ describe("groupByDueDate", () => {
     const groups = groupByDueDate([task("finished", "2026-11-01", "done"), task("doing", "2026-11-01", "in_progress")], today);
     expect(ids(groups.done)).toEqual(["finished"]);
     expect(ids(groups.overdue)).toEqual(["doing"]);
+  });
+});
+
+describe("urgencyOf", () => {
+  const today = "2026-11-15";
+
+  it("flags unfinished tasks that are overdue or due today", () => {
+    expect(urgencyOf(task("late", "2026-11-14"), today)).toBe("overdue");
+    expect(urgencyOf(task("now", "2026-11-15", "in_progress"), today)).toBe("today");
+  });
+
+  it("leaves future tasks alone", () => {
+    expect(urgencyOf(task("tomorrow", "2026-11-16"), today)).toBeNull();
+  });
+
+  it("never flags a finished task, even an overdue one", () => {
+    expect(urgencyOf(task("finished", "2026-11-01", "done"), today)).toBeNull();
+    expect(urgencyOf(task("finishedToday", "2026-11-15", "done"), today)).toBeNull();
   });
 });
 

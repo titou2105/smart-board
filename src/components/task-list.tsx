@@ -5,7 +5,8 @@ import { CheckButton } from "@/components/check-button";
 import { AddTaskDialog } from "@/components/add-task-dialog";
 import { TaskDetailDialog, type TaskDetailLabels, type TaskDetailView } from "@/components/task-detail-dialog";
 import type { TaskFormLabels } from "@/components/task-form";
-import { addDays, APP_TIME_ZONE, DUE_GROUPS, groupByDueDate, todayIn, type DueGroup } from "@/core/due-groups";
+import { addDays, APP_TIME_ZONE, DUE_GROUPS, groupByDueDate, todayIn, urgencyOf, type DueGroup } from "@/core/due-groups";
+import { UrgencyBadge } from "@/components/urgency-badge";
 import type { Task } from "@/core/task";
 import { TaskSourceError } from "@/core/task-repository";
 import {
@@ -106,7 +107,7 @@ function AddTaskLink({ filter, t }: { filter: CategoryFilter; t: T }) {
 async function TaskRow({ task, today, showDate, openHref, t }: { task: Task; today: string; showDate: boolean; openHref: ReturnType<typeof listHref>; t: T }) {
   const format = await getFormatter();
   const done = task.status === "done";
-  const overdue = !done && task.dueDate < today;
+  const urgency = urgencyOf(task, today);
   // dueDate is a calendar day: format it in UTC so it never shifts by a day.
   const shortDate = format.dateTime(new Date(task.dueDate + "T00:00:00Z"), {
     weekday: "short",
@@ -134,11 +135,10 @@ async function TaskRow({ task, today, showDate, openHref, t }: { task: Task; tod
       >
         <p className={cn("font-medium", done && "text-muted-foreground line-through")}>{task.title}</p>
         <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
-          {overdue ? (
-            <span className="font-medium text-destructive">{t("overdueOn", { date: shortDate })}</span>
-          ) : (
-            showDate && <span>{relative}</span>
-          )}
+          {/* The badge sits on the task itself, so the signal survives any view (US-4.2). */}
+          {urgency && <UrgencyBadge urgency={urgency} label={t(`urgency.${urgency}`)} />}
+          {urgency === "overdue" && <span className="font-medium text-destructive">{shortDate}</span>}
+          {!urgency && showDate && <span>{relative}</span>}
           {task.status === "in_progress" && (
             <span className="rounded-sm bg-primary px-1.5 text-xs font-semibold text-primary-foreground">
               {t("inProgress")}
@@ -261,7 +261,7 @@ async function TaskDetail({ task, today, closeHref }: { task: Task; today: strin
     dueDate: task.dueDate,
     status: task.status,
     dueLong: format.dateTime(new Date(task.dueDate + "T00:00:00Z"), { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }),
-    overdue: task.status !== "done" && task.dueDate < today,
+    urgency: urgencyOf(task, today),
     statusLabel: d(`statuses.${task.status}`),
     originLabel: d(`origins.${ORIGIN_KEY[task.source]}`),
     categoryLabel: categoryLabel(task, t),
@@ -272,7 +272,7 @@ async function TaskDetail({ task, today, closeHref }: { task: Task; today: strin
     dueDate: d("dueDate"),
     status: d("status"),
     origin: d("origin"),
-    overdue: d("overdue"),
+    urgency: { overdue: t("urgency.overdue"), today: t("urgency.today") },
     markDone: d("markDone"),
     reopen: d("reopen"),
     start: d("start"),

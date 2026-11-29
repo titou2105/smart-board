@@ -28,7 +28,10 @@
     },
     "today": "Today",
     "tomorrow": "Tomorrow",
-    "overdueOn": "Overdue · {date}",
+    "urgency": {
+      "overdue": "Overdue",
+      "today": "Today"
+    },
     "inProgress": "In progress",
     "markDone": "Mark “{title}” as done",
     "reopen": "Reopen “{title}”",
@@ -48,7 +51,6 @@
     "dueDate": "Due date",
     "status": "Status",
     "origin": "Added",
-    "overdue": "overdue",
     "markDone": "Mark as done",
     "reopen": "Reopen",
     "start": "Start",
