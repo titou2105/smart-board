@@ -461,7 +461,7 @@
       "epic": "E8",
       "title": "Connecter Gmail en lecture seule",
       "size": "M",
-      "status": "todo",
+      "status": "in_progress",
       "story": "En tant qu'utilisateur, je veux connecter ma boîte Gmail en lecture seule, afin que l'assistant puisse y repérer des tâches.",
       "criteria": [
         "Connexion OAuth Google avec le seul droit de lecture (gmail.readonly) ; aucun mot de passe stocké par l'app.",
