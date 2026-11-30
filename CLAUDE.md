@@ -42,7 +42,7 @@ l'assistant pose les questions qui manquent (titre, description, échéance) et 
 ## Variables d'environnement
 Voir `.env.example`. Copier en `.env.local`. Ne jamais commiter `.env.local`.
 `DATA_PROVIDER=mock|file` : `mock` (défaut) affiche les tâches fictives, `file` les vraies tâches de `data/tasks.json`.
-`MAIL_PROVIDER=mock|gmail|yahoo` : `mock` (défaut, et forcé en démo) lit des mails fictifs ; `gmail` et `yahoo` arrivent avec US-8.2 et US-8.4.
+`MAIL_PROVIDER=mock|gmail|yahoo` : `mock` (défaut, et forcé en démo) lit des mails fictifs ; `gmail` lit ta boîte (`GOOGLE_CLIENT_ID`/`SECRET`, voir docs/gmail.md) ; `yahoo` arrive avec US-8.4.
 `ANTHROPIC_API_KEY` reste côté serveur : jamais de préfixe `NEXT_PUBLIC_`.
 
 ## Conventions du projet
@@ -56,8 +56,8 @@ Voir `.env.example`. Copier en `.env.local`. Ne jamais commiter `.env.local`.
 
 ## Où on en est
 <!-- Remplacé (pas complété) en fin de session, 5 lignes maximum : date — état actuel — prochaine étape — blocages -->
-2026-11-30 — M1 et M2 livrés, M3 en cours : US-8.1 faite (interface MailReader + 20 mails fictifs, 20/32 US). Démo : https://smart-board-puce.vercel.app · Cockpit : https://titou2105.github.io/smart-board/cockpit/
-Prochaine étape : US-8.2 (Gmail en lecture seule), puis 8.3 (D24). À découper avant de les commencer : US-6.1, US-7.2.
+2026-11-30 — M1 et M2 livrés, M3 en cours : US-8.2 faite (Gmail en lecture seule, `npm run mail:connect` puis `mail:list`, guide dans docs/gmail.md ; 21/32 US). Démo : https://smart-board-puce.vercel.app · Cockpit : https://titou2105.github.io/smart-board/cockpit/
+Prochaine étape : US-8.3 (couper la connexion, D24). Gmail en mode Test : relancer `mail:connect` tous les 7 jours. À découper avant de les commencer : US-6.1, US-7.2.
 Blocages : aucun.
 
 ## Décisions

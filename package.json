@@ -14,7 +14,9 @@
     "tasks:add": "tsx scripts/add-tasks.ts",
     "lock:check": "npm ci --dry-run --no-audit --no-fund --silent",
     "tasks:update": "tsx scripts/update-task.ts",
-    "issues:sync": "tsx scripts/sync-issues.ts"
+    "issues:sync": "tsx scripts/sync-issues.ts",
+    "mail:connect": "tsx scripts/mail-connect.ts",
+    "mail:list": "tsx scripts/mail-list.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

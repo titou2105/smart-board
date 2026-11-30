@@ -1,0 +1,45 @@
+# Connecter Gmail en lecture seule (US-8.2)
+
+Tout se fait **en local**, jamais sur la démo publique (qui lit toujours les mails fictifs).
+Gratuit : l'app Google reste en mode « Testing », avec ton compte comme seul testeur.
+Contrepartie : Google coupe la connexion au bout de **7 jours**. Il suffit alors de relancer `npm run mail:connect`.
+
+## 1. Créer les identifiants Google (une seule fois)
+
+1. Va sur https://console.cloud.google.com/ et crée un projet (ex. « smart-board »).
+2. **API et services → Bibliothèque** : cherche « Gmail API » et clique sur **Activer**.
+3. **API et services → Écran de consentement OAuth** (ou « Google Auth Platform ») :
+   - type d'utilisateur : **Externe** ;
+   - nom de l'app, e-mail d'assistance et e-mail du développeur : le tien ;
+   - **Accès aux données** : ajoute le champ d'application `https://www.googleapis.com/auth/gmail.readonly`, et lui seul ;
+   - **Audience** : laisse l'app en **Test** et ajoute ton adresse Gmail dans les **utilisateurs test**.
+4. **Clients** (ou **Identifiants → Créer des identifiants → ID client OAuth**) :
+   - type d'application : **Application de bureau** ;
+   - copie l'**ID client** et le **code secret du client**.
+
+## 2. Les mettre dans `.env.local`
+
+```
+DATA_PROVIDER=file
+MAIL_PROVIDER=gmail
+GOOGLE_CLIENT_ID=<ton ID client>
+GOOGLE_CLIENT_SECRET=<ton code secret>
+```
+
+`.env.local` est ignoré par git : ces valeurs ne quittent pas ta machine.
+
+## 3. Se connecter, puis lister ses mails
+
+```
+npm run mail:connect
+npm run mail:list
+```
+
+`mail:connect` ouvre la page de connexion Google dans ton navigateur. Google affiche « Google n'a pas validé
+cette application » : c'est normal en mode Test, clique sur **Continuer**. Le jeton est enregistré dans
+`data/gmail-token.json` (ignoré par git). L'app ne voit jamais ton mot de passe.
+
+## Couper l'accès
+
+Supprime `data/gmail-token.json`, et retire l'accès sur https://myaccount.google.com/permissions
+(un bouton dédié arrive avec US-8.3).

@@ -461,7 +461,7 @@
       "epic": "E8",
       "title": "Connecter Gmail en lecture seule",
       "size": "M",
-      "status": "todo",
+      "status": "done",
       "story": "En tant qu'utilisateur, je veux connecter ma boîte Gmail en lecture seule, afin que l'assistant puisse y repérer des tâches.",
       "criteria": [
         "Connexion OAuth Google avec le seul droit de lecture (gmail.readonly) ; aucun mot de passe stocké par l'app.",
@@ -470,7 +470,8 @@
         "Le .env.example documente les variables Google sans valeur réelle."
       ],
       "note": "Gratuit en mode « Testing » de Google (ton compte comme testeur) ; il faut se reconnecter tous les 7 jours tant que l'app n'est pas vérifiée par Google. Tourne en local d'abord, pas sur la démo.",
-      "issue": "https://github.com/titou2105/smart-board/issues/59"
+      "issue": "https://github.com/titou2105/smart-board/issues/59",
+      "doneAt": "2026-11-30"
     },
     {
       "id": "US-8.3",

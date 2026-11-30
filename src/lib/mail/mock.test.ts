@@ -65,8 +65,7 @@ describe("getMailReader", () => {
     expect(await demo.listRecent(1)).toHaveLength(1);
   });
 
-  it("says clearly that Gmail and Yahoo are not plugged in yet", () => {
-    expect(() => getMailReader({ DATA_PROVIDER: "file", MAIL_PROVIDER: "gmail" })).toThrow(/US-8\.2/);
+  it("says clearly that Yahoo is not plugged in yet", () => {
     expect(() => getMailReader({ DATA_PROVIDER: "file", MAIL_PROVIDER: "yahoo" })).toThrow(/US-8\.4/);
   });
 

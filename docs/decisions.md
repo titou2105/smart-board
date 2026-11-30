@@ -55,3 +55,8 @@
   (https://titou2105.github.io/smart-board/cockpit/). Pourquoi pas Vercel : la doc produit reste séparée de l'app,
   et le cockpit en ligne se met à jour tout seul à chaque fusion, sans copie à faire. `docs/.nojekyll` pour que
   GitHub serve les fichiers tels quels.
+- 2026-11-30 — Gmail en lecture seule (US-8.2) : OAuth Google et API Gmail appelés avec `fetch`, sans le paquet
+  `googleapis`. Pourquoi : trois appels HTTP ne justifient pas une dépendance de plus de 100 Mo, et chaque nouveau
+  paquet oblige à réparer `package-lock.json` à la main (cf. US-2.4). Client OAuth de type « Application de bureau »
+  avec retour sur `127.0.0.1` et PKCE ; jeton dans `data/gmail-token.json` (ignoré par git) derrière l'interface
+  `GmailTokenStore`, pour passer à Supabase avec US-5.1. Tout jeton qui donne plus que `gmail.readonly` est refusé.
