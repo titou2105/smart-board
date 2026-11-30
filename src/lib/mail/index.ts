@@ -2,7 +2,7 @@ import type { MailReader } from "@/core/mail";
 import { createMockMailReader } from "./mock";
 
 /** The environment variables this module reads (a parameter, so tests can pass their own). */
-type MailEnv = Partial<Record<"MAIL_PROVIDER" | "DATA_PROVIDER", string>>;
+type MailEnv = { MAIL_PROVIDER?: string; DATA_PROVIDER?: string; [name: string]: string | undefined };
 
 /**
  * Picks where emails are read from with MAIL_PROVIDER (mock by default).
