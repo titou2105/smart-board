@@ -44,3 +44,6 @@ next-env.d.ts
 
 # Personal tasks: private data, never committed (the example file is).
 /data/tasks.json
+
+# Gmail connection token (US-8.2): a key to your mailbox, never committed.
+/data/gmail-token.json

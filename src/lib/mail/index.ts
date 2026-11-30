@@ -1,4 +1,6 @@
 import type { MailReader } from "@/core/mail";
+import { createGmailMailReader } from "./gmail";
+import { DEFAULT_GMAIL_TOKEN_FILE, createFileTokenStore, getAccessToken, readGoogleClient } from "./gmail-auth";
 import { createMockMailReader } from "./mock";
 
 /** The environment variables this module reads (a parameter, so tests can pass their own). */
@@ -15,9 +17,12 @@ export function getMailReader(env: MailEnv = process.env): MailReader {
   switch (provider) {
     case "mock":
       return createMockMailReader();
-    case "gmail":
-      // A clear error beats a silent fallback to the sample emails.
-      throw new Error("MAIL_PROVIDER=gmail n'est pas encore implémenté (voir US-8.2). Utilise MAIL_PROVIDER=mock.");
+    case "gmail": {
+      // A clear error (missing keys) beats a silent fallback to the sample emails.
+      const client = readGoogleClient(env);
+      const store = createFileTokenStore(env.GMAIL_TOKEN_FILE ?? DEFAULT_GMAIL_TOKEN_FILE);
+      return createGmailMailReader(() => getAccessToken(client, store));
+    }
     case "yahoo":
       throw new Error("MAIL_PROVIDER=yahoo n'est pas encore implémenté (voir US-8.4). Utilise MAIL_PROVIDER=mock.");
     default:
