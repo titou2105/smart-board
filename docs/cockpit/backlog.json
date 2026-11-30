@@ -444,7 +444,7 @@
       "epic": "E8",
       "title": "Lire des mails (interface et mails fictifs)",
       "size": "S",
-      "status": "in_progress",
+      "status": "done",
       "story": "En tant que porteur du projet, je veux une interface unique de lecture des mails avec une version fictive, afin de construire la suite sans dépendre d'un fournisseur.",
       "criteria": [
         "Interface MailReader dans src/core/ : lister les mails récents (expéditeur, objet, date, extrait, lien vers le mail d'origine).",
@@ -453,7 +453,8 @@
         "Tests de l'implémentation mock."
       ],
       "note": "Découpée le 2026-11-29 (D24). Aucune dépendance.",
-      "issue": "https://github.com/titou2105/smart-board/issues/58"
+      "issue": "https://github.com/titou2105/smart-board/issues/58",
+      "doneAt": "2026-11-30"
     },
     {
       "id": "US-8.2",

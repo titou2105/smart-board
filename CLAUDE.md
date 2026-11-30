@@ -31,7 +31,8 @@ l'assistant pose les questions qui manquent (titre, description, échéance) et 
   choisit selon `DATA_PROVIDER`. `src/components/task-list.tsx` — vue par échéance (provisoire).
 - `src/lib/assistant/` — implémentations de l'assistant (`mock`, plus tard `claude`) ; `getTaskAssistant()`
   choisit selon `LLM_PROVIDER`. Côté serveur uniquement.
-- `src/mocks/` — données fictives réalistes (`tasks.ts` : tableau d'exemple).
+- `src/lib/mail/` — lecture des mails (`mock`, plus tard `gmail`, `yahoo`) ; `getMailReader()` choisit selon `MAIL_PROVIDER`, toujours `mock` en démo.
+- `src/mocks/` — données fictives réalistes (`tasks.ts` : tableau d'exemple, `mails.ts` : boîte mail fictive).
 - `src/app/[locale]/` — pages et routes (la langue n'apparaît pas dans l'URL) ; `src/components/ui/` — composants shadcn.
 - `src/i18n/` + `src/proxy.ts` — langues (en, fr), détection de la langue du navigateur ; `messages/` — textes de
   l'interface. **Aucun texte en dur dans les écrans** : tout passe par `messages/en.json` et `messages/fr.json`.
@@ -41,6 +42,7 @@ l'assistant pose les questions qui manquent (titre, description, échéance) et 
 ## Variables d'environnement
 Voir `.env.example`. Copier en `.env.local`. Ne jamais commiter `.env.local`.
 `DATA_PROVIDER=mock|file` : `mock` (défaut) affiche les tâches fictives, `file` les vraies tâches de `data/tasks.json`.
+`MAIL_PROVIDER=mock|gmail|yahoo` : `mock` (défaut, et forcé en démo) lit des mails fictifs ; `gmail` et `yahoo` arrivent avec US-8.2 et US-8.4.
 `ANTHROPIC_API_KEY` reste côté serveur : jamais de préfixe `NEXT_PUBLIC_`.
 
 ## Conventions du projet
@@ -54,8 +56,8 @@ Voir `.env.example`. Copier en `.env.local`. Ne jamais commiter `.env.local`.
 
 ## Où on en est
 <!-- Remplacé (pas complété) en fin de session, 5 lignes maximum : date — état actuel — prochaine étape — blocages -->
-2026-11-29 — M1 et M2 livrés, M3 en cours : US-4.4 faite (backlog miroir dans GitHub Issues, 19/32 US). Démo : https://smart-board-puce.vercel.app · Cockpit : https://titou2105.github.io/smart-board/cockpit/
-Prochaine étape : le connecteur mails, US-8.1 (interface + mails fictifs) puis 8.2 Gmail et 8.3 (D24). À découper avant de les commencer : US-6.1, US-7.2.
+2026-11-30 — M1 et M2 livrés, M3 en cours : US-8.1 faite (interface MailReader + 20 mails fictifs, 20/32 US). Démo : https://smart-board-puce.vercel.app · Cockpit : https://titou2105.github.io/smart-board/cockpit/
+Prochaine étape : US-8.2 (Gmail en lecture seule), puis 8.3 (D24). À découper avant de les commencer : US-6.1, US-7.2.
 Blocages : aucun.
 
 ## Décisions
