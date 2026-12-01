@@ -1,4 +1,5 @@
-import { readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { dirname } from "node:path";
 import { TaskSourceError, type TaskRepository } from "@/core/task-repository";
 import { addTasks, deleteTask, emptyTaskFile, updateTask, validateTaskFile, type TaskFile } from "@/core/task-file";
 
@@ -28,6 +29,7 @@ export function createFileRepository(path: string): TaskRepository {
   }
 
   async function save(file: TaskFile): Promise<void> {
+    await mkdir(dirname(path), { recursive: true }); // the first /tache creates data/
     await writeFile(path, JSON.stringify(file, null, 2) + "\n", "utf-8");
   }
 

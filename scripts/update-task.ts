@@ -1,13 +1,16 @@
 /**
- * Applies a change validated by Thomas to one task of data/tasks.json. Used by the /tache skill.
+ * Applies a change validated by Thomas to one task. Used by the /tache skill.
  * Reads from standard input: { "id": "t-20261114-1", "changes": { "status": "done" } }
  * Allowed changes: title, description, dueDate (YYYY-MM-DD), status (todo | in_progress | done), category.
+ * Writes where DATA_PROVIDER points (.env.local): Supabase if "supabase", otherwise data/tasks.json.
  * Run: npm run --silent tasks:update < change.json   (TASKS_FILE=... to target another file, e.g. in tests)
  */
-import { readFile, writeFile } from "node:fs/promises";
-import { updateTask, validateTaskFile, type TaskChanges } from "../src/core/task-file";
+import { existsSync } from "node:fs";
+import { TaskSourceError } from "../src/core/task-repository";
+import type { TaskChanges } from "../src/core/task-file";
+import { createStorageRepository, scriptStorageProvider, storageLabel } from "../src/lib/tasks/storage";
 
-const path = process.env.TASKS_FILE ?? "data/tasks.json";
+if (existsSync(".env.local")) process.loadEnvFile(".env.local");
 
 function fail(message: string, details: string[] = []): never {
   console.error(`❌ ${message}`);
@@ -29,23 +32,22 @@ async function main() {
     fail(`Entrée JSON illisible : ${(error as Error).message}`);
   }
   if (!input.id || !input.changes) fail('Entrée attendue : { "id": "…", "changes": { … } }');
+  const { id, changes } = input;
 
-  let text: string;
+  const provider = scriptStorageProvider(process.env);
+  const where = storageLabel(provider, process.env);
+  const repository = createStorageRepository(provider, process.env);
   try {
-    text = await readFile(path, "utf-8");
-  } catch {
-    fail(`${path} introuvable : aucune tâche à modifier.`);
-  }
-  const loaded = validateTaskFile(JSON.parse(text));
-  if (!loaded.ok) fail(`${path} est invalide, rien n'a été modifié :`, loaded.errors);
-
-  const result = updateTask(loaded.file, input.id, input.changes, new Date());
-  if (!result.ok) fail("Rien n'a été modifié :", result.errors);
-
-  await writeFile(path, JSON.stringify(result.file, null, 2) + "\n", "utf-8");
-  console.log(`✅ Tâche ${result.after.id} · ${result.after.title} mise à jour :`);
-  for (const key of Object.keys(input.changes) as (keyof TaskChanges)[]) {
-    console.log(`  - ${key} : ${String(result.before[key] ?? "—")} → ${String(result.after[key] ?? "—")}`);
+    const before = (await repository.list()).find((task) => task.id === id);
+    if (!before) fail(`${where} : aucune tâche avec l'id « ${id} », rien n'a été modifié.`);
+    const after = await repository.update(id, changes);
+    console.log(`✅ Tâche ${after.id} · ${after.title} mise à jour dans ${where} :`);
+    for (const key of Object.keys(changes) as (keyof TaskChanges)[]) {
+      console.log(`  - ${key} : ${String(before[key] ?? "—")} → ${String(after[key] ?? "—")}`);
+    }
+  } catch (error) {
+    if (error instanceof TaskSourceError) fail(`${where} : ${error.message}`, error.details);
+    throw error;
   }
 }
 

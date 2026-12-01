@@ -1,15 +1,18 @@
 /**
- * Adds tasks validated by Thomas to data/tasks.json. Used by the /tache skill.
+ * Adds tasks validated by Thomas. Used by the /tache skill.
  * Reads a JSON array (or a single object) of tasks from standard input:
  *   [{ "title": "...", "description": "...", "dueDate": "YYYY-MM-DD", "category": "perso" }]
  * The id, status, source and timestamps are filled by the code (src/core/task-file.ts).
+ * Writes where DATA_PROVIDER points (.env.local): Supabase if "supabase", otherwise data/tasks.json.
  * Run: npm run --silent tasks:add < tasks.json   (TASKS_FILE=... to target another file, e.g. in tests)
  */
-import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { dirname } from "node:path";
-import { addTasks, emptyTaskFile, validateTaskFile, type NewTaskInput, type TaskFile } from "../src/core/task-file";
+import { existsSync } from "node:fs";
+import { findMissingFields } from "../src/core/task";
+import { TaskSourceError } from "../src/core/task-repository";
+import type { NewTaskInput } from "../src/core/task-file";
+import { createStorageRepository, scriptStorageProvider, storageLabel } from "../src/lib/tasks/storage";
 
-const path = process.env.TASKS_FILE ?? "data/tasks.json";
+if (existsSync(".env.local")) process.loadEnvFile(".env.local");
 
 function fail(message: string, details: string[] = []): never {
   console.error(`❌ ${message}`);
@@ -23,19 +26,6 @@ async function readStdin(): Promise<string> {
   return Buffer.concat(chunks).toString("utf-8");
 }
 
-/** The existing file, or an empty one the first time. A corrupted file stops everything: never overwrite it. */
-async function loadFile(): Promise<TaskFile> {
-  let text: string;
-  try {
-    text = await readFile(path, "utf-8");
-  } catch {
-    return emptyTaskFile();
-  }
-  const result = validateTaskFile(JSON.parse(text));
-  if (!result.ok) fail(`${path} est invalide, rien n'a été ajouté :`, result.errors);
-  return result.file;
-}
-
 async function main() {
   let parsed: unknown;
   try {
@@ -45,13 +35,25 @@ async function main() {
   }
   const inputs = (Array.isArray(parsed) ? parsed : [parsed]) as NewTaskInput[];
 
-  const result = addTasks(await loadFile(), inputs, new Date());
-  if (!result.ok) fail("Rien n'a été ajouté :", result.errors);
+  // All tasks are checked before the first write: an incomplete one means nothing is added.
+  const errors = inputs.flatMap((input, index) =>
+    findMissingFields(input ?? {}).map((field) => `nouvelle tâche n°${index + 1} : « ${field} » manquant ou invalide.`),
+  );
+  if (errors.length > 0) fail("Rien n'a été ajouté :", errors);
 
-  await mkdir(dirname(path), { recursive: true });
-  await writeFile(path, JSON.stringify(result.file, null, 2) + "\n", "utf-8");
-  console.log(`✅ ${result.added.length} tâche(s) ajoutée(s) dans ${path} (${result.file.tasks.length} au total) :`);
-  for (const task of result.added) console.log(`  - ${task.id} · ${task.dueDate} · ${task.title}`);
+  const provider = scriptStorageProvider(process.env);
+  const where = storageLabel(provider, process.env);
+  const repository = createStorageRepository(provider, process.env);
+  try {
+    const added = [];
+    for (const input of inputs) added.push(await repository.add(input));
+    const total = (await repository.list()).length;
+    console.log(`✅ ${added.length} tâche(s) ajoutée(s) dans ${where} (${total} au total) :`);
+    for (const task of added) console.log(`  - ${task.id} · ${task.dueDate} · ${task.title}`);
+  } catch (error) {
+    if (error instanceof TaskSourceError) fail(`${where} : ${error.message}`, error.details);
+    throw error;
+  }
 }
 
 main();
