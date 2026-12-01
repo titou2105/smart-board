@@ -1,6 +1,6 @@
 ---
 name: tache
-description: Capture et met à jour les tâches de Thomas dans Smart Board (data/tasks.json) — ajout (questions qui manquent, dates converties, aperçu) et mise à jour (fait, en cours, décaler, préciser), toujours après validation. À utiliser dans le projet smart-board quand Thomas tape « /tache … », « ajoute une tâche », « nouvelle tâche », « ajoute dans la to-do », donne une liste de choses à faire, ou dit qu'une tâche est faite, commencée ou à décaler (« passeport : c'est fait », « décale l'hôtel à lundi »).
+description: Capture et met à jour les tâches de Thomas dans Smart Board (Supabase ou data/tasks.json) — ajout (questions qui manquent, dates converties, aperçu) et mise à jour (fait, en cours, décaler, préciser), toujours après validation. À utiliser dans le projet smart-board quand Thomas tape « /tache … », « ajoute une tâche », « nouvelle tâche », « ajoute dans la to-do », donne une liste de choses à faire, ou dit qu'une tâche est faite, commencée ou à décaler (« passeport : c'est fait », « décale l'hôtel à lundi »).
 ---
 
 # /tache — capturer et mettre à jour des tâches dans Smart Board
@@ -26,8 +26,8 @@ Supprimer une tâche n'est pas encore outillé (US-4.1) : dis-le, et propose plu
 L'`id`, le statut, la source et les dates de création sont remplis par le code : ne les fournis pas.
 
 ## Déroulé
-1. **Situer** : lance `date "+%A %d %B %Y"` pour connaître le jour, puis lis `data/tasks.json` s'il existe
-   (pour repérer doublons et dépendances).
+1. **Situer** : lance `date "+%A %d %B %Y"` pour connaître le jour, puis `npm run --silent tasks:list`
+   (toutes les tâches en JSON, pour repérer doublons et dépendances).
 2. **Découper** : une tâche = une action avec un résultat. Si deux actions se font ensemble
    (ex. passeport + carte d'identité au même rendez-vous), propose de les fusionner ; si une demande cache
    plusieurs actions, propose de la découper. Thomas tranche.
@@ -47,7 +47,7 @@ L'`id`, le statut, la source et les dates de création sont remplis par le code 
    Propose, ne modifie pas d'office : Thomas peut refuser une alerte (« sans l'alerte »).
 6. **Aperçu** : montre un tableau `Catégorie | Titre | Description | Échéance`, puis demande « ok ? ».
    Toute correction → nouvel aperçu. **N'écris qu'après un accord explicite.**
-7. **Écrire** avec le script (jamais d'édition à la main de `data/tasks.json` pour un ajout) :
+7. **Écrire** avec le script (jamais d'édition à la main des tâches) :
    ```bash
    npm run --silent tasks:add <<'EOF'
    [{"title": "…", "description": "…", "dueDate": "AAAA-MM-JJ", "category": "perso"}]
@@ -58,7 +58,7 @@ L'`id`, le statut, la source et les dates de création sont remplis par le code 
    celles en retard et celles du jour.
 
 ## Mettre à jour une tâche
-1. **Situer** : comme pour un ajout, `date` puis lecture de `data/tasks.json`.
+1. **Situer** : comme pour un ajout, `date` puis `npm run --silent tasks:list`.
 2. **Comprendre le changement** :
    | Thomas dit… | Changement |
    |---|---|
@@ -85,9 +85,13 @@ L'`id`, le statut, la source et les dates de création sont remplis par le code 
    Le script affiche « avant → après » et ne modifie **rien** si le changement est invalide : corrige et relance.
 6. **Confirmer** : comme pour un ajout, la liste des tâches non terminées triée par échéance.
 
+## Où vont les tâches
+Les scripts écrivent là où pointe `DATA_PROVIDER` dans `.env.local` : **Supabase** si `supabase`
+(US-5.1, voir `docs/supabase.md`), sinon le fichier `data/tasks.json`. Le message du script dit où il a écrit.
+
 ## Règles
 - Français, tutoiement, phrases courtes.
-- `data/tasks.json` contient des données personnelles : il est exclu de git, ne le commite jamais et
-  n'envoie son contenu à aucun service externe.
-- Si le fichier est invalide, le script s'arrête sans rien écraser : montre l'erreur à Thomas et
-  propose une correction (`npm run tasks:check` pour revérifier).
+- Les tâches contiennent des données personnelles : `data/tasks.json` est exclu de git, ne le commite jamais,
+  et n'envoie les tâches à aucun service externe (Supabase, choisi par Thomas, est le seul).
+- Si le stockage est invalide ou injoignable, le script s'arrête sans rien écraser : montre l'erreur à Thomas
+  et propose une correction (`npm run tasks:check` revérifie le fichier local).

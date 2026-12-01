@@ -19,7 +19,7 @@ export function readSupabaseConfig(env: Record<string, string | undefined>): Sup
   const secretKey = env.SUPABASE_SECRET_KEY?.trim();
   if (!url || !secretKey) {
     throw new TaskSourceError(
-      "DATA_PROVIDER=supabase demande SUPABASE_URL et SUPABASE_SECRET_KEY dans .env.local (voir docs/supabase.md).",
+      "Supabase demande SUPABASE_URL et SUPABASE_SECRET_KEY dans .env.local (voir docs/supabase.md).",
     );
   }
   // The public key would see an empty table (security rules), which looks like "all my tasks are gone".
