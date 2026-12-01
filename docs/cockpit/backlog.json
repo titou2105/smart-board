@@ -492,7 +492,7 @@
       "epic": "E5",
       "title": "Mes tâches dans le cloud",
       "size": "M",
-      "status": "todo",
+      "status": "in_progress",
       "story": "En tant qu'utilisateur, je veux que mes tâches soient stockées en ligne, afin d'y accéder depuis n'importe quel appareil.",
       "criteria": [
         "Implémentation Supabase (offre gratuite) de TaskRepository ; les écrans ne changent pas.",
