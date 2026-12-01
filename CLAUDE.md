@@ -57,9 +57,9 @@ Voir `.env.example`. Copier en `.env.local`. Ne jamais commiter `.env.local`.
 
 ## Où on en est
 <!-- Remplacé (pas complété) en fin de session, 5 lignes maximum : date — état actuel — prochaine étape — blocages -->
-2026-12-01 — M1 et M2 livrés, M3 en cours : US-8.3 faite (Gmail : `mail:connect`, `mail:list`, `mail:disconnect` qui révoque et supprime le jeton ; guide docs/gmail.md ; 22/32 US). Démo : https://smart-board-puce.vercel.app · Cockpit : https://titou2105.github.io/smart-board/cockpit/
-Prochaine étape : US-5.1 (tâches dans le cloud). Gmail en mode Test : relancer `mail:connect` tous les 7 jours. À découper avant de les commencer : US-6.1, US-7.2.
-Blocages : aucun.
+2026-12-01 — M3 en cours (22/32 US). US-5.1 codée sur la branche `us-5.1-taches-cloud`, non poussée : `DATA_PROVIDER=supabase`, `tasks:import`, `tasks:list`, `/tache` branchée ; `npm run check` vert. Démo : https://smart-board-puce.vercel.app · Cockpit : https://titou2105.github.io/smart-board/cockpit/
+Prochaine étape : Thomas crée le projet Supabase (docs/supabase.md, étapes 1 à 3), puis on lance `tasks:import`, on bascule `DATA_PROVIDER=supabase`, on vérifie les 3 critères en vrai, on clôt l'US et on ouvre la PR.
+Blocages : projet et clés Supabase à créer par Thomas. Gmail en mode Test : relancer `mail:connect` tous les 7 jours. À découper avant de les commencer : US-6.1, US-7.2.
 
 ## Décisions
 Dans `docs/decisions.md` (lu à la demande). Les décisions produit vont dans le backlog.
