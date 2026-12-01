@@ -14,6 +14,7 @@
     "tasks:add": "tsx scripts/add-tasks.ts",
     "lock:check": "npm ci --dry-run --no-audit --no-fund --silent",
     "tasks:update": "tsx scripts/update-task.ts",
+    "tasks:import": "tsx scripts/import-tasks.ts",
     "issues:sync": "tsx scripts/sync-issues.ts",
     "mail:connect": "tsx scripts/mail-connect.ts",
     "mail:list": "tsx scripts/mail-list.ts",
