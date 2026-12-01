@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from "node:crypto";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
 
 // Google OAuth for Gmail, with plain fetch (no SDK: three HTTP calls do not need a 100 MB package).
@@ -10,6 +10,7 @@ export const GMAIL_READONLY_SCOPE = "https://www.googleapis.com/auth/gmail.reado
 
 const AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth";
 const TOKEN_URL = "https://oauth2.googleapis.com/token";
+const REVOKE_URL = "https://oauth2.googleapis.com/revoke";
 
 /** Where the token is kept by default: a local file, ignored by git (Supabase later, with US-5.1). */
 export const DEFAULT_GMAIL_TOKEN_FILE = "data/gmail-token.json";
@@ -36,6 +37,8 @@ export interface GmailToken {
 export interface GmailTokenStore {
   load(): Promise<GmailToken | null>;
   save(token: GmailToken): Promise<void>;
+  /** Forgets the token (US-8.3). Does nothing if there is none. */
+  clear(): Promise<void>;
 }
 
 type Fetch = typeof fetch;
@@ -66,6 +69,10 @@ export function createFileTokenStore(path = DEFAULT_GMAIL_TOKEN_FILE): GmailToke
       await mkdir(dirname(path), { recursive: true });
       // 0o600: only the current user may read it (ignored on Windows, useful elsewhere).
       await writeFile(path, JSON.stringify(token, null, 2) + "\n", { encoding: "utf8", mode: 0o600 });
+    },
+    async clear() {
+      // force: no error if the file is already gone.
+      await rm(path, { force: true });
     },
   };
 }
@@ -195,4 +202,41 @@ export async function getAccessToken(
   };
   await store.save(refreshed);
   return refreshed.accessToken;
+}
+
+/** What happened when disconnecting, so the script can say it plainly. */
+export type DisconnectResult = "revoked" | "already-revoked" | "not-connected";
+
+/**
+ * Cuts the Gmail connection (US-8.3): asks Google to revoke the access, then deletes the stored token.
+ * Revoking the refresh token cancels the whole grant (access tokens included).
+ * If Google cannot be reached, the token is kept on purpose: without it, the access could no longer
+ * be revoked from here. The user just runs the command again.
+ */
+export async function disconnectGmail(store: GmailTokenStore, fetchFn: Fetch = fetch): Promise<DisconnectResult> {
+  const token = await store.load();
+  if (!token) return "not-connected";
+
+  let response: Response;
+  try {
+    response = await fetchFn(REVOKE_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ token: token.refreshToken }),
+    });
+  } catch {
+    throw new Error("Google injoignable : l'accès n'a pas été révoqué et le jeton est conservé. Réessaie : npm run mail:disconnect");
+  }
+
+  // invalid_token: the token was already dead (7-day expiry in Testing, or revoked on myaccount.google.com).
+  const data = response.ok ? {} : ((await response.json().catch(() => ({}))) as { error?: string });
+  const alreadyRevoked = !response.ok && data.error === "invalid_token";
+  if (!response.ok && !alreadyRevoked) {
+    throw new Error(
+      `Google a refusé la révocation (${data.error ?? response.status}) : le jeton est conservé. Réessaie : npm run mail:disconnect`,
+    );
+  }
+
+  await store.clear();
+  return alreadyRevoked ? "already-revoked" : "revoked";
 }

@@ -8,6 +8,7 @@ import {
   buildAuthUrl,
   createFileTokenStore,
   createPkcePair,
+  disconnectGmail,
   exchangeCode,
   getAccessToken,
   type GmailToken,
@@ -28,6 +29,9 @@ function memoryStore(initial: GmailToken | null): GmailTokenStore & { saved: Gma
     },
     async save(token) {
       this.saved = token;
+    },
+    async clear() {
+      this.saved = null;
     },
   };
 }
@@ -85,6 +89,58 @@ describe("Gmail OAuth", () => {
     const token = { refreshToken: "r", accessToken: "a", expiresAt: 1, scope: GMAIL_READONLY_SCOPE };
     await store.save(token);
     expect(JSON.parse(await readFile(path, "utf8"))).toEqual(token);
+  });
+});
+
+describe("Gmail disconnect (US-8.3)", () => {
+  const TOKEN: GmailToken = { refreshToken: "refresh", accessToken: "a", expiresAt: 0, scope: GMAIL_READONLY_SCOPE };
+
+  it("revokes the refresh token at Google, then deletes the stored token", async () => {
+    const store = memoryStore({ ...TOKEN });
+    const fetchFn = vi.fn<typeof fetch>(async () => new Response("", { status: 200 }));
+    expect(await disconnectGmail(store, fetchFn)).toBe("revoked");
+    const [url, init] = fetchFn.mock.calls[0];
+    expect(url).toBe("https://oauth2.googleapis.com/revoke");
+    expect(String(init?.body)).toBe("token=refresh");
+    expect(store.saved).toBeNull();
+  });
+
+  it("still deletes the token when Google says it is already revoked or expired", async () => {
+    const store = memoryStore({ ...TOKEN });
+    const fetchFn = vi.fn(async () => jsonResponse({ error: "invalid_token" }, 400));
+    expect(await disconnectGmail(store, fetchFn)).toBe("already-revoked");
+    expect(store.saved).toBeNull();
+  });
+
+  it("keeps the token when Google cannot be reached, so the user can retry", async () => {
+    const store = memoryStore({ ...TOKEN });
+    const fetchFn = vi.fn(async () => {
+      throw new TypeError("fetch failed");
+    });
+    await expect(disconnectGmail(store, fetchFn)).rejects.toThrow(/Google injoignable/);
+    expect(store.saved).not.toBeNull();
+  });
+
+  it("keeps the token when Google refuses for another reason", async () => {
+    const store = memoryStore({ ...TOKEN });
+    const fetchFn = vi.fn(async () => jsonResponse({ error: "server_error" }, 503));
+    await expect(disconnectGmail(store, fetchFn)).rejects.toThrow(/server_error/);
+    expect(store.saved).not.toBeNull();
+  });
+
+  it("does nothing when Gmail is not connected", async () => {
+    const fetchFn = vi.fn();
+    expect(await disconnectGmail(memoryStore(null), fetchFn)).toBe("not-connected");
+    expect(fetchFn).not.toHaveBeenCalled();
+  });
+
+  it("deletes the token file", async () => {
+    const path = join(await mkdtemp(join(tmpdir(), "gmail-")), "token.json");
+    const store = createFileTokenStore(path);
+    await store.save({ ...TOKEN });
+    await store.clear();
+    expect(await store.load()).toBeNull();
+    await store.clear(); // a second time: no error
   });
 });
 

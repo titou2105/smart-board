@@ -39,7 +39,18 @@ npm run mail:list
 cette application » : c'est normal en mode Test, clique sur **Continuer**. Le jeton est enregistré dans
 `data/gmail-token.json` (ignoré par git). L'app ne voit jamais ton mot de passe.
 
-## Couper l'accès
+## Couper l'accès (US-8.3)
 
-Supprime `data/gmail-token.json`, et retire l'accès sur https://myaccount.google.com/permissions
-(un bouton dédié arrive avec US-8.3).
+```
+npm run mail:disconnect
+```
+
+La commande demande à Google de **révoquer** l'accès de Smart Board à ta boîte, puis **supprime** `data/gmail-token.json`.
+Ensuite, `npm run mail:list` répond « Gmail n'est pas connecté », et Smart Board n'apparaît plus sur
+https://myaccount.google.com/permissions. Pour te reconnecter : `npm run mail:connect`.
+
+- **Connexion déjà expirée** (les 7 jours du mode Test) ou retirée sur la page Google : la commande supprime quand même le jeton local.
+- **Google injoignable** (pas de réseau) : rien n'est supprimé, pour pouvoir réessayer. Relance la commande plus tard.
+- **Pas connecté** : la commande le dit et ne fait rien.
+
+Tu peux aussi retirer l'accès à la main sur https://myaccount.google.com/permissions, puis supprimer `data/gmail-token.json`.
