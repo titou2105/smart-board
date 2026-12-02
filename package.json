@@ -17,7 +17,8 @@
     "issues:sync": "tsx scripts/sync-issues.ts",
     "mail:connect": "tsx scripts/mail-connect.ts",
     "mail:list": "tsx scripts/mail-list.ts",
-    "mail:disconnect": "tsx scripts/mail-disconnect.ts"
+    "mail:disconnect": "tsx scripts/mail-disconnect.ts",
+    "setup": "node scripts/setup.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

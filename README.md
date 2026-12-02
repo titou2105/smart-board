@@ -99,7 +99,7 @@ Requires Node.js 20+.
 git clone https://github.com/titou2105/smart-board.git
 cd smart-board
 npm install
-cp .env.example .env.local   # optional: defaults to sample data
+npm run setup   # creates .env.local in mock mode (sample data, no key needed)
 npm run dev
 ```
 
