@@ -22,13 +22,14 @@ l'assistant pose les questions qui manquent (titre, description, échéance) et 
 - Ajouter un composant shadcn : `npx shadcn@latest add <composant>`
 - Vérifier le fichier de tâches : `npm run tasks:check` (à lancer après chaque écriture dans `data/tasks.json`)
 - Copier le backlog dans GitHub Issues : `npm run issues:sync` (`-- --dry-run` pour simuler) ; relancer après chaque fusion qui touche le backlog
-- Ajouter des tâches : skill `/tache` (`.claude/skills/tache/`), qui appelle `npm run --silent tasks:add` (JSON sur l'entrée standard)
+- Ajouter des tâches : skill `/tache` (`.claude/skills/tache/`), qui appelle `npm run --silent tasks:list` puis `tasks:add` (JSON sur l'entrée standard)
+- Copier une fois `data/tasks.json` dans Supabase : `npm run tasks:import` (guide : `docs/supabase.md`)
 
 ## Structure
 - `src/core/` — logique métier **pure** (aucun import React/Next) : type `Task`, champs obligatoires,
   `findMissingFields`, interface `TaskAssistant`. Réutilisable telle quelle par la future app mobile.
-- `src/lib/tasks/` — implémentations de `TaskRepository` (`file`, et `demo` : cookie du visiteur) ; `getTaskRepository()`
-  choisit selon `DATA_PROVIDER`. `src/components/task-list.tsx` — vue par échéance (provisoire).
+- `src/lib/tasks/` — implémentations de `TaskRepository` (`file`, `supabase`, et `demo` : cookie du visiteur) ; `getTaskRepository()`
+  choisit selon `DATA_PROVIDER` (`storage.ts` : même choix pour les scripts). Table : `supabase/schema.sql`. `src/components/task-list.tsx` — vue par échéance (provisoire).
 - `src/lib/assistant/` — implémentations de l'assistant (`mock`, plus tard `claude`) ; `getTaskAssistant()`
   choisit selon `LLM_PROVIDER`. Côté serveur uniquement.
 - `src/lib/mail/` — lecture des mails (`mock`, plus tard `gmail`, `yahoo`) ; `getMailReader()` choisit selon `MAIL_PROVIDER`, toujours `mock` en démo.
@@ -41,7 +42,7 @@ l'assistant pose les questions qui manquent (titre, description, échéance) et 
 
 ## Variables d'environnement
 Voir `.env.example`. Copier en `.env.local`. Ne jamais commiter `.env.local`.
-`DATA_PROVIDER=mock|file` : `mock` (défaut) affiche les tâches fictives, `file` les vraies tâches de `data/tasks.json`.
+`DATA_PROVIDER=mock|file|supabase` : `mock` (défaut) affiche les tâches fictives, `file` les vraies tâches de `data/tasks.json`, `supabase` les mêmes en ligne (`SUPABASE_URL`/`SUPABASE_SECRET_KEY`, côté serveur, voir docs/supabase.md).
 `MAIL_PROVIDER=mock|gmail|yahoo` : `mock` (défaut, et forcé en démo) lit des mails fictifs ; `gmail` lit ta boîte (`GOOGLE_CLIENT_ID`/`SECRET`, voir docs/gmail.md) ; `yahoo` arrive avec US-8.4.
 `ANTHROPIC_API_KEY` reste côté serveur : jamais de préfixe `NEXT_PUBLIC_`.
 
@@ -56,9 +57,9 @@ Voir `.env.example`. Copier en `.env.local`. Ne jamais commiter `.env.local`.
 
 ## Où on en est
 <!-- Remplacé (pas complété) en fin de session, 5 lignes maximum : date — état actuel — prochaine étape — blocages -->
-2026-12-01 — M1 et M2 livrés, M3 en cours : US-8.3 faite (Gmail : `mail:connect`, `mail:list`, `mail:disconnect` qui révoque et supprime le jeton ; guide docs/gmail.md ; 22/32 US). Démo : https://smart-board-puce.vercel.app · Cockpit : https://titou2105.github.io/smart-board/cockpit/
-Prochaine étape : US-5.1 (tâches dans le cloud). Gmail en mode Test : relancer `mail:connect` tous les 7 jours. À découper avant de les commencer : US-6.1, US-7.2.
-Blocages : aucun.
+2026-12-04 — M3 en cours (23/32 US). US-5.1 livrée : les vraies tâches sont dans Supabase (projet `smart-board`, offre gratuite) ; en local `DATA_PROVIDER=supabase`, l'app et `/tache` y lisent et écrivent. Démo : https://smart-board-puce.vercel.app · Cockpit : https://titou2105.github.io/smart-board/cockpit/
+Prochaine étape : US-5.2 « Me connecter » (lien magique Supabase Auth, règles par utilisateur).
+Blocages : Supabase gratuit se met en pause après 7 jours sans usage (Restore project). Gmail en mode Test : relancer `mail:connect` tous les 7 jours. À découper avant de les commencer : US-6.1, US-7.2.
 
 ## Décisions
 Dans `docs/decisions.md` (lu à la demande). Les décisions produit vont dans le backlog.

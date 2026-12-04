@@ -6,7 +6,7 @@ import { APP_TIME_ZONE, todayIn } from "@/core/due-groups";
 import type { TaskRepository } from "@/core/task-repository";
 import { DEMO_COOKIE, DEMO_COOKIE_MAX_AGE_SECONDS } from "./demo-cookie";
 import { createDemoRepository, type DemoCookieJar } from "./demo-repository";
-import { createFileRepository } from "./file-repository";
+import { createStorageRepository } from "./storage";
 
 /** The real browser cookie behind the demo. Writing only works in Server Actions (the page itself only reads). */
 const browserCookieJar: DemoCookieJar = {
@@ -43,7 +43,8 @@ export async function resetDemoTasks(): Promise<void> {
 /**
  * Picks where tasks come from with DATA_PROVIDER (mock by default, so the app works with no setup):
  * - mock: realistic sample tasks, each visitor's changes kept in their own browser (online demo);
- * - file: Thomas's real tasks in data/tasks.json (TASKS_FILE to use another path).
+ * - file: Thomas's real tasks in data/tasks.json (TASKS_FILE to use another path);
+ * - supabase: the same tasks, online (US-5.1, see docs/supabase.md).
  */
 export function getTaskRepository(): TaskRepository {
   const provider = process.env.DATA_PROVIDER ?? "mock";
@@ -51,8 +52,9 @@ export function getTaskRepository(): TaskRepository {
     case "mock":
       return createDemoRepository(browserCookieJar, () => todayIn(APP_TIME_ZONE), visitorLocale);
     case "file":
-      return createFileRepository(process.env.TASKS_FILE ?? "data/tasks.json");
+    case "supabase":
+      return createStorageRepository(provider, process.env);
     default:
-      throw new Error(`DATA_PROVIDER inconnu : "${provider}". Valeurs possibles : mock, file.`);
+      throw new Error(`DATA_PROVIDER inconnu : "${provider}". Valeurs possibles : mock, file, supabase.`);
   }
 }

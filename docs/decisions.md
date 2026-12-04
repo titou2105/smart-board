@@ -60,3 +60,11 @@
   paquet oblige à réparer `package-lock.json` à la main (cf. US-2.4). Client OAuth de type « Application de bureau »
   avec retour sur `127.0.0.1` et PKCE ; jeton dans `data/gmail-token.json` (ignoré par git) derrière l'interface
   `GmailTokenStore`, pour passer à Supabase avec US-5.1. Tout jeton qui donne plus que `gmail.readonly` est refusé.
+- 2026-12-01 — Tâches dans Supabase (US-5.1) : `DATA_PROVIDER=supabase`, table `tasks` appelée par l'API REST
+  de Supabase avec `fetch`, sans le paquet `supabase-js`. Pourquoi : quatre appels HTTP, même raisonnement que
+  Gmail (pas de dépendance ni de réparation de `package-lock.json`) ; à revoir avec la connexion (US-5.2).
+  RLS activée sans règle, et seule la clé secrète (côté serveur) lit et écrit : sans connexion, aucune règle par
+  utilisateur n'est possible. Le dépôt recharge toute la liste et réutilise `src/core/task-file.ts` (mêmes règles
+  et mêmes ids que le fichier), puis n'écrit que la ligne changée. Les scripts de `/tache` passent par le même
+  choix que l'app (`src/lib/tasks/storage.ts`) et n'écrivent jamais dans la démo. Le jeton Gmail reste dans
+  `data/gmail-token.json` : le passer dans Supabase sera une US à part.
