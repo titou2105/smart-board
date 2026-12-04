@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import type { Task } from "@/core/task";
-import { TaskSourceError } from "@/core/task-repository";
+import { AuthRequiredError, TaskSourceError } from "@/core/task-repository";
 import { createSupabaseRepository, type TaskTable } from "./supabase-repository";
-import { createSupabaseTable, fromRow, readSupabaseConfig, toRow } from "./supabase-table";
+import { createSupabaseTable, fromRow, readSupabaseConfig, readSupabaseUserConfig, toRow } from "./supabase-table";
 
 const sample: Task = {
   id: "t-20261115-1",
@@ -90,33 +90,89 @@ describe("rows", () => {
   });
 });
 
-describe("readSupabaseConfig", () => {
+const OWNER = "11111111-2222-4333-8444-555555555555";
+const ownerEnv = { SUPABASE_URL: "https://demo.supabase.co/", SUPABASE_SECRET_KEY: "sb_secret_test", SUPABASE_OWNER_ID: OWNER };
+
+describe("readSupabaseConfig (scripts)", () => {
   it("explains what is missing", () => {
     expect(() => readSupabaseConfig({})).toThrow(/SUPABASE_URL/);
+    expect(() => readSupabaseConfig({ ...ownerEnv, SUPABASE_OWNER_ID: undefined })).toThrow(/SUPABASE_OWNER_ID/);
+    expect(() => readSupabaseConfig({ ...ownerEnv, SUPABASE_OWNER_ID: "thomas" })).toThrow(/UUID/);
   });
 
   it("refuses the public key", () => {
-    expect(() => readSupabaseConfig({ SUPABASE_URL: "https://x.supabase.co", SUPABASE_SECRET_KEY: "sb_publishable_abc" }))
-      .toThrow(/clé secrète/);
+    expect(() => readSupabaseConfig({ ...ownerEnv, SUPABASE_SECRET_KEY: "sb_publishable_abc" })).toThrow(/clé secrète/);
   });
 });
 
-describe("createSupabaseTable", () => {
-  const config = { url: "https://demo.supabase.co/", secretKey: "sb_secret_test" };
+describe("readSupabaseUserConfig (app)", () => {
+  const noToken = async () => undefined;
 
-  it("sends the secret key and targets the tasks table", async () => {
+  it("needs the publishable key and refuses the secret one", () => {
+    expect(() => readSupabaseUserConfig({ SUPABASE_URL: "https://x.supabase.co" }, noToken)).toThrow(/SUPABASE_PUBLISHABLE_KEY/);
+    expect(() =>
+      readSupabaseUserConfig({ SUPABASE_URL: "https://x.supabase.co", SUPABASE_PUBLISHABLE_KEY: "sb_secret_x" }, noToken),
+    ).toThrow(/clé publique/);
+  });
+});
+
+function lastCall(fetchFn: ReturnType<typeof vi.fn>) {
+  const [url, init] = fetchFn.mock.calls.at(-1) as unknown as [string, RequestInit];
+  return { url, init, headers: init.headers as Record<string, string> };
+}
+
+describe("createSupabaseTable, owner access (scripts)", () => {
+  it("sends the secret key and only reads the owner's rows", async () => {
     const fetchFn = vi.fn(async () => new Response("[]", { status: 200 }));
-    expect(await createSupabaseTable(readSupabaseConfig({ SUPABASE_URL: config.url, SUPABASE_SECRET_KEY: config.secretKey }), fetchFn).listAll()).toEqual([]);
-    const [url, init] = fetchFn.mock.calls[0] as unknown as [string, RequestInit];
-    expect(url).toBe("https://demo.supabase.co/rest/v1/tasks?select=*&order=created_at.asc,id.asc");
-    expect((init.headers as Record<string, string>).apikey).toBe("sb_secret_test");
-    expect((init.headers as Record<string, string>).Authorization).toBeUndefined();
+    expect(await createSupabaseTable(readSupabaseConfig(ownerEnv), fetchFn).listAll()).toEqual([]);
+    const { url, headers } = lastCall(fetchFn);
+    expect(url).toBe(`https://demo.supabase.co/rest/v1/tasks?select=*&order=created_at.asc,id.asc&user_id=eq.${OWNER}`);
+    expect(headers.apikey).toBe("sb_secret_test");
+    expect(headers.Authorization).toBeUndefined();
+  });
+
+  it("stamps new rows with the owner and pins changes to them", async () => {
+    const fetchFn = vi.fn(async () => new Response(null, { status: 201 }));
+    const table = createSupabaseTable(readSupabaseConfig(ownerEnv), fetchFn);
+    await table.insert([sample]);
+    expect(JSON.parse(String(lastCall(fetchFn).init.body))[0].user_id).toBe(OWNER);
+    await table.remove("t1");
+    expect(lastCall(fetchFn).url).toBe(`https://demo.supabase.co/rest/v1/tasks?id=eq.t1&user_id=eq.${OWNER}`);
   });
 
   it("turns a refusal into a readable error", async () => {
     const fetchFn = vi.fn(async () => new Response(JSON.stringify({ message: "permission denied for table tasks" }), { status: 401 }));
-    const error = await createSupabaseTable(config, fetchFn).remove("t1").catch((e: unknown) => e);
+    const error = await createSupabaseTable(readSupabaseConfig(ownerEnv), fetchFn).remove("t1").catch((e: unknown) => e);
     expect(error).toBeInstanceOf(TaskSourceError);
+    expect(error).not.toBeInstanceOf(AuthRequiredError);
     expect((error as TaskSourceError).details).toEqual(["permission denied for table tasks"]);
+  });
+});
+
+describe("createSupabaseTable, user access (app)", () => {
+  const userEnv = { SUPABASE_URL: "https://demo.supabase.co", SUPABASE_PUBLISHABLE_KEY: "sb_publishable_test" };
+
+  it("sends the publishable key with the user's token and lets RLS filter", async () => {
+    const fetchFn = vi.fn(async () => new Response("[]", { status: 200 }));
+    await createSupabaseTable(readSupabaseUserConfig(userEnv, async () => "user-jwt"), fetchFn).listAll();
+    const { url, headers } = lastCall(fetchFn);
+    expect(url).toBe("https://demo.supabase.co/rest/v1/tasks?select=*&order=created_at.asc,id.asc");
+    expect(headers.apikey).toBe("sb_publishable_test");
+    expect(headers.Authorization).toBe("Bearer user-jwt");
+  });
+
+  it("leaves user_id to the database default on insert", async () => {
+    const fetchFn = vi.fn(async () => new Response(null, { status: 201 }));
+    await createSupabaseTable(readSupabaseUserConfig(userEnv, async () => "user-jwt"), fetchFn).insert([sample]);
+    expect(JSON.parse(String(lastCall(fetchFn).init.body))[0]).not.toHaveProperty("user_id");
+  });
+
+  it("asks to sign in when there is no token or it is refused", async () => {
+    const fetchFn = vi.fn(async () => new Response("{}", { status: 401 }));
+    const noToken = createSupabaseTable(readSupabaseUserConfig(userEnv, async () => undefined), fetchFn);
+    await expect(noToken.listAll()).rejects.toBeInstanceOf(AuthRequiredError);
+    expect(fetchFn).not.toHaveBeenCalled();
+    const expired = createSupabaseTable(readSupabaseUserConfig(userEnv, async () => "old-jwt"), fetchFn);
+    await expect(expired.listAll()).rejects.toBeInstanceOf(AuthRequiredError);
   });
 });

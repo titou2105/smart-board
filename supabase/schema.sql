@@ -1,9 +1,10 @@
--- Smart Board: the "tasks" table in Supabase (US-5.1).
--- Paste this whole file into Supabase > SQL Editor > New query, then click "Run".
--- Running it twice is harmless ("if not exists").
+-- Smart Board: the "tasks" table in Supabase (US-5.1, owner and security rules from US-5.2).
+-- For a new project: paste this whole file into Supabase > SQL Editor > New query, then click "Run".
+-- A project created before US-5.2 runs supabase/migrations/002-owner.sql instead.
 
 create table if not exists public.tasks (
-  id          text primary key,                 -- e.g. t-20261115-1, same ids as data/tasks.json
+  user_id     uuid not null default auth.uid() references auth.users (id) on delete cascade, -- the account it belongs to
+  id          text not null,                    -- e.g. t-20261115-1, numbered within each user's list
   title       text not null check (length(trim(title)) > 0),
   description text not null check (length(trim(description)) > 0),
   due_date    date not null,
@@ -11,12 +12,23 @@ create table if not exists public.tasks (
   source      text not null check (source in ('claude-code', 'manual', 'mail')),
   category    text,
   created_at  timestamptz not null,
-  updated_at  timestamptz not null
+  updated_at  timestamptz not null,
+  primary key (user_id, id)
 );
 
--- Row Level Security on, with no rule: the public ("publishable") key can read or write nothing.
--- Only the app's server, with the secret key, reaches the tasks. Login and per-user rules come with US-5.2.
+-- Security rules (RLS): a signed-in user only reaches their own rows; visitors without an account reach nothing.
+-- The secret key (the /tache scripts) bypasses them: the scripts pin every call to SUPABASE_OWNER_ID themselves.
 alter table public.tasks enable row level security;
 
+drop policy if exists "tasks: read own" on public.tasks;
+drop policy if exists "tasks: add own" on public.tasks;
+drop policy if exists "tasks: change own" on public.tasks;
+drop policy if exists "tasks: delete own" on public.tasks;
+create policy "tasks: read own" on public.tasks for select to authenticated using ((select auth.uid()) = user_id);
+create policy "tasks: add own" on public.tasks for insert to authenticated with check ((select auth.uid()) = user_id);
+create policy "tasks: change own" on public.tasks for update to authenticated
+  using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+create policy "tasks: delete own" on public.tasks for delete to authenticated using ((select auth.uid()) = user_id);
+
 revoke all on public.tasks from anon, authenticated;
-grant select, insert, update, delete on public.tasks to service_role;
+grant select, insert, update, delete on public.tasks to authenticated, service_role;
