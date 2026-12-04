@@ -68,3 +68,12 @@
   et mêmes ids que le fichier), puis n'écrit que la ligne changée. Les scripts de `/tache` passent par le même
   choix que l'app (`src/lib/tasks/storage.ts`) et n'écrivent jamais dans la démo. Le jeton Gmail reste dans
   `data/gmail-token.json` : le passer dans Supabase sera une US à part.
+- 2026-12-04 — Connexion (US-5.2) : Supabase Auth par lien magique, appelé avec `fetch` (toujours sans `supabase-js`).
+  Flux PKCE : le navigateur qui demande le lien garde le secret dans un cookie `httpOnly` d'une heure, enregistré
+  seulement si le mail part (une demande refusée ne casse pas le lien déjà envoyé). Jetons d'accès et de
+  rafraîchissement en cookies `httpOnly` (30 jours), prolongés par `src/proxy.ts`, qui renvoie aussi vers `/login`.
+  L'app lit la base avec la clé publique et le jeton de l'utilisateur, sous règles RLS (`user_id = auth.uid()`,
+  clé primaire `(user_id, id)`) ; la clé secrète ne sert plus qu'aux scripts de `/tache`, bornés à `SUPABASE_OWNER_ID`.
+  Inscriptions fermées : les comptes se créent dans le tableau de bord. La connexion n'existe qu'avec
+  `DATA_PROVIDER=supabase` : la démo (`mock`) et le fichier local restent sans compte. Pourquoi : sécurité portée
+  par la base plutôt que par le code, et démo publique inchangée.

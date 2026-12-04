@@ -3,7 +3,7 @@
   "project": {
     "name": "Smart Board",
     "tagline": "« Dis-le, c'est rangé. » Une to-do où l'assistant te pose les questions qui manquent.",
-    "updatedAt": "2026-12-01"
+    "updatedAt": "2026-12-04"
   },
   "milestones": [
     {
@@ -508,7 +508,8 @@
       "epic": "E5",
       "title": "Me connecter",
       "size": "M",
-      "status": "todo",
+      "status": "done",
+      "doneAt": "2026-12-04",
       "story": "En tant qu'utilisateur, je veux me connecter avec un lien reçu par mail, afin que personne d'autre ne voie mes tâches.",
       "criteria": [
         "Connexion Supabase Auth par lien magique, sans mot de passe.",

@@ -23,3 +23,11 @@ export class TaskSourceError extends Error {
     this.name = "TaskSourceError";
   }
 }
+
+/** The tasks need a signed-in user and there is none (no session, or it expired): show the login page (US-5.2). */
+export class AuthRequiredError extends TaskSourceError {
+  constructor() {
+    super("Connecte-toi pour voir tes tâches.");
+    this.name = "AuthRequiredError";
+  }
+}

@@ -1,6 +1,8 @@
 import { Suspense } from "react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { TaskList } from "@/components/task-list";
+import { authRequired } from "@/lib/auth/session";
+import { signOut } from "./actions";
 
 export default async function HomePage({ params, searchParams }: PageProps<"/[locale]">) {
   const { locale } = await params;
@@ -9,9 +11,19 @@ export default async function HomePage({ params, searchParams }: PageProps<"/[lo
 
   return (
     <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-4 py-8">
-      <header className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold">{t("title")}</h1>
-        <p className="text-muted-foreground">{t("tagline")}</p>
+      <header className="flex items-start justify-between gap-4">
+        <div className="flex flex-col gap-1">
+          <h1 className="text-2xl font-semibold">{t("title")}</h1>
+          <p className="text-muted-foreground">{t("tagline")}</p>
+        </div>
+        {/* Only the real online tasks have an account (US-5.2): the demo and the local file stay open. */}
+        {authRequired(process.env.DATA_PROVIDER) && (
+          <form action={signOut}>
+            <button type="submit" className="min-h-11 rounded-md px-3 text-sm font-semibold text-muted-foreground hover:bg-secondary">
+              {t("signOut")}
+            </button>
+          </form>
+        )}
       </header>
       {/* The header is static; the list (which reads the URL filter) streams in at request time. */}
       <Suspense fallback={<p className="text-muted-foreground">{t("loading")}</p>}>

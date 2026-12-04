@@ -1,0 +1,68 @@
+"use client";
+
+import { useActionState } from "react";
+import { cn } from "@/lib/utils";
+import { requestMagicLink, type LoginState } from "./actions";
+
+export interface LoginFormLabels {
+  email: string;
+  submit: string;
+  sending: string;
+  /** Contains "{email}", replaced by the address typed. */
+  sent: string;
+  invalid: string;
+  rateLimited: string;
+  error: string;
+}
+
+const FIELD = "w-full rounded-md border bg-background px-3 py-2 focus-visible:outline-2 focus-visible:outline-ring";
+const LABEL = "text-xs font-semibold tracking-[.06em] text-muted-foreground uppercase";
+const BUTTON = "inline-flex min-h-11 items-center justify-center rounded-md px-4 font-semibold disabled:opacity-60";
+
+export function LoginForm({ labels }: { labels: LoginFormLabels }) {
+  const [state, formAction, pending] = useActionState<LoginState, FormData>(requestMagicLink, { status: "idle" });
+
+  if (state.status === "sent") {
+    return (
+      <p role="status" className="rounded-md border bg-card p-4">
+        {labels.sent.replace("{email}", state.email ?? "")}
+      </p>
+    );
+  }
+
+  const message =
+    state.status === "invalid" ? labels.invalid
+    : state.status === "rate_limited" ? labels.rateLimited
+    : state.status === "error" ? labels.error
+    : null;
+
+  return (
+    <form action={formAction} noValidate className="flex flex-col gap-4">
+      <div className="flex flex-col gap-1">
+        <label htmlFor="login-email" className={LABEL}>
+          {labels.email}
+        </label>
+        <input
+          id="login-email"
+          name="email"
+          type="email"
+          autoComplete="email"
+          inputMode="email"
+          required
+          defaultValue={state.email}
+          aria-invalid={state.status === "invalid"}
+          aria-describedby={message ? "login-error" : undefined}
+          className={cn(FIELD, state.status === "invalid" && "border-destructive")}
+        />
+      </div>
+      {message && (
+        <p id="login-error" role="alert" className="text-sm text-destructive">
+          {message}
+        </p>
+      )}
+      <button type="submit" disabled={pending} className={cn(BUTTON, "bg-primary text-primary-foreground")}>
+        {pending ? labels.sending : labels.submit}
+      </button>
+    </form>
+  );
+}

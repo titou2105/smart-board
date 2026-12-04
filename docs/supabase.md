@@ -1,4 +1,4 @@
-# Mettre ses tâches dans Supabase (US-5.1)
+# Mettre ses tâches dans Supabase (US-5.1) et s'y connecter (US-5.2)
 
 Supabase est une base de données en ligne (Postgres) avec une offre gratuite. Une fois branchée, l'app
 et `/tache` lisent et écrivent tes tâches dans Supabase au lieu de `data/tasks.json`.
@@ -17,14 +17,19 @@ et `/tache` lisent et écrivent tes tâches dans Supabase au lieu de `data/tasks
 2. Colle tout le contenu de [`supabase/schema.sql`](../supabase/schema.sql), puis **Run**.
 3. Vérifie dans **Table Editor** : la table `tasks` existe, vide, avec le badge « RLS enabled ».
 
-## 3. Copier l'adresse et la clé secrète dans `.env.local`
+> Projet créé avec l'ancien schéma (US-5.1, sans colonne `user_id`) ? Fais d'abord l'étape 6 (ton compte),
+> puis lance [`supabase/migrations/002-owner.sql`](../supabase/migrations/002-owner.sql) en remplaçant l'UUID.
+
+## 3. Copier l'adresse et les clés dans `.env.local`
 1. **Project Settings** → **Data API** (ou le bouton **Connect**) : copie l'**URL** du projet (`https://….supabase.co`).
-2. **Project Settings** → **API Keys** : copie une **secret key** (`sb_secret_…`, crée-la si besoin).
-   N'utilise pas la *publishable key* (`sb_publishable_…`) : elle ne voit aucune tâche, c'est voulu.
+2. **Project Settings** → **API Keys** : copie la **publishable key** (`sb_publishable_…`), utilisée par l'app
+   pour la connexion, et une **secret key** (`sb_secret_…`, crée-la si besoin), utilisée par les scripts de `/tache`.
 3. Ouvre `.env.local` et ajoute (ou modifie) :
    ```
    SUPABASE_URL=https://xxxx.supabase.co
+   SUPABASE_PUBLISHABLE_KEY=sb_publishable_xxxx
    SUPABASE_SECRET_KEY=sb_secret_xxxx
+   SUPABASE_OWNER_ID=   (rempli à l'étape 6)
    ```
    La clé secrète donne tous les droits sur la base : jamais de préfixe `NEXT_PUBLIC_`, jamais dans git,
    jamais dans un message.
@@ -48,11 +53,28 @@ Pour vérifier ce que voient les scripts :
 npm run --silent tasks:list
 ```
 
+## 6. Créer ton compte et fermer les inscriptions (US-5.2)
+Avec `DATA_PROVIDER=supabase`, l'app demande de se connecter par **lien magique** (un lien reçu par mail, sans
+mot de passe). Chaque compte ne voit que ses tâches : la base le vérifie elle-même (règles RLS).
+1. **Authentication** → **Users** → **Add user** → **Create new user** : ton e-mail, coche **Auto Confirm User**.
+2. Copie l'**UID** du compte créé et colle-le dans `.env.local` : `SUPABASE_OWNER_ID=<l'UID>`.
+   Les scripts de `/tache` (clé secrète) n'écrivent que dans les tâches de ce compte.
+3. **Authentication** → **Sign In / Providers** : décoche **Allow new users to sign up**. Seuls les comptes que
+   tu crées toi-même peuvent se connecter ; une adresse inconnue reçoit la même réponse, sans mail.
+4. **Authentication** → **URL Configuration** → **Redirect URLs** : ajoute `http://localhost:3000/**`
+   (et plus tard l'adresse en ligne). Le lien du mail ne peut revenir que vers ces adresses.
+
+Pour te connecter : ouvre l'app, saisis ton e-mail, clique **une seule fois** sur **Recevoir le lien**, puis ouvre
+le lien **dans le même navigateur**. Ce navigateur garde un secret (PKCE) sans lequel le lien ne marche pas ;
+une nouvelle demande remplace ce secret et rend le lien précédent inutilisable. La session dure 30 jours sans visite.
+
 ## Bon à savoir
 - **Mise en pause** : sur l'offre gratuite, un projet inutilisé pendant 7 jours est mis en pause. L'app affiche
   alors « Impossible de joindre Supabase ». Va sur le tableau de bord et clique sur **Restore project**.
-- **Sécurité** : la table refuse toute lecture sans la clé secrète (RLS sans règle). La connexion avec ton compte
-  et les règles par utilisateur arrivent avec l'US-5.2.
+- **Sécurité** : sans compte, la table refuse tout (erreur 401). Connecté, chacun ne lit et n'écrit que ses lignes
+  (`user_id = auth.uid()`). Les jetons de session sont dans des cookies `httpOnly`, invisibles pour les scripts de la page.
+- **Mails limités** : le service de mail gratuit de Supabase envoie environ **2 mails par heure**. Si l'app affiche
+  « trop de demandes », attends au lieu de redemander ; le lien déjà reçu reste valable une heure.
 - **La démo en ligne** reste sur les tâches fictives (`DATA_PROVIDER=mock`) : Vercel n'a pas besoin de ces clés.
-  **Ne mets pas `DATA_PROVIDER=supabase` sur Vercel avant l'US-5.2** : sans connexion, n'importe quel visiteur
-  pourrait lire et modifier tes tâches (le serveur utilise la clé secrète pour tout le monde).
+  Sans compte, elle reste ouverte à tous. Mettre tes vraies tâches en ligne (US-5.3) demandera une instance à part (à trancher en US-5.3)
+  avec `DATA_PROVIDER=supabase`, la clé publique et son adresse dans les Redirect URLs.

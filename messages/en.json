@@ -6,7 +6,8 @@
   "Home": {
     "title": "My tasks",
     "tagline": "Say it, it's sorted.",
-    "loading": "Loading your tasks…"
+    "loading": "Loading your tasks…",
+    "signOut": "Sign out"
   },
   "Tasks": {
     "groups": {
@@ -93,5 +94,17 @@
     "reset": "Reset",
     "resetting": "Resetting…",
     "confirm": "Erase your changes and go back to the sample list?"
+  },
+  "Login": {
+    "title": "Sign in",
+    "intro": "Enter your email: you will receive a link to sign in, no password needed.",
+    "email": "Email",
+    "submit": "Send me the link",
+    "sending": "Sending…",
+    "sent": "If an account exists for {email}, a sign-in link is on its way. Open it on this device (it expires in one hour).",
+    "invalid": "Enter a valid email address.",
+    "rateLimited": "Too many requests. Supabase's free plan limits emails (one link per minute, a few emails per hour): try again a bit later.",
+    "error": "The link could not be sent. Try again in a moment.",
+    "linkInvalid": "This link is no longer valid (already used or expired). Ask for a new one."
   }
 }
