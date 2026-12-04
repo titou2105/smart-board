@@ -8,7 +8,8 @@ import type { TaskFormLabels } from "@/components/task-form";
 import { addDays, APP_TIME_ZONE, DUE_GROUPS, groupByDueDate, todayIn, urgencyOf, type DueGroup } from "@/core/due-groups";
 import { UrgencyBadge } from "@/components/urgency-badge";
 import type { Task } from "@/core/task";
-import { TaskSourceError } from "@/core/task-repository";
+import { redirect } from "next/navigation";
+import { AuthRequiredError, TaskSourceError } from "@/core/task-repository";
 import {
   CATEGORY_FILTERS,
   filterByCategory,
@@ -173,6 +174,8 @@ export async function TaskList({ searchParams }: { searchParams: Promise<Record<
   try {
     allTasks = await getTaskRepository().list();
   } catch (error) {
+    // No valid session for the real online tasks (US-5.2): sign in again.
+    if (error instanceof AuthRequiredError) redirect("/api/auth/expired");
     const details = error instanceof TaskSourceError ? error.details : [];
     return (
       <div role="alert" className="rounded-lg border border-destructive bg-card p-4 text-sm">
