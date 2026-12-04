@@ -56,9 +56,9 @@ Voir `.env.example`. Copier en `.env.local`. Ne jamais commiter `.env.local`.
   puis vérifier avec `npm run lock:check`.
 
 ## Où on en est
-2026-12-04 — M3 en cours (23/32 US). US-5.2 « Me connecter » en cours sur la branche `us-5.2-me-connecter` : code fini (lien magique PKCE, RLS, 129 tests), migration SQL appliquée (7 tâches au compte de Thomas), compte créé, inscriptions fermées.
-Prochaine étape : tester la connexion en vrai (une seule demande de lien, ouvrir le lien dans le même navigateur), puis docs (`docs/supabase.md`, `docs/decisions.md`), clôture, `relecteur`, PR et fusion.
-Blocages : SMTP gratuit Supabase = environ 2 mails par heure (attendre avant de redemander). Supabase gratuit se met en pause après 7 jours sans usage. Gmail en mode Test : `mail:connect` tous les 7 jours. À découper : US-6.1, US-7.2.
+2026-12-04 — M3 en cours (24/32 US). US-5.2 « Me connecter » livrée : lien magique PKCE, RLS par compte, inscriptions fermées, démo toujours sans compte.
+Prochaine étape : US-5.3 « Ajouter une tâche depuis mon téléphone » (mettre l'app connectée en ligne, à côté de la démo).
+Blocages : SMTP gratuit Supabase = environ 2 mails par heure. Supabase gratuit se met en pause après 7 jours sans usage. Gmail en mode Test : `mail:connect` tous les 7 jours. À découper : US-6.1, US-7.2.
 
 ## Décisions
 Dans `docs/decisions.md` (lu à la demande). Les décisions produit vont dans le backlog.
