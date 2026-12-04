@@ -16,7 +16,7 @@ export interface Session {
 }
 
 /** Why a call failed, so the screen can say something useful. */
-export type AuthErrorReason = "rate_limited" | "invalid_link" | "expired" | "unreachable" | "refused";
+export type AuthErrorReason = "rate_limited" | "unknown_user" | "invalid_link" | "expired" | "unreachable" | "refused";
 
 export class AuthError extends Error {
   constructor(readonly reason: AuthErrorReason, message: string) {
@@ -64,6 +64,8 @@ export function createAuthClient(config: AuthConfig, fetchFn: typeof fetch = fet
   return {
     async sendMagicLink(email) {
       const response = await post("/otp", { email, create_user: false });
+      // 422 "Signups not allowed for otp": no account with this address, and sign-ups are closed.
+      if (response.status === 422) throw new AuthError("unknown_user", "Aucun compte avec cette adresse.");
       if (!response.ok) throw await errorFrom(response, "refused");
     },
     async verifyLink(tokenHash) {

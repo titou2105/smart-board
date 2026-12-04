@@ -6,7 +6,8 @@
   "Home": {
     "title": "Mes tâches",
     "tagline": "Dis-le, c'est rangé.",
-    "loading": "Chargement de tes tâches…"
+    "loading": "Chargement de tes tâches…",
+    "signOut": "Se déconnecter"
   },
   "Tasks": {
     "groups": {
@@ -93,5 +94,17 @@
     "reset": "Réinitialiser",
     "resetting": "Réinitialisation…",
     "confirm": "Effacer tes changements et revenir à la liste d'exemple ?"
+  },
+  "Login": {
+    "title": "Me connecter",
+    "intro": "Saisis ton e-mail : tu recevras un lien pour te connecter, sans mot de passe.",
+    "email": "E-mail",
+    "submit": "Recevoir le lien",
+    "sending": "Envoi…",
+    "sent": "Si un compte existe pour {email}, un lien de connexion vient de partir. Ouvre-le sur cet appareil (il expire dans une heure).",
+    "invalid": "Saisis une adresse e-mail valide.",
+    "rateLimited": "Trop de demandes. Attends une minute avant de redemander un lien.",
+    "error": "Le lien n'a pas pu être envoyé. Réessaie dans un instant.",
+    "linkInvalid": "Ce lien n'est plus valable (déjà utilisé ou expiré). Demande-en un nouveau."
   }
 }

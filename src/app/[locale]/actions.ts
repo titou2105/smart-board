@@ -1,10 +1,14 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import { addDays, APP_TIME_ZONE, todayIn } from "@/core/due-groups";
 import { isTaskCategory, TASK_STATUSES, type TaskStatus } from "@/core/task";
 import type { TaskChanges } from "@/core/task-file";
 import { hasFieldErrors, validateTaskFields, type TaskFieldErrors } from "@/core/task-validation";
+import { clearSession, getAuthClient, readAccessToken } from "@/lib/auth";
+import { authRequired } from "@/lib/auth/session";
 import { getTaskRepository, isDemoMode, resetDemoTasks } from "@/lib/tasks";
 import { DemoFullError } from "@/lib/tasks/demo-repository";
 
@@ -110,4 +114,16 @@ export async function deleteTask(id: string): Promise<{ ok: boolean }> {
 /** "Demain": moves the due date to tomorrow, in Paris time (US-2.3). */
 export async function postponeToTomorrow(id: string): Promise<{ ok: boolean }> {
   return applyChange(id, { dueDate: addDays(todayIn(APP_TIME_ZONE), 1) });
+}
+
+/** "Se déconnecter" (US-5.2): ends the session on Supabase's side, forgets the cookies, back to the login page. */
+export async function signOut(): Promise<void> {
+  if (!authRequired(process.env.DATA_PROVIDER)) return;
+  const accessToken = await readAccessToken();
+  if (accessToken) {
+    // Best effort: even if Supabase cannot be reached, this browser forgets the session.
+    await getAuthClient().signOut(accessToken).catch(() => undefined);
+  }
+  clearSession(await cookies());
+  redirect("/login");
 }

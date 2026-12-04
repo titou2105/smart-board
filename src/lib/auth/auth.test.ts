@@ -27,6 +27,12 @@ describe("createAuthClient", () => {
     expect((error as AuthError).reason).toBe("rate_limited");
   });
 
+  it("tells an unknown address apart from other refusals", async () => {
+    const fetchFn = vi.fn(async () => new Response('{"msg":"Signups not allowed for otp"}', { status: 422 }));
+    const error = await createAuthClient(config, fetchFn).sendMagicLink("x@y.z").catch((e: unknown) => e);
+    expect((error as AuthError).reason).toBe("unknown_user");
+  });
+
   it("trades the link's token_hash for a session", async () => {
     const fetchFn = vi.fn(async () => new Response(sessionBody, { status: 200 }));
     const session = await createAuthClient(config, fetchFn).verifyLink("hash123");
