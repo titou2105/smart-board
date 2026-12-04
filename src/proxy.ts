@@ -2,8 +2,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import createMiddleware from "next-intl/middleware";
 import { routing } from "./i18n/routing";
 import { clearSession, getAuthClient, writeSession } from "./lib/auth";
-import type { Session } from "./lib/auth/gotrue";
-import { ACCESS_COOKIE, authRequired, REFRESH_COOKIE, routeFor, tokenExpiresSoon } from "./lib/auth/session";
+import { AuthError, type Session } from "./lib/auth/gotrue";
+import { ACCESS_COOKIE, authRequired, REFRESH_COOKIE, refreshFailureEndsSession, routeFor, tokenExpiresSoon } from "./lib/auth/session";
 
 // Next.js 16 "proxy" (formerly middleware), run before every page:
 // 1. languages: detects the language and rewrites "/" to "/en" or "/fr" internally (next-intl);
@@ -23,8 +23,9 @@ export default async function proxy(request: NextRequest) {
   if (refreshToken && (!accessToken || tokenExpiresSoon(accessToken, Date.now() / 1000))) {
     try {
       refreshed = await getAuthClient().refresh(refreshToken);
-    } catch {
-      refreshFailed = true; // revoked or already used: sign in again
+    } catch (error) {
+      // Revoked or already used: sign in again. Supabase unreachable: keep the session and retry next time.
+      refreshFailed = refreshFailureEndsSession(error instanceof AuthError ? error.reason : undefined);
     }
   }
   const signedIn = Boolean(refreshed || (accessToken && !refreshFailed));

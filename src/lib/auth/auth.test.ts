@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { AuthError, createAuthClient } from "./gotrue";
 import { codeChallengeFor, createCodeVerifier } from "./pkce";
-import { authRequired, routeFor, tokenExpiresSoon } from "./session";
+import { authRequired, refreshFailureEndsSession, routeFor, tokenExpiresSoon } from "./session";
 
 const config = { url: "https://demo.supabase.co", publishableKey: "sb_publishable_test" };
 const linkOptions = { redirectTo: "http://localhost:3000/api/auth/confirm", codeChallenge: "challenge" };
@@ -79,6 +79,28 @@ describe("createAuthClient", () => {
     });
     const error = await createAuthClient(config, fetchFn).refresh("r").catch((e: unknown) => e);
     expect((error as AuthError).reason).toBe("unreachable");
+  });
+
+  it("reports a Supabase outage as unreachable, not as an expired session", async () => {
+    const fetchFn = vi.fn(async () => new Response("bad gateway", { status: 502 }));
+    const error = await createAuthClient(config, fetchFn).refresh("r").catch((e: unknown) => e);
+    expect((error as AuthError).reason).toBe("unreachable");
+  });
+
+  it("reports a refused refresh token as expired", async () => {
+    const fetchFn = vi.fn(async () => new Response('{"error_code":"refresh_token_already_used"}', { status: 400 }));
+    const error = await createAuthClient(config, fetchFn).refresh("r").catch((e: unknown) => e);
+    expect((error as AuthError).reason).toBe("expired");
+  });
+});
+
+describe("refreshFailureEndsSession", () => {
+  it("signs out only when Supabase refused the refresh token", () => {
+    expect(refreshFailureEndsSession("expired")).toBe(true);
+    expect(refreshFailureEndsSession("refused")).toBe(true);
+    expect(refreshFailureEndsSession("unreachable")).toBe(false);
+    expect(refreshFailureEndsSession("rate_limited")).toBe(false);
+    expect(refreshFailureEndsSession(undefined)).toBe(false);
   });
 });
 

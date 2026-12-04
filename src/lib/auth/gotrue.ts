@@ -92,5 +92,7 @@ export function createAuthClient(config: AuthConfig, fetchFn: typeof fetch = fet
 async function errorFrom(response: Response, fallback: AuthErrorReason): Promise<AuthError> {
   const text = await response.text();
   if (response.status === 429) return new AuthError("rate_limited", "Trop de demandes : réessaie dans une minute.");
+  // A server failure says nothing about the link or the session: it is Supabase being down, not a refusal.
+  if (response.status >= 500) return new AuthError("unreachable", `Supabase Auth est indisponible (erreur ${response.status}).`);
   return new AuthError(fallback, `Supabase Auth a refusé la demande (erreur ${response.status}) : ${text.slice(0, 200)}`);
 }

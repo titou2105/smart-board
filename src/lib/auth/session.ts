@@ -50,6 +50,15 @@ function readExpiry(jwt: string): number | undefined {
   }
 }
 
+/**
+ * After a failed refresh, should the session be dropped? Only when Supabase explicitly refused the refresh token
+ * (revoked, already used, expired). A network cut, an outage or a rate limit keeps the cookies: the next request
+ * retries, instead of signing out someone who can only get ~2 sign-in emails an hour.
+ */
+export function refreshFailureEndsSession(reason: string | undefined): boolean {
+  return reason === "expired" || reason === "refused";
+}
+
 /** Where the proxy sends a request, depending on whether a session exists. */
 export type SessionRoute = "continue" | "to-login" | "to-home";
 
