@@ -1,0 +1,106 @@
+import { describe, expect, it, vi } from "vitest";
+import { AuthError, createAuthClient } from "./gotrue";
+import { authRequired, routeFor, tokenExpiresSoon } from "./session";
+
+const config = { url: "https://demo.supabase.co", publishableKey: "sb_publishable_test" };
+const sessionBody = JSON.stringify({ access_token: "new-access", refresh_token: "new-refresh", expires_in: 3600 });
+
+function lastCall(fetchFn: ReturnType<typeof vi.fn>) {
+  const [url, init] = fetchFn.mock.calls.at(-1) as unknown as [string, RequestInit];
+  return { url, headers: init.headers as Record<string, string>, body: JSON.parse(String(init.body)) };
+}
+
+describe("createAuthClient", () => {
+  it("asks for a magic link without creating an account", async () => {
+    const fetchFn = vi.fn(async () => new Response("{}", { status: 200 }));
+    await createAuthClient(config, fetchFn).sendMagicLink("someone@example.com");
+    const { url, headers, body } = lastCall(fetchFn);
+    expect(url).toBe("https://demo.supabase.co/auth/v1/otp");
+    expect(headers.apikey).toBe("sb_publishable_test");
+    expect(body).toEqual({ email: "someone@example.com", create_user: false });
+  });
+
+  it("says when too many links were asked for", async () => {
+    const fetchFn = vi.fn(async () => new Response("{}", { status: 429 }));
+    const error = await createAuthClient(config, fetchFn).sendMagicLink("a@b.c").catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(AuthError);
+    expect((error as AuthError).reason).toBe("rate_limited");
+  });
+
+  it("trades the link's token_hash for a session", async () => {
+    const fetchFn = vi.fn(async () => new Response(sessionBody, { status: 200 }));
+    const session = await createAuthClient(config, fetchFn).verifyLink("hash123");
+    expect(session).toEqual({ accessToken: "new-access", refreshToken: "new-refresh" });
+    expect(lastCall(fetchFn)).toMatchObject({
+      url: "https://demo.supabase.co/auth/v1/verify",
+      body: { type: "email", token_hash: "hash123" },
+    });
+  });
+
+  it("refuses a used or expired link", async () => {
+    const fetchFn = vi.fn(async () => new Response('{"msg":"Token has expired or is invalid"}', { status: 403 }));
+    const error = await createAuthClient(config, fetchFn).verifyLink("old").catch((e: unknown) => e);
+    expect((error as AuthError).reason).toBe("invalid_link");
+  });
+
+  it("refreshes a session with the refresh token", async () => {
+    const fetchFn = vi.fn(async () => new Response(sessionBody, { status: 200 }));
+    await createAuthClient(config, fetchFn).refresh("old-refresh");
+    expect(lastCall(fetchFn)).toMatchObject({
+      url: "https://demo.supabase.co/auth/v1/token?grant_type=refresh_token",
+      body: { refresh_token: "old-refresh" },
+    });
+  });
+
+  it("signs out with the user's token", async () => {
+    const fetchFn = vi.fn(async () => new Response(null, { status: 204 }));
+    await createAuthClient(config, fetchFn).signOut("access");
+    const { url, headers } = lastCall(fetchFn);
+    expect(url).toBe("https://demo.supabase.co/auth/v1/logout?scope=local");
+    expect(headers.Authorization).toBe("Bearer access");
+  });
+
+  it("reports a network failure", async () => {
+    const fetchFn = vi.fn(async () => {
+      throw new TypeError("fetch failed");
+    });
+    const error = await createAuthClient(config, fetchFn).refresh("r").catch((e: unknown) => e);
+    expect((error as AuthError).reason).toBe("unreachable");
+  });
+});
+
+/** A token whose payload only holds an expiry date (signature irrelevant here). */
+function tokenExpiringAt(exp: number): string {
+  const payload = btoa(JSON.stringify({ exp })).replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_");
+  return `header.${payload}.signature`;
+}
+
+describe("tokenExpiresSoon", () => {
+  it("is false well before the expiry and true within the margin", () => {
+    expect(tokenExpiresSoon(tokenExpiringAt(10_000), 9_000)).toBe(false);
+    expect(tokenExpiresSoon(tokenExpiringAt(10_000), 9_950)).toBe(true);
+    expect(tokenExpiresSoon(tokenExpiringAt(10_000), 20_000)).toBe(true);
+  });
+
+  it("treats an unreadable token as expired", () => {
+    expect(tokenExpiresSoon("garbage", 0)).toBe(true);
+  });
+});
+
+describe("authRequired", () => {
+  it("only asks to sign in for the real online tasks", () => {
+    expect(authRequired("supabase")).toBe(true);
+    expect(authRequired("mock")).toBe(false);
+    expect(authRequired("file")).toBe(false);
+    expect(authRequired(undefined)).toBe(false);
+  });
+});
+
+describe("routeFor", () => {
+  it("sends visitors without a session to the login page, and signed-in users away from it", () => {
+    expect(routeFor("/", false)).toBe("to-login");
+    expect(routeFor("/login", false)).toBe("continue");
+    expect(routeFor("/login", true)).toBe("to-home");
+    expect(routeFor("/", true)).toBe("continue");
+  });
+});
