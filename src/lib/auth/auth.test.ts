@@ -1,8 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 import { AuthError, createAuthClient } from "./gotrue";
+import { codeChallengeFor, createCodeVerifier } from "./pkce";
 import { authRequired, routeFor, tokenExpiresSoon } from "./session";
 
 const config = { url: "https://demo.supabase.co", publishableKey: "sb_publishable_test" };
+const linkOptions = { redirectTo: "http://localhost:3000/api/auth/confirm", codeChallenge: "challenge" };
 const sessionBody = JSON.stringify({ access_token: "new-access", refresh_token: "new-refresh", expires_in: 3600 });
 
 function lastCall(fetchFn: ReturnType<typeof vi.fn>) {
@@ -13,39 +15,44 @@ function lastCall(fetchFn: ReturnType<typeof vi.fn>) {
 describe("createAuthClient", () => {
   it("asks for a magic link without creating an account", async () => {
     const fetchFn = vi.fn(async () => new Response("{}", { status: 200 }));
-    await createAuthClient(config, fetchFn).sendMagicLink("someone@example.com");
+    await createAuthClient(config, fetchFn).sendMagicLink("someone@example.com", linkOptions);
     const { url, headers, body } = lastCall(fetchFn);
-    expect(url).toBe("https://demo.supabase.co/auth/v1/otp");
+    expect(url).toBe("https://demo.supabase.co/auth/v1/otp?redirect_to=http%3A%2F%2Flocalhost%3A3000%2Fapi%2Fauth%2Fconfirm");
     expect(headers.apikey).toBe("sb_publishable_test");
-    expect(body).toEqual({ email: "someone@example.com", create_user: false });
+    expect(body).toEqual({
+      email: "someone@example.com",
+      create_user: false,
+      code_challenge: "challenge",
+      code_challenge_method: "s256",
+    });
   });
 
   it("says when too many links were asked for", async () => {
     const fetchFn = vi.fn(async () => new Response("{}", { status: 429 }));
-    const error = await createAuthClient(config, fetchFn).sendMagicLink("a@b.c").catch((e: unknown) => e);
+    const error = await createAuthClient(config, fetchFn).sendMagicLink("a@b.c", linkOptions).catch((e: unknown) => e);
     expect(error).toBeInstanceOf(AuthError);
     expect((error as AuthError).reason).toBe("rate_limited");
   });
 
   it("tells an unknown address apart from other refusals", async () => {
     const fetchFn = vi.fn(async () => new Response('{"msg":"Signups not allowed for otp"}', { status: 422 }));
-    const error = await createAuthClient(config, fetchFn).sendMagicLink("x@y.z").catch((e: unknown) => e);
+    const error = await createAuthClient(config, fetchFn).sendMagicLink("x@y.z", linkOptions).catch((e: unknown) => e);
     expect((error as AuthError).reason).toBe("unknown_user");
   });
 
-  it("trades the link's token_hash for a session", async () => {
+  it("trades the link's code and the verifier for a session", async () => {
     const fetchFn = vi.fn(async () => new Response(sessionBody, { status: 200 }));
-    const session = await createAuthClient(config, fetchFn).verifyLink("hash123");
+    const session = await createAuthClient(config, fetchFn).exchangeCode("code123", "verifier");
     expect(session).toEqual({ accessToken: "new-access", refreshToken: "new-refresh" });
     expect(lastCall(fetchFn)).toMatchObject({
-      url: "https://demo.supabase.co/auth/v1/verify",
-      body: { type: "email", token_hash: "hash123" },
+      url: "https://demo.supabase.co/auth/v1/token?grant_type=pkce",
+      body: { auth_code: "code123", code_verifier: "verifier" },
     });
   });
 
   it("refuses a used or expired link", async () => {
     const fetchFn = vi.fn(async () => new Response('{"msg":"Token has expired or is invalid"}', { status: 403 }));
-    const error = await createAuthClient(config, fetchFn).verifyLink("old").catch((e: unknown) => e);
+    const error = await createAuthClient(config, fetchFn).exchangeCode("old", "verifier").catch((e: unknown) => e);
     expect((error as AuthError).reason).toBe("invalid_link");
   });
 
@@ -72,6 +79,16 @@ describe("createAuthClient", () => {
     });
     const error = await createAuthClient(config, fetchFn).refresh("r").catch((e: unknown) => e);
     expect((error as AuthError).reason).toBe("unreachable");
+  });
+});
+
+describe("PKCE", () => {
+  it("makes a random verifier and its standard S256 fingerprint", async () => {
+    const verifier = createCodeVerifier();
+    expect(verifier).toMatch(/^[A-Za-z0-9_-]{43}$/);
+    expect(createCodeVerifier()).not.toBe(verifier);
+    // Known pair from the PKCE standard (RFC 7636, appendix B).
+    expect(await codeChallengeFor("dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk")).toBe("E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM");
   });
 });
 

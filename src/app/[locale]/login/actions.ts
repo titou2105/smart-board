@@ -1,8 +1,10 @@
 "use server";
 
+import { cookies, headers } from "next/headers";
 import { getAuthClient } from "@/lib/auth";
 import { AuthError } from "@/lib/auth/gotrue";
-import { authRequired } from "@/lib/auth/session";
+import { codeChallengeFor, createCodeVerifier } from "@/lib/auth/pkce";
+import { authRequired, sessionCookieOptions, VERIFIER_COOKIE, VERIFIER_MAX_AGE_SECONDS } from "@/lib/auth/session";
 
 /** State of the login form, kept between submissions by useActionState. */
 export interface LoginState {
@@ -22,8 +24,22 @@ export async function requestMagicLink(_previous: LoginState, formData: FormData
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   if (!EMAIL.test(email)) return { status: "invalid", email };
 
+  // The emailed link comes back to this same site. Supabase also checks it against its allowed Redirect URLs.
+  const origin = (await headers()).get("origin");
+  if (!origin) return { status: "error", email };
+
+  // This browser keeps the PKCE secret; Supabase only gets its fingerprint.
+  const verifier = createCodeVerifier();
+  (await cookies()).set(VERIFIER_COOKIE, verifier, {
+    ...sessionCookieOptions(process.env.NODE_ENV === "production"),
+    maxAge: VERIFIER_MAX_AGE_SECONDS,
+  });
+
   try {
-    await getAuthClient().sendMagicLink(email);
+    await getAuthClient().sendMagicLink(email, {
+      redirectTo: `${origin}/api/auth/confirm`,
+      codeChallenge: await codeChallengeFor(verifier),
+    });
   } catch (error) {
     if (error instanceof AuthError && error.reason === "rate_limited") return { status: "rate_limited", email };
     if (error instanceof AuthError && error.reason === "unknown_user") return { status: "sent", email };

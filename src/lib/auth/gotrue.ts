@@ -26,10 +26,13 @@ export class AuthError extends Error {
 }
 
 export interface AuthClient {
-  /** Emails a sign-in link. Only to existing accounts: sign-ups are closed (create_user: false). */
-  sendMagicLink(email: string): Promise<void>;
-  /** Trades the token_hash of the emailed link for a session. */
-  verifyLink(tokenHash: string): Promise<Session>;
+  /**
+   * Emails a sign-in link. Only to existing accounts: sign-ups are closed (create_user: false).
+   * The link comes back to redirectTo with a one-time "code" (PKCE flow, see pkce.ts).
+   */
+  sendMagicLink(email: string, options: { redirectTo: string; codeChallenge: string }): Promise<void>;
+  /** Trades the link's code, plus the verifier kept by this browser, for a session. */
+  exchangeCode(code: string, codeVerifier: string): Promise<Session>;
   /** Trades the refresh token for a fresh session. */
   refresh(refreshToken: string): Promise<Session>;
   /** Ends the session on Supabase's side (the cookies are removed by the caller). */
@@ -62,14 +65,19 @@ export function createAuthClient(config: AuthConfig, fetchFn: typeof fetch = fet
   }
 
   return {
-    async sendMagicLink(email) {
-      const response = await post("/otp", { email, create_user: false });
+    async sendMagicLink(email, { redirectTo, codeChallenge }) {
+      const response = await post(`/otp?redirect_to=${encodeURIComponent(redirectTo)}`, {
+        email,
+        create_user: false,
+        code_challenge: codeChallenge,
+        code_challenge_method: "s256",
+      });
       // 422 "Signups not allowed for otp": no account with this address, and sign-ups are closed.
       if (response.status === 422) throw new AuthError("unknown_user", "Aucun compte avec cette adresse.");
       if (!response.ok) throw await errorFrom(response, "refused");
     },
-    async verifyLink(tokenHash) {
-      return toSession(await post("/verify", { type: "email", token_hash: tokenHash }), "invalid_link");
+    async exchangeCode(code, codeVerifier) {
+      return toSession(await post("/token?grant_type=pkce", { auth_code: code, code_verifier: codeVerifier }), "invalid_link");
     },
     async refresh(refreshToken) {
       return toSession(await post("/token?grant_type=refresh_token", { refresh_token: refreshToken }), "expired");

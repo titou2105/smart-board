@@ -5,6 +5,10 @@
 
 export const ACCESS_COOKIE = "sb-access";
 export const REFRESH_COOKIE = "sb-refresh";
+/** The PKCE secret kept between "Recevoir le lien" and the click in the email (see pkce.ts). */
+export const VERIFIER_COOKIE = "sb-verifier";
+/** Supabase's emailed links expire after one hour: so does the secret. */
+export const VERIFIER_MAX_AGE_SECONDS = 60 * 60;
 
 /** How long the browser keeps the session without a visit. Supabase refresh tokens do not expire by default. */
 export const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 30; // 30 days
