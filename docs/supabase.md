@@ -54,3 +54,5 @@ npm run --silent tasks:list
 - **Sécurité** : la table refuse toute lecture sans la clé secrète (RLS sans règle). La connexion avec ton compte
   et les règles par utilisateur arrivent avec l'US-5.2.
 - **La démo en ligne** reste sur les tâches fictives (`DATA_PROVIDER=mock`) : Vercel n'a pas besoin de ces clés.
+  **Ne mets pas `DATA_PROVIDER=supabase` sur Vercel avant l'US-5.2** : sans connexion, n'importe quel visiteur
+  pourrait lire et modifier tes tâches (le serveur utilise la clé secrète pour tout le monde).
