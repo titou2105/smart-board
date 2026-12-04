@@ -47,7 +47,8 @@ const BUTTON = "inline-flex min-h-11 items-center rounded-md px-4 font-semibold 
 
 /** Sheet from the bottom on a phone, panel on the right on a computer (shared with the add dialog, US-2.2). */
 export const SHEET_CLASS = cn(
-  "m-0 mt-auto max-h-[85dvh] w-full max-w-none overflow-y-auto rounded-t-lg border bg-card p-0 text-foreground shadow-float backdrop:bg-black/40",
+  // pb: keeps the buttons above the iPhone's home indicator when the app runs full screen (US-5.3).
+  "m-0 mt-auto max-h-[85dvh] w-full max-w-none overflow-y-auto rounded-t-lg border bg-card p-0 pb-[env(safe-area-inset-bottom)] text-foreground shadow-float backdrop:bg-black/40",
   "sm:mt-0 sm:ml-auto sm:h-dvh sm:max-h-none sm:w-[400px] sm:rounded-none sm:border-y-0 sm:border-r-0",
 );
 

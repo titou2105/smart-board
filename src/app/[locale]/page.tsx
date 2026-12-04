@@ -10,7 +10,9 @@ export default async function HomePage({ params, searchParams }: PageProps<"/[lo
   const t = await getTranslations("Home");
 
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-4 py-8">
+    // Phone (US-5.3): room at the bottom for the fixed "Add a task" bar, and for the notch at the top
+    // when the app is opened from the home screen (full screen).
+    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-4 pt-[calc(2rem+env(safe-area-inset-top))] pb-28 sm:pb-8">
       <header className="flex items-start justify-between gap-4">
         <div className="flex flex-col gap-1">
           <h1 className="text-2xl font-semibold">{t("title")}</h1>
