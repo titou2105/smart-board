@@ -103,7 +103,7 @@
     "sending": "Envoi…",
     "sent": "Si un compte existe pour {email}, un lien de connexion vient de partir. Ouvre-le sur cet appareil (il expire dans une heure).",
     "invalid": "Saisis une adresse e-mail valide.",
-    "rateLimited": "Trop de demandes. Attends une minute avant de redemander un lien.",
+    "rateLimited": "Trop de demandes. Supabase gratuit limite les envois (un lien par minute, quelques mails par heure) : réessaie un peu plus tard.",
     "error": "Le lien n'a pas pu être envoyé. Réessaie dans un instant.",
     "linkInvalid": "Ce lien n'est plus valable (déjà utilisé ou expiré). Demande-en un nouveau."
   }
