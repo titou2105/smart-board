@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { authRequired } from "@/lib/auth/session";
@@ -11,7 +12,6 @@ export default async function LoginPage({ params, searchParams }: PageProps<"/[l
   if (!authRequired(process.env.DATA_PROVIDER)) redirect("/");
 
   const t = await getTranslations("Login");
-  const { error } = await searchParams;
 
   return (
     <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-6 px-4 py-8">
@@ -19,11 +19,10 @@ export default async function LoginPage({ params, searchParams }: PageProps<"/[l
         <h1 className="text-2xl font-semibold">{t("title")}</h1>
         <p className="text-muted-foreground">{t("intro")}</p>
       </header>
-      {error === "link" && (
-        <p role="alert" className="text-sm text-destructive">
-          {t("linkInvalid")}
-        </p>
-      )}
+      {/* Reads the URL at request time; the rest of the page stays static. */}
+      <Suspense>
+        <LinkError searchParams={searchParams} message={t("linkInvalid")} />
+      </Suspense>
       <LoginForm
         labels={{
           email: t("email"),
@@ -36,5 +35,16 @@ export default async function LoginPage({ params, searchParams }: PageProps<"/[l
         }}
       />
     </main>
+  );
+}
+
+/** "?error=link": the emailed link was already used, expired, or opened in another browser. */
+async function LinkError({ searchParams, message }: { searchParams: PageProps<"/[locale]/login">["searchParams"]; message: string }) {
+  const { error } = await searchParams;
+  if (error !== "link") return null;
+  return (
+    <p role="alert" className="text-sm text-destructive">
+      {message}
+    </p>
   );
 }
