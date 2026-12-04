@@ -15,7 +15,10 @@ export async function GET(request: NextRequest) {
   const verifier = request.cookies.get(VERIFIER_COOKIE)?.value;
   const failed = NextResponse.redirect(new URL("/login?error=link", request.url));
   // No verifier: the link was opened in another browser than the one that asked for it.
-  if (!code || !verifier) return failed;
+  if (!code || !verifier) {
+    console.error(`Lien de connexion refusé : ${code ? "secret PKCE absent (autre navigateur ?)" : "code absent"}.`);
+    return failed;
+  }
 
   try {
     const session = await getAuthClient().exchangeCode(code, verifier);
@@ -23,8 +26,9 @@ export async function GET(request: NextRequest) {
     writeSession(response.cookies, session);
     response.cookies.delete(VERIFIER_COOKIE); // single use
     return response;
-  } catch {
-    // Link already used, expired (1 h) or forged: ask for a new one.
+  } catch (error) {
+    // Link already used, expired (1 h), forged, or asked for by an earlier request: ask for a new one.
+    console.error("Lien de connexion refusé :", error instanceof Error ? error.message : error);
     return failed;
   }
 }

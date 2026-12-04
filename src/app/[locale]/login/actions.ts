@@ -30,21 +30,22 @@ export async function requestMagicLink(_previous: LoginState, formData: FormData
 
   // This browser keeps the PKCE secret; Supabase only gets its fingerprint.
   const verifier = createCodeVerifier();
-  (await cookies()).set(VERIFIER_COOKIE, verifier, {
-    ...sessionCookieOptions(process.env.NODE_ENV === "production"),
-    maxAge: VERIFIER_MAX_AGE_SECONDS,
-  });
-
   try {
     await getAuthClient().sendMagicLink(email, {
       redirectTo: `${origin}/api/auth/confirm`,
       codeChallenge: await codeChallengeFor(verifier),
     });
   } catch (error) {
+    // Nothing was sent: keep the secret of a link already on its way, if any.
     if (error instanceof AuthError && error.reason === "rate_limited") return { status: "rate_limited", email };
     if (error instanceof AuthError && error.reason === "unknown_user") return { status: "sent", email };
     console.error("Lien magique non envoyé :", error instanceof Error ? error.message : error);
     return { status: "error", email };
   }
+  // Saved only once the email is on its way: it must match the link inside it.
+  (await cookies()).set(VERIFIER_COOKIE, verifier, {
+    ...sessionCookieOptions(process.env.NODE_ENV === "production"),
+    maxAge: VERIFIER_MAX_AGE_SECONDS,
+  });
   return { status: "sent", email };
 }
