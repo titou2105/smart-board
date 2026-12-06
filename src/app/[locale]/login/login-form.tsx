@@ -15,7 +15,9 @@ export interface LoginFormLabels {
   error: string;
 }
 
-const FIELD = "w-full rounded-md border bg-background px-3 py-2 focus-visible:outline-2 focus-visible:outline-ring";
+// text-lg on phones: iPhone Safari zooms into any field under 16px when it gets the focus (text-base is 15px).
+const FIELD =
+  "min-h-11 w-full rounded-md border bg-background px-3 py-2 text-lg sm:text-base focus-visible:outline-2 focus-visible:outline-ring";
 const LABEL = "text-xs font-semibold tracking-[.06em] text-muted-foreground uppercase";
 const BUTTON = "inline-flex min-h-11 items-center justify-center rounded-md px-4 font-semibold disabled:opacity-60";
 

@@ -31,7 +31,9 @@ export interface TaskFormValues {
 type FormAction = (state: TaskFormState, formData: FormData) => Promise<TaskFormState>;
 
 // text-base (16 px): below that, the iPhone zooms in on the field when it gets the focus (US-5.3).
-const FIELD = "min-h-11 w-full rounded-md border bg-background px-3 py-2 text-base focus-visible:outline-2 focus-visible:outline-ring";
+// text-lg on phones: iPhone Safari zooms into any field under 16px when it gets the focus (text-base is 15px).
+const FIELD =
+  "min-h-11 w-full rounded-md border bg-background px-3 py-2 text-lg sm:text-base focus-visible:outline-2 focus-visible:outline-ring";
 const LABEL = "text-xs font-semibold tracking-[.06em] text-muted-foreground uppercase";
 // On a phone the two buttons share the width: big targets for the thumb (US-5.3).
 const BUTTON = "inline-flex min-h-11 flex-1 items-center justify-center rounded-md px-4 font-semibold disabled:opacity-60 sm:flex-none";
