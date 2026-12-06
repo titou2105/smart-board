@@ -88,3 +88,6 @@ Un 2ᵉ projet Vercel, `smart-board-app`, déploie le même dépôt avec tes vra
 
 Sur le téléphone : ouvre l'adresse, connecte-toi (lien magique ouvert **dans le même navigateur**), puis
 « Ajouter à l'écran d'accueil » (Safari : bouton Partager ; Chrome : menu ⋮ → Installer l'application).
+Sur Android, l'app installée partage les cookies de Chrome : la connexion suit. Sur iPhone, l'app installée a ses
+propres cookies et le lien du mail s'ouvre dans Safari : la connexion n'y suit pas. Utilise alors Safari, ou il faudra
+une connexion par code à 6 chiffres (non prévue pour l'instant).
