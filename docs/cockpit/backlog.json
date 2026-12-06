@@ -3,7 +3,7 @@
   "project": {
     "name": "Smart Board",
     "tagline": "« Dis-le, c'est rangé. » Une to-do où l'assistant te pose les questions qui manquent.",
-    "updatedAt": "2026-12-04"
+    "updatedAt": "2026-12-06"
   },
   "milestones": [
     {
@@ -527,7 +527,8 @@
       "story": "En tant qu'utilisateur, je veux ouvrir Smart Board sur mon téléphone comme une app et y ajouter une tâche, afin de capturer une idée n'importe où.",
       "criteria": [
         "L'app s'installe sur l'écran d'accueil du téléphone (web app installable).",
-        "L'ajout manuel est confortable sur petit écran."
+        "L'ajout manuel est confortable sur petit écran.",
+        "L'app connectée (mes vraies tâches, avec connexion) est en ligne, à côté de la démo publique qui ne change pas."
       ],
       "issue": "https://github.com/titou2105/smart-board/issues/48"
     },
