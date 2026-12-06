@@ -79,10 +79,11 @@ une nouvelle demande remplace ce secret et rend le lien précédent inutilisable
   Sans compte, elle reste ouverte à tous.
 
 ## L'app connectée en ligne (US-5.3)
-Un 2ᵉ projet Vercel, `smart-board-app`, déploie le même dépôt avec tes vraies tâches. Pour le recréer :
-1. https://vercel.com/new → importe le dépôt `smart-board` → **Project Name** : `smart-board-app`.
-2. **Environment Variables** (environnement **Production** seulement, pour que les aperçus de branche restent en mock) :
-   `DATA_PROVIDER=supabase`, `SUPABASE_URL` et `SUPABASE_PUBLISHABLE_KEY` (mêmes valeurs que `.env.local`).
+Un 2ᵉ projet Vercel, `smart-board-nq4f` (https://smart-board-nq4f.vercel.app), déploie le même dépôt avec tes vraies tâches. Pour le recréer :
+1. https://vercel.com/new → importe le dépôt `smart-board` → **Project Name** : `smart-board-app` (Vercel peut en choisir un autre s'il est pris).
+2. **Environment Variables** :
+   `DATA_PROVIDER=supabase` (Production seulement : sans elle, les aperçus restent en mock), `SUPABASE_URL` et
+   `SUPABASE_PUBLISHABLE_KEY` (mêmes valeurs que `.env.local`).
    **Jamais** `SUPABASE_SECRET_KEY` : elle ne sert qu'aux scripts de `/tache`, sur ton PC.
 3. Supabase → **Authentication** → **URL Configuration** → **Redirect URLs** : ajoute `https://<adresse du projet>/**`.
 

@@ -77,8 +77,8 @@
   Inscriptions fermées : les comptes se créent dans le tableau de bord. La connexion n'existe qu'avec
   `DATA_PROVIDER=supabase` : la démo (`mock`) et le fichier local restent sans compte. Pourquoi : sécurité portée
   par la base plutôt que par le code, et démo publique inchangée.
-- 2026-12-06 — App connectée en ligne (US-5.3) : 2ᵉ projet Vercel (Hobby, gratuit) `smart-board-app`, relié au même
-  dépôt, à côté de la démo. Variables en **Production** seulement : `DATA_PROVIDER=supabase`, `SUPABASE_URL`,
+- 2026-12-06 — App connectée en ligne (US-5.3) : 2ᵉ projet Vercel (Hobby, gratuit) `smart-board-nq4f`, relié au même
+  dépôt, à côté de la démo (https://smart-board-nq4f.vercel.app). Variables : `DATA_PROVIDER=supabase` (en **Production** seulement), `SUPABASE_URL`,
   `SUPABASE_PUBLISHABLE_KEY`. Jamais la clé secrète (elle ne sert qu'aux scripts de `/tache`, en local). Les aperçus
   de branche de ce projet restent donc en mock. Web app installable (manifest + icônes générées par Next) plutôt
   qu'une app Expo : rien à publier sur un store, même code que le web. Pourquoi : gratuit, démo publique intacte,
