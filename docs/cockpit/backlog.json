@@ -538,7 +538,7 @@
       "epic": "E6",
       "title": "Dire ma tâche en une phrase dans l'app",
       "size": "M",
-      "status": "in_progress",
+      "status": "done",
       "story": "En tant qu'utilisateur, je veux écrire ma tâche en une phrase dans l'app et retrouver une carte pré-remplie, afin de ne plus dépendre du terminal pour capturer une tâche.",
       "criteria": [
         "Étant donné l'app (démo ou locale), quand j'envoie une phrase, alors je vois la carte pré-remplie avec ce que l'assistant a compris, les champs manquants mis en évidence et sa question affichée à côté (D26).",
@@ -547,7 +547,8 @@
         "Les questions de l'assistant sont dans la langue de l'interface (fr, en), via messages/ (D27)."
       ],
       "note": "Recentrée le 2026-12-06 (D28) : l'écran, avec l'assistant mock. Claude Code arrive avec l'US-6.5, les erreurs avec l'US-6.6. Socle déjà en place : findMissingFields, l'assistant mock et le formulaire de carte.",
-      "issue": "https://github.com/titou2105/smart-board/issues/50"
+      "issue": "https://github.com/titou2105/smart-board/issues/50",
+      "doneAt": "2026-12-06"
     },
     {
       "id": "US-6.5",
@@ -561,7 +562,7 @@
         "La réponse de Claude est vérifiée contre le contrat AssistantTurn avant d'être affichée.",
         "L'appel passe par claude -p (abonnement Claude Code) ; ce mode n'est jamais activé sur l'app en ligne (D25)."
       ],
-      "note": "Après l'US-6.1. En profiter pour corriger le commentaire obsolète de getTaskAssistant (src/lib/assistant/index.ts).",
+      "note": "Après l'US-6.1. Se branche dans getTaskAssistant (src/lib/assistant/index.ts, valeur claude déjà prévue) ; décider de l'origine « assistant » d'une carte (aujourd'hui « manual »).",
       "issue": "https://github.com/titou2105/smart-board/issues/78"
     },
     {

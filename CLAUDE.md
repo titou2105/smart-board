@@ -43,6 +43,7 @@ l'assistant pose les questions qui manquent (titre, description, échéance) et 
 ## Variables d'environnement
 Voir `.env.example`. Copier en `.env.local`. Ne jamais commiter `.env.local`.
 `DATA_PROVIDER=mock|file|supabase` : `mock` (défaut) affiche les tâches fictives, `file` les vraies tâches de `data/tasks.json`, `supabase` les mêmes en ligne (`SUPABASE_URL`/`SUPABASE_SECRET_KEY`, côté serveur, voir docs/supabase.md).
+`LLM_PROVIDER=none|mock|claude` : l'assistant de « Ajouter une tâche » ; vide = `mock`, sauf avec `DATA_PROVIDER=supabase` où c'est `none` (D25).
 `MAIL_PROVIDER=mock|gmail|yahoo` : `mock` (défaut, et forcé en démo) lit des mails fictifs ; `gmail` lit ta boîte (`GOOGLE_CLIENT_ID`/`SECRET`, voir docs/gmail.md) ; `yahoo` arrive avec US-8.4.
 `ANTHROPIC_API_KEY` reste côté serveur : jamais de préfixe `NEXT_PUBLIC_`.
 
@@ -56,8 +57,8 @@ Voir `.env.example`. Copier en `.env.local`. Ne jamais commiter `.env.local`.
   puis vérifier avec `npm run lock:check`.
 
 ## Où on en est
-2026-12-06 — M3 en cours (25/34 US), EPIC E5 terminé. App connectée en ligne sur https://smart-board-nq4f.vercel.app (démo sur smart-board-puce).
-US-6.1 découpée (D28) : 6.1 écran + carte pré-remplie avec le mock, 6.5 Claude Code en local, 6.6 erreurs. Prochaine étape : US-6.1. À confirmer : test de l'install + connexion sur ton téléphone Android.
+2026-12-06 — M3 en cours (26/34 US). US-6.1 livrée : « Ajouter une tâche » commence par une phrase, puis la carte pré-remplie (assistant mock), masquée sur l'app connectée en ligne (D25).
+Prochaine étape : US-6.5 (Claude Code en local). À confirmer : test de l'install + connexion sur ton téléphone Android.
 Blocages : SMTP gratuit Supabase = environ 2 mails par heure. Supabase gratuit se met en pause après 7 jours sans usage. Gmail en mode Test : `mail:connect` tous les 7 jours. À découper : US-7.2.
 
 ## Décisions

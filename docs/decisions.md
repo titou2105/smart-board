@@ -83,3 +83,10 @@
   de branche de ce projet restent donc en mock. Web app installable (manifest + icônes générées par Next) plutôt
   qu'une app Expo : rien à publier sur un store, même code que le web. Pourquoi : gratuit, démo publique intacte,
   et la sécurité reste portée par la connexion et les règles RLS.
+- 2026-12-06 — Assistant dans l'app (US-6.1) : `LLM_PROVIDER` accepte `none | mock | claude`. Sans valeur, c'est
+  `mock`, sauf avec `DATA_PROVIDER=supabase` où c'est `none` : l'app connectée en ligne n'a pas d'assistant sans
+  rien configurer sur Vercel (D25). Les questions du mock viennent de `messages/` et lui sont passées déjà traduites
+  (`createMockAssistant(questions)`) : le contrat `TaskAssistant` ne change pas (D27). L'action `askAssistant` ne
+  fait que préparer la carte ; l'enregistrement reste `createTask`, au clic sur « Enregistrer ». Une carte préparée
+  par l'assistant garde l'origine « manual » : ajouter une origine « assistant » toucherait la table Supabase, à voir
+  avec l'US-6.5. Pourquoi : gratuit, aucun risque sur les vraies tâches, et Claude Code se branchera au même endroit.
