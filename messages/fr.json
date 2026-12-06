@@ -109,7 +109,7 @@
   },
   "Assistant": {
     "sentenceLabel": "Ta tâche en une phrase",
-    "sentencePlaceholder": "Ex. : Appeler le plombier avant vendredi",
+    "sentencePlaceholder": "Ex. : Appeler le plombier",
     "prepare": "Préparer la carte",
     "preparing": "Préparation…",
     "manual": "Remplir à la main",

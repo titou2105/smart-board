@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState, useTransition } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useTransition } from "react";
 import { askAssistant, createTask, type AskAssistantResult } from "@/app/[locale]/actions";
 import type { AssistantTurn } from "@/core/assistant";
 import { SHEET_CLASS } from "@/components/task-detail-dialog";
@@ -46,7 +46,9 @@ export function AddTaskDialog({
   // null: the sentence step is shown; "manual": the empty form; a turn: the card pre-filled by the assistant.
   const [card, setCard] = useState<AssistantTurn | "manual" | null>(assistant ? null : "manual");
 
-  useEffect(() => {
+  // Layout effect: the sheet opens before the children's effects run. showModal() puts the focus on the
+  // first button (✕); opened later, it would take the focus away from the sentence field, and Enter would close.
+  useLayoutEffect(() => {
     const dialog = dialogRef.current;
     if (dialog && !dialog.open) dialog.showModal();
   }, []);

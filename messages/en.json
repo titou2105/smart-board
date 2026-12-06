@@ -109,7 +109,7 @@
   },
   "Assistant": {
     "sentenceLabel": "Your task in one sentence",
-    "sentencePlaceholder": "E.g. Call the plumber before Friday",
+    "sentencePlaceholder": "E.g. Call the plumber",
     "prepare": "Prepare the card",
     "preparing": "Preparing…",
     "manual": "Fill in by hand",

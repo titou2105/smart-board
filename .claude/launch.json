@@ -15,6 +15,13 @@
       "port": 3100
     },
     {
+      "name": "demo-sans-assistant",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "start", "--", "--port", "3101"],
+      "env": { "DATA_PROVIDER": "mock", "LLM_PROVIDER": "none" },
+      "port": 3101
+    },
+    {
       "name": "cockpit",
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "cockpit"],
