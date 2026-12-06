@@ -537,15 +537,45 @@
       "id": "US-6.1",
       "epic": "E6",
       "title": "Dire ma tâche en une phrase dans l'app",
-      "size": "L",
+      "size": "M",
       "status": "todo",
-      "story": "En tant qu'utilisateur, je veux écrire ma tâche dans l'app comme dans /tache, afin de ne pas dépendre du terminal.",
+      "story": "En tant qu'utilisateur, je veux écrire ma tâche en une phrase dans l'app et retrouver une carte pré-remplie, afin de ne plus dépendre du terminal pour capturer une tâche.",
       "criteria": [
-        "Sur l'ordinateur, l'assistant passe par Claude Code (claude -p, abonnement) ; en démo, par le mock.",
-        "La réponse respecte le contrat AssistantTurn de src/core/assistant.ts."
+        "Étant donné l'app (démo ou locale), quand j'envoie une phrase, alors je vois la carte pré-remplie avec ce que l'assistant a compris, les champs manquants mis en évidence et sa question affichée à côté (D26).",
+        "Je complète, je valide, et la carte apparaît dans le tableau ; rien n'est créé sans ma validation.",
+        "L'assistant passe par le contrat AssistantTurn : le mock en démo et par défaut ; le bouton est masqué quand aucun assistant n'est disponible (app connectée en ligne avant l'US-6.3, D25).",
+        "Les questions de l'assistant sont dans la langue de l'interface (fr, en), via messages/ (D27)."
       ],
-      "note": "Socle déjà en place : findMissingFields et l'assistant mock, testés.",
+      "note": "Recentrée le 2026-12-06 (D28) : l'écran, avec l'assistant mock. Claude Code arrive avec l'US-6.5, les erreurs avec l'US-6.6. Socle déjà en place : findMissingFields, l'assistant mock et le formulaire de carte.",
       "issue": "https://github.com/titou2105/smart-board/issues/50"
+    },
+    {
+      "id": "US-6.5",
+      "epic": "E6",
+      "title": "Comprendre ma phrase avec Claude Code",
+      "size": "M",
+      "status": "todo",
+      "story": "En tant qu'utilisateur sur mon ordinateur, je veux que l'assistant de l'app comprenne vraiment ma phrase, afin d'obtenir une carte presque complète sans rien payer de plus.",
+      "criteria": [
+        "Avec LLM_PROVIDER=claude-code et l'app lancée en local, « Appeler le plombier avant vendredi » donne un titre et la date du vendredi qui vient, montrée en clair sur la carte.",
+        "La réponse de Claude est vérifiée contre le contrat AssistantTurn avant d'être affichée.",
+        "L'appel passe par claude -p (abonnement Claude Code) ; ce mode n'est jamais activé sur l'app en ligne (D25)."
+      ],
+      "note": "Après l'US-6.1. En profiter pour corriger le commentaire obsolète de getTaskAssistant (src/lib/assistant/index.ts)."
+    },
+    {
+      "id": "US-6.6",
+      "epic": "E6",
+      "title": "Quand l'assistant ne répond pas",
+      "size": "S",
+      "status": "todo",
+      "story": "En tant qu'utilisateur, je veux un message clair quand l'assistant échoue, afin de ne jamais perdre ma tâche ni enregistrer une carte fausse.",
+      "criteria": [
+        "Si l'assistant est absent, trop lent ou renvoie une réponse illisible, je vois un message clair dans ma langue et aucune carte n'est créée.",
+        "Je peux continuer avec l'ajout manuel, ma phrase reprise comme titre.",
+        "Testé avec une fausse implémentation qui échoue, sans appeler Claude."
+      ],
+      "note": "Après l'US-6.5. Servira aussi pour l'API Claude (US-6.3)."
     },
     {
       "id": "US-6.2",
@@ -555,9 +585,11 @@
       "status": "todo",
       "story": "En tant qu'utilisateur, je veux que l'assistant me demande ce qui manque puis me montre la tâche, afin de ne rien enregistrer d'incomplet ou de faux.",
       "criteria": [
-        "Une question par champ manquant ; je peux abandonner à tout moment ; rien n'est créé sans validation."
+        "Je peux abandonner à tout moment, sans qu'aucune carte ne soit créée.",
+        "Je peux corriger un champ déduit par l'assistant (ex. la date) avant de valider."
       ],
-      "issue": "https://github.com/titou2105/smart-board/issues/51"
+      "issue": "https://github.com/titou2105/smart-board/issues/51",
+      "note": "Critères revus le 2026-12-06 : avec la carte pré-remplie (D26), les questions sont regroupées sur la carte, plus une par une."
     },
     {
       "id": "US-6.3",
@@ -858,6 +890,67 @@
         "E7",
         "E8",
         "US-7.2"
+      ]
+    },
+    {
+      "id": "D25",
+      "status": "decided",
+      "date": "2026-12-06",
+      "question": "Où l'assistant est-il disponible avant l'API Claude ?",
+      "options": [
+        "a) En local seulement (Claude Code), le mock dans la démo, pas de bouton dans l'app connectée en ligne",
+        "b) Passer directement à l'API Claude (payant)"
+      ],
+      "decision": "a) Claude Code en local seulement, le mock dans la démo ; dans l'app connectée en ligne, pas d'assistant avant l'US-6.3. Gratuit, cohérent avec D4.",
+      "related": [
+        "E6",
+        "US-6.1",
+        "US-6.5",
+        "US-6.3"
+      ]
+    },
+    {
+      "id": "D26",
+      "status": "decided",
+      "date": "2026-12-06",
+      "question": "Quelle forme pour la conversation avec l'assistant ?",
+      "options": [
+        "a) Un chat, une question à la fois",
+        "b) Une phrase, puis la carte pré-remplie avec les champs manquants mis en évidence"
+      ],
+      "decision": "b) Une phrase, puis la carte pré-remplie (formulaire existant), champs manquants mis en évidence et question affichée à côté. Moins d'allers-retours, mieux sur mobile, moins d'appels à l'API, et c'est ce que Thomas préfère depuis l'US-1.2.",
+      "related": [
+        "US-6.1",
+        "US-6.2"
+      ]
+    },
+    {
+      "id": "D27",
+      "status": "decided",
+      "date": "2026-12-06",
+      "question": "En quelle langue parle l'assistant ?",
+      "options": [
+        "a) Dans la langue de l'interface (fr, en)",
+        "b) Toujours en français"
+      ],
+      "decision": "a) Dans la langue de l'interface ; les questions du mock passent dans messages/.",
+      "related": [
+        "US-6.1",
+        "US-6.5"
+      ]
+    },
+    {
+      "id": "D28",
+      "status": "decided",
+      "date": "2026-12-06",
+      "question": "Comment découper l'US-6.1 (taille L) ?",
+      "decision": "Mock d'abord, IA ensuite : US-6.1 recentrée sur l'écran avec le mock (M), US-6.5 Claude Code en local (M), US-6.6 erreurs de l'assistant (S). Critères de l'US-6.2 revus pour la carte pré-remplie. Plusieurs tâches dans une même phrase : hors périmètre pour l'instant.",
+      "related": [
+        "E6",
+        "US-6.1",
+        "US-6.2",
+        "US-6.5",
+        "US-6.6"
       ]
     }
   ],
