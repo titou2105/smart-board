@@ -76,9 +76,9 @@ export function AddTaskDialog({
             ✕
           </button>
         </div>
-        {card === null && assistant ? (
-          <SentenceStep labels={assistant} cancel={labels.cancel} onCard={setCard} onCancel={closeDialog} />
-        ) : card === "manual" || card === null ? (
+        {card === null ? (
+          assistant && <SentenceStep labels={assistant} cancel={labels.cancel} onCard={setCard} onCancel={closeDialog} />
+        ) : card === "manual" ? (
           <TaskForm action={createTask} initial={EMPTY_CARD} labels={labels} onCancel={closeDialog} onSaved={closeDialog} />
         ) : (
           <>
@@ -123,6 +123,7 @@ function SentenceStep({
 
   function prepare(formData: FormData) {
     const sentence = String(formData.get("sentence") ?? "");
+    setError(null); // a new try clears the previous message
     startTransition(async () => {
       const result = await askAssistant(sentence);
       if (result.ok) onCard(result.turn);
