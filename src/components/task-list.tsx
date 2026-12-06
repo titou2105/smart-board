@@ -2,7 +2,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { CheckButton } from "@/components/check-button";
-import { AddTaskDialog } from "@/components/add-task-dialog";
+import { AddTaskDialog, type AssistantLabels } from "@/components/add-task-dialog";
 import { TaskDetailDialog, type TaskDetailLabels, type TaskDetailView } from "@/components/task-detail-dialog";
 import type { TaskFormLabels } from "@/components/task-form";
 import { addDays, APP_TIME_ZONE, DUE_GROUPS, groupByDueDate, todayIn, urgencyOf, type DueGroup } from "@/core/due-groups";
@@ -19,6 +19,7 @@ import {
   type WeekSummary,
 } from "@/core/week-summary";
 import { DemoBar, type DemoBarLabels } from "@/components/demo-bar";
+import { isAssistantAvailable } from "@/lib/assistant";
 import { getTaskRepository, isDemoMode } from "@/lib/tasks";
 import { cn } from "@/lib/utils";
 
@@ -304,10 +305,11 @@ async function Demo() {
   return <DemoBar labels={labels} />;
 }
 
-/** Labels of the add form (US-2.2): the correct form's labels plus the category. */
+/** Labels of the add form (US-2.2): the correct form's labels plus the category, and the assistant's (US-6.1). */
 async function AddTask({ closeHref }: { closeHref: ReturnType<typeof listHref> }) {
   const t = await getTranslations("Tasks");
   const f = await getTranslations("Form");
+  const a = await getTranslations("Assistant");
   const labels: TaskFormLabels = {
     ...formLabels(f),
     category: {
@@ -315,8 +317,21 @@ async function AddTask({ closeHref }: { closeHref: ReturnType<typeof listHref> }
       none: f("noCategory"),
       options: { perso: t("filters.perso"), pro: t("filters.pro") },
     },
+    toComplete: a("toComplete"),
   };
-  return <AddTaskDialog heading={t("add.heading")} close={f("close")} closeHref={hrefString(closeHref)} labels={labels} />;
+  // No assistant (the real online tasks before US-6.3, D25): no sentence step, the form opens directly.
+  const assistant: AssistantLabels | undefined = isAssistantAvailable()
+    ? {
+        sentenceLabel: a("sentenceLabel"),
+        sentencePlaceholder: a("sentencePlaceholder"),
+        prepare: a("prepare"),
+        preparing: a("preparing"),
+        manual: a("manual"),
+        says: a("says"),
+        errors: { required: a("sentenceRequired"), tooLong: a("sentenceTooLong"), unavailable: a("failed"), failed: a("failed") },
+      }
+    : undefined;
+  return <AddTaskDialog heading={t("add.heading")} close={f("close")} closeHref={hrefString(closeHref)} labels={labels} assistant={assistant} />;
 }
 
 function formLabels(f: Awaited<ReturnType<typeof getTranslations<"Form">>>): TaskFormLabels {

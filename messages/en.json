@@ -106,5 +106,22 @@
     "rateLimited": "Too many requests. Supabase's free plan limits emails (one link per minute, a few emails per hour): try again a bit later.",
     "error": "The link could not be sent. Try again in a moment.",
     "linkInvalid": "This link is no longer valid (already used or expired). Ask for a new one."
+  },
+  "Assistant": {
+    "sentenceLabel": "Your task in one sentence",
+    "sentencePlaceholder": "E.g. Call the plumber",
+    "prepare": "Prepare the card",
+    "preparing": "Preparing…",
+    "manual": "Fill in by hand",
+    "sentenceRequired": "Write your task in one sentence.",
+    "sentenceTooLong": "Your sentence is too long (500 characters at most).",
+    "failed": "The assistant could not prepare the card. Try again.",
+    "says": "Assistant",
+    "toComplete": "To complete",
+    "questions": {
+      "title": "What do you need to do, in a few words?",
+      "description": "Can you add a little detail (context, useful notes)?",
+      "dueDate": "When is it due?"
+    }
   }
 }

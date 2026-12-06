@@ -3,10 +3,13 @@
 import { refresh } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
+import type { AssistantTurn } from "@/core/assistant";
 import { addDays, APP_TIME_ZONE, todayIn } from "@/core/due-groups";
 import { isTaskCategory, TASK_STATUSES, type TaskStatus } from "@/core/task";
 import type { TaskChanges } from "@/core/task-file";
 import { hasFieldErrors, validateTaskFields, type TaskFieldErrors } from "@/core/task-validation";
+import { getTaskAssistant, isAssistantAvailable } from "@/lib/assistant";
 import { clearSession, getAuthClient, readAccessToken } from "@/lib/auth";
 import { authRequired } from "@/lib/auth/session";
 import { getTaskRepository, isDemoMode, resetDemoTasks } from "@/lib/tasks";
@@ -97,6 +100,34 @@ export async function createTask(_previous: TaskFormState, formData: FormData): 
   }
   refresh();
   return { status: "saved", savedAt: Date.now() };
+}
+
+/** Longest sentence sent to the assistant: one sentence, not a whole email. */
+const MAX_SENTENCE_LENGTH = 500;
+
+export type AskAssistantResult =
+  | { ok: true; turn: AssistantTurn }
+  | { ok: false; error: "required" | "tooLong" | "unavailable" | "failed" };
+
+/**
+ * "Préparer la carte" (US-6.1): the assistant reads one sentence and returns a pre-filled card,
+ * its missing fields and its question (D26). Nothing is saved here: the user still checks and saves the card.
+ */
+export async function askAssistant(sentence: string): Promise<AskAssistantResult> {
+  if (typeof sentence !== "string" || !sentence.trim()) return { ok: false, error: "required" };
+  if (sentence.length > MAX_SENTENCE_LENGTH) return { ok: false, error: "tooLong" };
+  // The button is hidden when there is no assistant (D25); the server checks again, a request can skip the UI.
+  if (!isAssistantAvailable()) return { ok: false, error: "unavailable" };
+
+  const t = await getTranslations("Assistant");
+  const questions = { title: t("questions.title"), description: t("questions.description"), dueDate: t("questions.dueDate") };
+  try {
+    const turn = await getTaskAssistant(questions).reply(sentence, {});
+    return { ok: true, turn };
+  } catch {
+    // Clear messages for each kind of failure come with US-6.6.
+    return { ok: false, error: "failed" };
+  }
 }
 
 /** "Supprimer", once confirmed in the task detail (US-4.1). There is no undo. */

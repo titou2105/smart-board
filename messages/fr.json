@@ -106,5 +106,22 @@
     "rateLimited": "Trop de demandes. Supabase gratuit limite les envois (un lien par minute, quelques mails par heure) : réessaie un peu plus tard.",
     "error": "Le lien n'a pas pu être envoyé. Réessaie dans un instant.",
     "linkInvalid": "Ce lien n'est plus valable (déjà utilisé ou expiré). Demande-en un nouveau."
+  },
+  "Assistant": {
+    "sentenceLabel": "Ta tâche en une phrase",
+    "sentencePlaceholder": "Ex. : Appeler le plombier",
+    "prepare": "Préparer la carte",
+    "preparing": "Préparation…",
+    "manual": "Remplir à la main",
+    "sentenceRequired": "Écris ta tâche en une phrase.",
+    "sentenceTooLong": "Ta phrase est trop longue (500 caractères au plus).",
+    "failed": "L'assistant n'a pas pu préparer la carte. Réessaie.",
+    "says": "L'assistant",
+    "toComplete": "À compléter",
+    "questions": {
+      "title": "Que dois-tu faire, en quelques mots ?",
+      "description": "Peux-tu préciser un peu (contexte, détails utiles) ?",
+      "dueDate": "Pour quand ?"
+    }
   }
 }
