@@ -75,6 +75,20 @@ une nouvelle demande remplace ce secret et rend le lien précédent inutilisable
   (`user_id = auth.uid()`). Les jetons de session sont dans des cookies `httpOnly`, invisibles pour les scripts de la page.
 - **Mails limités** : le service de mail gratuit de Supabase envoie environ **2 mails par heure**. Si l'app affiche
   « trop de demandes », attends au lieu de redemander ; le lien déjà reçu reste valable une heure.
-- **La démo en ligne** reste sur les tâches fictives (`DATA_PROVIDER=mock`) : Vercel n'a pas besoin de ces clés.
-  Sans compte, elle reste ouverte à tous. Mettre tes vraies tâches en ligne (US-5.3) demandera une instance à part (à trancher en US-5.3)
-  avec `DATA_PROVIDER=supabase`, la clé publique et son adresse dans les Redirect URLs.
+- **La démo en ligne** reste sur les tâches fictives (`DATA_PROVIDER=mock`) : son projet Vercel n'a aucune clé.
+  Sans compte, elle reste ouverte à tous.
+
+## L'app connectée en ligne (US-5.3)
+Un 2ᵉ projet Vercel, `smart-board-nq4f` (https://smart-board-nq4f.vercel.app), déploie le même dépôt avec tes vraies tâches. Pour le recréer :
+1. https://vercel.com/new → importe le dépôt `smart-board` → **Project Name** : `smart-board-app` (Vercel peut en choisir un autre s'il est pris).
+2. **Environment Variables** :
+   `DATA_PROVIDER=supabase` (Production seulement : sans elle, les aperçus restent en mock), `SUPABASE_URL` et
+   `SUPABASE_PUBLISHABLE_KEY` (mêmes valeurs que `.env.local`).
+   **Jamais** `SUPABASE_SECRET_KEY` : elle ne sert qu'aux scripts de `/tache`, sur ton PC.
+3. Supabase → **Authentication** → **URL Configuration** → **Redirect URLs** : ajoute `https://<adresse du projet>/**`.
+
+Sur le téléphone : ouvre l'adresse, connecte-toi (lien magique ouvert **dans le même navigateur**), puis
+« Ajouter à l'écran d'accueil » (Safari : bouton Partager ; Chrome : menu ⋮ → Installer l'application).
+Sur Android, l'app installée partage les cookies de Chrome : la connexion suit. Sur iPhone, l'app installée a ses
+propres cookies et le lien du mail s'ouvre dans Safari : la connexion n'y suit pas. Utilise alors Safari, ou il faudra
+une connexion par code à 6 chiffres (non prévue pour l'instant).

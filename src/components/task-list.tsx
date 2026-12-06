@@ -92,13 +92,19 @@ function listHref(filter: CategoryFilter, taskId?: string, adding = false) {
   return { pathname: "/", query };
 }
 
-/** The primary action of the screen (design system: one per screen), above the list (US-2.2). */
+/**
+ * The primary action of the screen (design system: one per screen, US-2.2). On a phone (US-5.3) it is a bar
+ * fixed at the bottom, under the thumb and above the iPhone's home indicator; on a computer, above the list.
+ */
 function AddTaskLink({ filter, t }: { filter: CategoryFilter; t: T }) {
   return (
     <Link
       href={listHref(filter, undefined, true)}
       scroll={false}
-      className="inline-flex min-h-11 items-center justify-center self-start rounded-md bg-primary px-4 font-semibold text-primary-foreground"
+      className={cn(
+        "fixed inset-x-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-10 inline-flex min-h-12 items-center justify-center rounded-md bg-primary px-4 font-semibold text-primary-foreground shadow-float",
+        "sm:static sm:min-h-11 sm:self-start sm:shadow-none",
+      )}
     >
       {t("add.button")}
     </Link>

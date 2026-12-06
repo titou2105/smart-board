@@ -1,10 +1,11 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ThemeProvider } from "@/components/theme-provider";
 import { routing } from "@/i18n/routing";
+import { APP_COLORS } from "@/lib/app-colors";
 import "../globals.css";
 
 // Inter is the design system font. Its variable is mapped to --font-sans in globals.css.
@@ -21,8 +22,24 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "Metadata" });
-  return { title: t("title"), description: t("description") };
+  return {
+    title: t("title"),
+    description: t("description"),
+    // iPhone (US-5.3): "Add to Home Screen" opens the app full screen, under this name.
+    appleWebApp: { capable: true, title: t("title"), statusBarStyle: "default" },
+  };
 }
+
+// Phone (US-5.3): status bar in the page's color, and no automatic zoom-out of the layout.
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: APP_COLORS.background },
+    { media: "(prefers-color-scheme: dark)", color: APP_COLORS.backgroundDark },
+  ],
+};
 
 export default async function LocaleLayout({ children, params }: LayoutProps<"/[locale]">) {
   const { locale } = await params;

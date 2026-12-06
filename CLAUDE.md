@@ -56,8 +56,8 @@ Voir `.env.example`. Copier en `.env.local`. Ne jamais commiter `.env.local`.
   puis vérifier avec `npm run lock:check`.
 
 ## Où on en est
-2026-12-04 — M3 en cours (24/32 US). US-5.2 « Me connecter » livrée : lien magique PKCE, RLS par compte, inscriptions fermées, démo toujours sans compte.
-Prochaine étape : US-5.3 « Ajouter une tâche depuis mon téléphone » (mettre l'app connectée en ligne, à côté de la démo).
+2026-12-06 — M3 en cours (25/32 US), EPIC E5 terminé. US-5.3 livrée : web app installable, app connectée en ligne sur https://smart-board-nq4f.vercel.app (démo inchangée sur smart-board-puce).
+Prochaine étape : découper l'US-6.1 (taille L) avant d'attaquer l'assistant dans l'app (E6). À confirmer : test de l'install + connexion sur ton téléphone Android.
 Blocages : SMTP gratuit Supabase = environ 2 mails par heure. Supabase gratuit se met en pause après 7 jours sans usage. Gmail en mode Test : `mail:connect` tous les 7 jours. À découper : US-6.1, US-7.2.
 
 ## Décisions
