@@ -44,6 +44,6 @@ export default async function proxy(request: NextRequest) {
 
 export const config = {
   // Skip API routes, Next.js internals, files with an extension (images, favicon, manifest…)
-  // and the home screen icons (/icon/192, /apple-icon: US-5.3), which the phone fetches without a session.
-  matcher: "/((?!api|_next|_vercel|icon/|apple-icon|.*\\..*).*)",
+  // and the home screen icons (exactly /icon/<size> and /apple-icon: US-5.3), which the phone fetches without a session.
+  matcher: "/((?!api|_next|_vercel|icon/\\d+$|apple-icon$|.*\\..*).*)",
 };

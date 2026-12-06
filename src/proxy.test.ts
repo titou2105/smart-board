@@ -22,6 +22,11 @@ describe("proxy matcher", () => {
     expect(runsProxy("/apple-icon")).toBe(false);
   });
 
+  it("still protects paths that only start like an icon", () => {
+    expect(runsProxy("/apple-icon-x")).toBe(true);
+    expect(runsProxy("/icon/x")).toBe(true);
+  });
+
   it("skips API routes", () => {
     expect(runsProxy("/api/auth/confirm")).toBe(false);
   });
