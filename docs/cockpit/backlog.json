@@ -538,7 +538,7 @@
       "epic": "E6",
       "title": "Dire ma tâche en une phrase dans l'app",
       "size": "M",
-      "status": "todo",
+      "status": "in_progress",
       "story": "En tant qu'utilisateur, je veux écrire ma tâche en une phrase dans l'app et retrouver une carte pré-remplie, afin de ne plus dépendre du terminal pour capturer une tâche.",
       "criteria": [
         "Étant donné l'app (démo ou locale), quand j'envoie une phrase, alors je vois la carte pré-remplie avec ce que l'assistant a compris, les champs manquants mis en évidence et sa question affichée à côté (D26).",
@@ -561,7 +561,8 @@
         "La réponse de Claude est vérifiée contre le contrat AssistantTurn avant d'être affichée.",
         "L'appel passe par claude -p (abonnement Claude Code) ; ce mode n'est jamais activé sur l'app en ligne (D25)."
       ],
-      "note": "Après l'US-6.1. En profiter pour corriger le commentaire obsolète de getTaskAssistant (src/lib/assistant/index.ts)."
+      "note": "Après l'US-6.1. En profiter pour corriger le commentaire obsolète de getTaskAssistant (src/lib/assistant/index.ts).",
+      "issue": "https://github.com/titou2105/smart-board/issues/78"
     },
     {
       "id": "US-6.6",
@@ -575,7 +576,8 @@
         "Je peux continuer avec l'ajout manuel, ma phrase reprise comme titre.",
         "Testé avec une fausse implémentation qui échoue, sans appeler Claude."
       ],
-      "note": "Après l'US-6.5. Servira aussi pour l'API Claude (US-6.3)."
+      "note": "Après l'US-6.5. Servira aussi pour l'API Claude (US-6.3).",
+      "issue": "https://github.com/titou2105/smart-board/issues/79"
     },
     {
       "id": "US-6.2",
