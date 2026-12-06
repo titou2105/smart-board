@@ -1,18 +1,50 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef } from "react";
-import { createTask } from "@/app/[locale]/actions";
+import { useCallback, useEffect, useRef, useState, useTransition } from "react";
+import { askAssistant, createTask, type AskAssistantResult } from "@/app/[locale]/actions";
+import type { AssistantTurn } from "@/core/assistant";
 import { SHEET_CLASS } from "@/components/task-detail-dialog";
 import { TaskForm, type TaskFormLabels } from "@/components/task-form";
+import { cn } from "@/lib/utils";
+
+/** Texts of the "one sentence" step (US-6.1). Absent when no assistant is available (D25). */
+export interface AssistantLabels {
+  sentenceLabel: string;
+  sentencePlaceholder: string;
+  prepare: string;
+  preparing: string;
+  manual: string;
+  says: string;
+  errors: Record<Extract<AskAssistantResult, { ok: false }>["error"], string>;
+}
+
+const BUTTON = "inline-flex min-h-11 flex-1 items-center justify-center rounded-md px-4 font-semibold disabled:opacity-60 sm:flex-none";
+const EMPTY_CARD = { title: "", description: "", dueDate: "" };
 
 /**
  * "Add a task" (US-2.2): same sheet and same form as the detail, with the category in addition.
+ * With an assistant (US-6.1, D26): first one sentence, then the same form pre-filled with what the assistant
+ * understood, its question above and the missing fields highlighted. Nothing is saved before "Enregistrer".
  * Opened by ?new=1 in the URL, like the detail, so the phone's Back button closes it.
  */
-export function AddTaskDialog({ heading, close, closeHref, labels }: { heading: string; close: string; closeHref: string; labels: TaskFormLabels }) {
+export function AddTaskDialog({
+  heading,
+  close,
+  closeHref,
+  labels,
+  assistant,
+}: {
+  heading: string;
+  close: string;
+  closeHref: string;
+  labels: TaskFormLabels;
+  assistant?: AssistantLabels;
+}) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const router = useRouter();
+  // null: the sentence step is shown; "manual": the empty form; a turn: the card pre-filled by the assistant.
+  const [card, setCard] = useState<AssistantTurn | "manual" | null>(assistant ? null : "manual");
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -42,8 +74,99 @@ export function AddTaskDialog({ heading, close, closeHref, labels }: { heading: 
             ✕
           </button>
         </div>
-        <TaskForm action={createTask} initial={{ title: "", description: "", dueDate: "" }} labels={labels} onCancel={closeDialog} onSaved={closeDialog} />
+        {card === null && assistant ? (
+          <SentenceStep labels={assistant} cancel={labels.cancel} onCard={setCard} onCancel={closeDialog} />
+        ) : card === "manual" || card === null ? (
+          <TaskForm action={createTask} initial={EMPTY_CARD} labels={labels} onCancel={closeDialog} onSaved={closeDialog} />
+        ) : (
+          <>
+            {card.question && assistant && (
+              <p role="status" className="rounded-lg bg-accent-soft p-3 text-sm">
+                <span className="block text-xs font-semibold tracking-[.06em] text-primary uppercase">{assistant.says}</span>
+                {card.question}
+              </p>
+            )}
+            <TaskForm
+              action={createTask}
+              initial={{ ...EMPTY_CARD, ...card.draft }}
+              highlight={card.missingFields}
+              labels={labels}
+              onCancel={closeDialog}
+              onSaved={closeDialog}
+            />
+          </>
+        )}
       </div>
     </dialog>
+  );
+}
+
+/** "Dis ta tâche en une phrase" (US-6.1): sends the sentence to the assistant, never saves anything. */
+function SentenceStep({
+  labels,
+  cancel,
+  onCard,
+  onCancel,
+}: {
+  labels: AssistantLabels;
+  cancel: string;
+  onCard: (card: AssistantTurn | "manual") => void;
+  onCancel: () => void;
+}) {
+  const [pending, startTransition] = useTransition();
+  const [error, setError] = useState<string | null>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => inputRef.current?.focus(), []);
+
+  function prepare(formData: FormData) {
+    const sentence = String(formData.get("sentence") ?? "");
+    startTransition(async () => {
+      const result = await askAssistant(sentence);
+      if (result.ok) onCard(result.turn);
+      else setError(labels.errors[result.error]);
+    });
+  }
+
+  return (
+    <form action={prepare} noValidate className="flex flex-col gap-4">
+      <div className="flex flex-col gap-1">
+        <label htmlFor="task-sentence" className="text-xs font-semibold tracking-[.06em] text-muted-foreground uppercase">
+          {labels.sentenceLabel}
+        </label>
+        {/* text-lg on phones: iPhone Safari zooms into any field under 16px (US-5.3). */}
+        <input
+          ref={inputRef}
+          id="task-sentence"
+          name="sentence"
+          maxLength={500}
+          enterKeyHint="send"
+          autoComplete="off"
+          placeholder={labels.sentencePlaceholder}
+          aria-invalid={!!error}
+          aria-describedby={error ? "task-sentence-error" : undefined}
+          className={cn(
+            "min-h-11 w-full rounded-md border bg-background px-3 py-2 text-lg sm:text-base focus-visible:outline-2 focus-visible:outline-ring",
+            error && "border-destructive",
+          )}
+        />
+        {error && (
+          <p id="task-sentence-error" role="alert" className="text-sm text-destructive">
+            {error}
+          </p>
+        )}
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <button type="submit" disabled={pending} className={cn(BUTTON, "bg-primary text-primary-foreground")}>
+          {pending ? labels.preparing : labels.prepare}
+        </button>
+        <button type="button" onClick={onCancel} className={cn(BUTTON, "bg-secondary")}>
+          {cancel}
+        </button>
+      </div>
+      <button type="button" onClick={() => onCard("manual")} className="min-h-11 self-start text-sm font-semibold text-muted-foreground underline underline-offset-4">
+        {labels.manual}
+      </button>
+    </form>
   );
 }

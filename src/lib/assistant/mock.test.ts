@@ -1,11 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { mockAssistant } from "./mock";
+import en from "../../../messages/en.json";
+import fr from "../../../messages/fr.json";
+import { resolveAssistantProvider } from "./index";
+import { createMockAssistant } from "./mock";
+
+const mockAssistant = createMockAssistant(fr.Assistant.questions);
 
 describe("mockAssistant", () => {
   it("collects title, description and due date one question at a time", async () => {
     let turn = await mockAssistant.reply("Appeler le plombier", {});
     expect(turn.missingFields).toEqual(["description", "dueDate"]);
-    expect(turn.question).not.toBeNull();
+    expect(turn.question).toBe(fr.Assistant.questions.description);
 
     turn = await mockAssistant.reply("Fuite sous l'évier", turn.draft);
     expect(turn.missingFields).toEqual(["dueDate"]);
@@ -23,5 +28,28 @@ describe("mockAssistant", () => {
   it("asks again when the date is invalid", async () => {
     const turn = await mockAssistant.reply("vendredi", { title: "a", description: "b" });
     expect(turn.missingFields).toEqual(["dueDate"]);
+  });
+
+  it("asks its questions in the interface language (D27)", async () => {
+    const turn = await createMockAssistant(en.Assistant.questions).reply("Call the plumber", {});
+    expect(turn.question).toBe(en.Assistant.questions.description);
+    expect(turn.question).not.toBe(fr.Assistant.questions.description);
+  });
+});
+
+describe("resolveAssistantProvider (D25)", () => {
+  it("uses the mock by default, in the demo and with the local file", () => {
+    expect(resolveAssistantProvider({})).toBe("mock");
+    expect(resolveAssistantProvider({ DATA_PROVIDER: "mock" })).toBe("mock");
+    expect(resolveAssistantProvider({ DATA_PROVIDER: "file" })).toBe("mock");
+  });
+
+  it("has no assistant on the real online tasks unless LLM_PROVIDER says otherwise", () => {
+    expect(resolveAssistantProvider({ DATA_PROVIDER: "supabase" })).toBe("none");
+    expect(resolveAssistantProvider({ DATA_PROVIDER: "supabase", LLM_PROVIDER: "mock" })).toBe("mock");
+  });
+
+  it("refuses an unknown LLM_PROVIDER", () => {
+    expect(() => resolveAssistantProvider({ LLM_PROVIDER: "gpt" })).toThrow(/LLM_PROVIDER inconnu/);
   });
 });

@@ -85,6 +85,8 @@ Un 2ᵉ projet Vercel, `smart-board-nq4f` (https://smart-board-nq4f.vercel.app),
    `DATA_PROVIDER=supabase` (Production seulement : sans elle, les aperçus restent en mock), `SUPABASE_URL` et
    `SUPABASE_PUBLISHABLE_KEY` (mêmes valeurs que `.env.local`).
    **Jamais** `SUPABASE_SECRET_KEY` : elle ne sert qu'aux scripts de `/tache`, sur ton PC.
+   Pas de `LLM_PROVIDER` : avec `DATA_PROVIDER=supabase`, l'app n'a pas d'assistant (« Ajouter une tâche » ouvre
+   directement le formulaire) tant que l'API Claude n'est pas branchée (D25, US-6.3).
 3. Supabase → **Authentication** → **URL Configuration** → **Redirect URLs** : ajoute `https://<adresse du projet>/**`.
 
 Sur le téléphone : ouvre l'adresse, connecte-toi (lien magique ouvert **dans le même navigateur**), puis
