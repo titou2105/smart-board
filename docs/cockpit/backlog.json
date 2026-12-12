@@ -3,7 +3,7 @@
   "project": {
     "name": "Smart Board",
     "tagline": "« Dis-le, c'est rangé. » Une to-do où l'assistant te pose les questions qui manquent.",
-    "updatedAt": "2026-12-06"
+    "updatedAt": "2026-12-12"
   },
   "milestones": [
     {
@@ -555,7 +555,7 @@
       "epic": "E6",
       "title": "Comprendre ma phrase avec Claude Code",
       "size": "M",
-      "status": "todo",
+      "status": "in_progress",
       "story": "En tant qu'utilisateur sur mon ordinateur, je veux que l'assistant de l'app comprenne vraiment ma phrase, afin d'obtenir une carte presque complète sans rien payer de plus.",
       "criteria": [
         "Avec LLM_PROVIDER=claude-code et l'app lancée en local, « Appeler le plombier avant vendredi » donne un titre et la date du vendredi qui vient, montrée en clair sur la carte.",
