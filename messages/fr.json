@@ -117,6 +117,7 @@
     "sentenceTooLong": "Ta phrase est trop longue (500 caractères au plus).",
     "failed": "L'assistant n'a pas pu préparer la carte. Réessaie.",
     "says": "L'assistant",
+    "understoodDate": "Échéance comprise : {date}",
     "toComplete": "À compléter",
     "questions": {
       "title": "Que dois-tu faire, en quelques mots ?",

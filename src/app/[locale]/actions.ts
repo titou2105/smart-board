@@ -3,13 +3,13 @@
 import { refresh } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { getTranslations } from "next-intl/server";
+import { getFormatter, getTranslations } from "next-intl/server";
 import type { AssistantTurn } from "@/core/assistant";
 import { addDays, APP_TIME_ZONE, todayIn } from "@/core/due-groups";
-import { isTaskCategory, TASK_STATUSES, type TaskStatus } from "@/core/task";
+import { isTaskCategory, TASK_STATUSES, type TaskSource, type TaskStatus } from "@/core/task";
 import type { TaskChanges } from "@/core/task-file";
 import { hasFieldErrors, validateTaskFields, type TaskFieldErrors } from "@/core/task-validation";
-import { getTaskAssistant, isAssistantAvailable } from "@/lib/assistant";
+import { getTaskAssistant, isAssistantAvailable, isRealAssistant } from "@/lib/assistant";
 import { clearSession, getAuthClient, readAccessToken } from "@/lib/auth";
 import { authRequired } from "@/lib/auth/session";
 import { getTaskRepository, isDemoMode, resetDemoTasks } from "@/lib/tasks";
@@ -83,6 +83,19 @@ export async function updateTaskFields(id: string, _previous: TaskFormState, for
  * Category is optional: "" means none; any other value than perso / pro is refused.
  */
 export async function createTask(_previous: TaskFormState, formData: FormData): Promise<TaskFormState> {
+  return addTask(formData, "manual");
+}
+
+/**
+ * Saves the card prepared by the assistant, once checked by the user (US-6.5).
+ * Origin "Assistant" (source "claude-code") only when Claude Code really read the sentence; the mock stays "manual".
+ * Decided on the server, from LLM_PROVIDER: the browser cannot choose the origin.
+ */
+export async function createAssistantTask(_previous: TaskFormState, formData: FormData): Promise<TaskFormState> {
+  return addTask(formData, isRealAssistant() ? "claude-code" : "manual");
+}
+
+async function addTask(formData: FormData, source: TaskSource): Promise<TaskFormState> {
   const values = {
     title: String(formData.get("title") ?? "").trim(),
     description: String(formData.get("description") ?? "").trim(),
@@ -94,7 +107,7 @@ export async function createTask(_previous: TaskFormState, formData: FormData): 
   if (values.category && !isTaskCategory(values.category)) return { status: "error", values };
 
   try {
-    await getTaskRepository().add({ ...values, category: values.category || undefined, source: "manual" });
+    await getTaskRepository().add({ ...values, category: values.category || undefined, source });
   } catch (error) {
     return { status: "error", values, demoFull: error instanceof DemoFullError };
   }
@@ -105,8 +118,11 @@ export async function createTask(_previous: TaskFormState, formData: FormData): 
 /** Longest sentence sent to the assistant: one sentence, not a whole email. */
 const MAX_SENTENCE_LENGTH = 500;
 
+/** The card prepared by the assistant, with the due date it understood written out ("Échéance comprise : vendredi 18 décembre"). */
+export type PreparedCard = AssistantTurn & { dueLabel: string | null };
+
 export type AskAssistantResult =
-  | { ok: true; turn: AssistantTurn }
+  | { ok: true; turn: PreparedCard }
   | { ok: false; error: "required" | "tooLong" | "unavailable" | "failed" };
 
 /**
@@ -123,8 +139,23 @@ export async function askAssistant(sentence: string): Promise<AskAssistantResult
   const questions = { title: t("questions.title"), description: t("questions.description"), dueDate: t("questions.dueDate") };
   try {
     const turn = await getTaskAssistant(questions).reply(sentence, {});
-    return { ok: true, turn };
-  } catch {
+    // Written out on the server, in the interface language: the user checks the date Claude understood at a glance.
+    const { dueDate } = turn.draft;
+    const dueLabel =
+      dueDate && !turn.missingFields.includes("dueDate")
+        ? t("understoodDate", {
+            date: (await getFormatter()).dateTime(new Date(dueDate + "T00:00:00Z"), {
+              weekday: "long",
+              day: "numeric",
+              month: "long",
+              timeZone: "UTC",
+            }),
+          })
+        : null;
+    return { ok: true, turn: { ...turn, dueLabel } };
+  } catch (error) {
+    // Kept in the server log so a failing Claude Code can be understood; clear messages come with US-6.6.
+    console.error("[assistant]", error instanceof Error ? error.message : error);
     // Clear messages for each kind of failure come with US-6.6.
     return { ok: false, error: "failed" };
   }
