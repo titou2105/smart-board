@@ -29,6 +29,17 @@
       "port": 3200
     },
     {
+      "name": "assistant-sans-claude",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "--", "--port", "3201"],
+      "env": {
+        "DATA_PROVIDER": "mock",
+        "LLM_PROVIDER": "claude-code",
+        "PATH": "C:\\Program Files\\nodejs;C:\\Windows\\System32;C:\\Windows"
+      },
+      "port": 3201
+    },
+    {
       "name": "cockpit",
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "cockpit"],

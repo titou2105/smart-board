@@ -140,12 +140,13 @@ function SentenceStep({
   const [error, setError] = useState<string | null>(null);
   // The sentence the assistant failed on: offered as the title of the form typed by hand (US-6.6).
   const [failedSentence, setFailedSentence] = useState<string | null>(null);
+  // Controlled field: a form action empties the form once sent, and the sentence must stay there to try again.
+  const [sentence, setSentence] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => inputRef.current?.focus(), []);
 
-  function prepare(formData: FormData) {
-    const sentence = String(formData.get("sentence") ?? "");
+  function prepare() {
     setError(null); // a new try clears the previous message
     setFailedSentence(null);
     startTransition(async () => {
@@ -168,6 +169,8 @@ function SentenceStep({
           ref={inputRef}
           id="task-sentence"
           name="sentence"
+          value={sentence}
+          onChange={(event) => setSentence(event.target.value)}
           maxLength={500}
           enterKeyHint="send"
           autoComplete="off"
