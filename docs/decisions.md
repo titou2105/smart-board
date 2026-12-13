@@ -97,3 +97,11 @@
   longueur) et les questions restent celles de `messages/` (D27). Refusé quand `VERCEL` est défini (app en ligne, D25).
   Une carte enregistrée après Claude Code a l'origine `claude-code` (« Assistant »), décidée par le serveur ; le mock
   reste `manual`. Pourquoi : gratuit (abonnement Claude Code), aucun secret à gérer, aucune migration Supabase.
+- 2026-12-13 — Échecs de l'assistant (US-6.6) : une erreur typée `AssistantError` (`src/core/assistant.ts`) porte
+  l'un de 4 cas, `absent` (programme introuvable), `timeout` (60 s), `invalid` (réponse illisible ou trop longue) et
+  `auth` (connexion Claude Code expirée). Toute autre erreur donne `failed`. `askAssistant` renvoie seulement ce cas :
+  le détail reste dans le journal du serveur, et l'écran montre le message de `messages/`. Le délai passe par notre
+  propre minuteur, et non par l'option `timeout` de `spawn` : on sait alors pourquoi le programme a été arrêté. Le
+  programme lancé est paramétrable (`createClaudeRunner`), donc les tests utilisent un faux programme Node, jamais
+  Claude. Après un échec, « Continuer à la main » ouvre le formulaire avec la phrase en titre. Pourquoi : servira tel
+  quel à l'API Claude (US-6.3), et l'utilisateur ne perd jamais sa phrase.
