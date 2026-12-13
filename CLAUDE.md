@@ -30,7 +30,7 @@ l'assistant pose les questions qui manquent (titre, description, échéance) et 
   `findMissingFields`, interface `TaskAssistant`. Réutilisable telle quelle par la future app mobile.
 - `src/lib/tasks/` — implémentations de `TaskRepository` (`file`, `supabase`, et `demo` : cookie du visiteur) ; `getTaskRepository()`
   choisit selon `DATA_PROVIDER` (`storage.ts` : même choix pour les scripts). Table : `supabase/schema.sql`. `src/components/task-list.tsx` — vue par échéance (provisoire).
-- `src/lib/assistant/` — implémentations de l'assistant (`mock`, plus tard `claude`) ; `getTaskAssistant()`
+- `src/lib/assistant/` — implémentations de l'assistant (`mock`, `claude-code`, plus tard `claude`) ; `getTaskAssistant()`
   choisit selon `LLM_PROVIDER`. Côté serveur uniquement.
 - `src/lib/mail/` — lecture des mails (`mock`, plus tard `gmail`, `yahoo`) ; `getMailReader()` choisit selon `MAIL_PROVIDER`, toujours `mock` en démo.
 - `src/mocks/` — données fictives réalistes (`tasks.ts` : tableau d'exemple, `mails.ts` : boîte mail fictive).
@@ -43,7 +43,7 @@ l'assistant pose les questions qui manquent (titre, description, échéance) et 
 ## Variables d'environnement
 Voir `.env.example`. Copier en `.env.local`. Ne jamais commiter `.env.local`.
 `DATA_PROVIDER=mock|file|supabase` : `mock` (défaut) affiche les tâches fictives, `file` les vraies tâches de `data/tasks.json`, `supabase` les mêmes en ligne (`SUPABASE_URL`/`SUPABASE_SECRET_KEY`, côté serveur, voir docs/supabase.md).
-`LLM_PROVIDER=none|mock|claude` : l'assistant de « Ajouter une tâche » ; vide = `mock`, sauf avec `DATA_PROVIDER=supabase` où c'est `none` (D25).
+`LLM_PROVIDER=none|mock|claude-code|claude` : l'assistant de « Ajouter une tâche » ; vide = `mock`, sauf avec `DATA_PROVIDER=supabase` où c'est `none` (D25). `claude-code` appelle `claude -p` en local (refusé en ligne) ; `claude` = API, US-6.3.
 `MAIL_PROVIDER=mock|gmail|yahoo` : `mock` (défaut, et forcé en démo) lit des mails fictifs ; `gmail` lit ta boîte (`GOOGLE_CLIENT_ID`/`SECRET`, voir docs/gmail.md) ; `yahoo` arrive avec US-8.4.
 `ANTHROPIC_API_KEY` reste côté serveur : jamais de préfixe `NEXT_PUBLIC_`.
 
@@ -57,8 +57,8 @@ Voir `.env.example`. Copier en `.env.local`. Ne jamais commiter `.env.local`.
   puis vérifier avec `npm run lock:check`.
 
 ## Où on en est
-2026-12-06 — M3 en cours (26/34 US). US-6.1 livrée : « Ajouter une tâche » commence par une phrase, puis la carte pré-remplie (assistant mock), masquée sur l'app connectée en ligne (D25).
-Prochaine étape : US-6.5 (Claude Code en local). À confirmer : test de l'install + connexion sur ton téléphone Android.
+2026-12-13 — M3 en cours (27/34 US). US-6.5 livrée : en local, `LLM_PROVIDER=claude-code` fait comprendre la phrase par `claude -p` (titre + date, origine « Assistant »).
+Prochaine étape : US-6.6 (quand l'assistant ne répond pas). À confirmer : test de l'install + connexion sur ton téléphone Android. Si `claude -p` dit « Failed to authenticate » : `claude auth login`.
 Blocages : SMTP gratuit Supabase = environ 2 mails par heure. Supabase gratuit se met en pause après 7 jours sans usage. Gmail en mode Test : `mail:connect` tous les 7 jours. À découper : US-7.2.
 
 ## Décisions

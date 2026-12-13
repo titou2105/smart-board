@@ -49,6 +49,15 @@ describe("resolveAssistantProvider (D25)", () => {
     expect(resolveAssistantProvider({ DATA_PROVIDER: "supabase", LLM_PROVIDER: "mock" })).toBe("mock");
   });
 
+  it("uses Claude Code on the computer, even with the real tasks", () => {
+    expect(resolveAssistantProvider({ LLM_PROVIDER: "claude-code" })).toBe("claude-code");
+    expect(resolveAssistantProvider({ LLM_PROVIDER: "claude-code", DATA_PROVIDER: "supabase" })).toBe("claude-code");
+  });
+
+  it("never uses Claude Code on the online app", () => {
+    expect(() => resolveAssistantProvider({ LLM_PROVIDER: "claude-code", VERCEL: "1" })).toThrow(/jamais en ligne/);
+  });
+
   it("refuses an unknown LLM_PROVIDER", () => {
     expect(() => resolveAssistantProvider({ LLM_PROVIDER: "gpt" })).toThrow(/LLM_PROVIDER inconnu/);
   });

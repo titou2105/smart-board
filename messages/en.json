@@ -117,6 +117,7 @@
     "sentenceTooLong": "Your sentence is too long (500 characters at most).",
     "failed": "The assistant could not prepare the card. Try again.",
     "says": "Assistant",
+    "understoodDate": "Due date understood: {date}",
     "toComplete": "To complete",
     "questions": {
       "title": "What do you need to do, in a few words?",

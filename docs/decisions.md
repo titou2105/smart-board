@@ -90,3 +90,10 @@
   fait que préparer la carte ; l'enregistrement reste `createTask`, au clic sur « Enregistrer ». Une carte préparée
   par l'assistant garde l'origine « manual » : ajouter une origine « assistant » toucherait la table Supabase, à voir
   avec l'US-6.5. Pourquoi : gratuit, aucun risque sur les vraies tâches, et Claude Code se branchera au même endroit.
+- 2026-12-12 — Claude Code dans l'app (US-6.5) : nouvelle valeur `LLM_PROVIDER=claude-code` (`claude` reste réservé à
+  l'API, US-6.3). Le serveur lance `claude -p --output-format json --json-schema …` (modèle `haiku`, sans outils, sans
+  réglages ni hooks, sans session gardée, depuis le dossier temporaire), la phrase passe par l'entrée standard. Claude ne
+  renvoie que `title`, `description` et `dueDate` : `parseAssistantDraft` (`src/core/`) les vérifie (texte, date réelle,
+  longueur) et les questions restent celles de `messages/` (D27). Refusé quand `VERCEL` est défini (app en ligne, D25).
+  Une carte enregistrée après Claude Code a l'origine `claude-code` (« Assistant »), décidée par le serveur ; le mock
+  reste `manual`. Pourquoi : gratuit (abonnement Claude Code), aucun secret à gérer, aucune migration Supabase.

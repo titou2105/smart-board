@@ -22,6 +22,13 @@
       "port": 3101
     },
     {
+      "name": "assistant-claude-code",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "--", "--port", "3200"],
+      "env": { "DATA_PROVIDER": "mock", "LLM_PROVIDER": "claude-code" },
+      "port": 3200
+    },
+    {
       "name": "cockpit",
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "cockpit"],

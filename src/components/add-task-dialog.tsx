@@ -2,8 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useTransition } from "react";
-import { askAssistant, createTask, type AskAssistantResult } from "@/app/[locale]/actions";
-import type { AssistantTurn } from "@/core/assistant";
+import { askAssistant, createAssistantTask, createTask, type AskAssistantResult, type PreparedCard } from "@/app/[locale]/actions";
 import { SHEET_CLASS } from "@/components/task-detail-dialog";
 import { TaskForm, type TaskFormLabels } from "@/components/task-form";
 import { cn } from "@/lib/utils";
@@ -44,7 +43,7 @@ export function AddTaskDialog({
   const dialogRef = useRef<HTMLDialogElement>(null);
   const router = useRouter();
   // null: the sentence step is shown; "manual": the empty form; a turn: the card pre-filled by the assistant.
-  const [card, setCard] = useState<AssistantTurn | "manual" | null>(assistant ? null : "manual");
+  const [card, setCard] = useState<PreparedCard | "manual" | null>(assistant ? null : "manual");
 
   // Layout effect: the sheet opens before the children's effects run. showModal() puts the focus on the
   // first button (✕); opened later, it would take the focus away from the sentence field, and Enter would close.
@@ -82,14 +81,15 @@ export function AddTaskDialog({
           <TaskForm action={createTask} initial={EMPTY_CARD} labels={labels} onCancel={closeDialog} onSaved={closeDialog} />
         ) : (
           <>
-            {card.question && assistant && (
+            {(card.question || card.dueLabel) && assistant && (
               <p role="status" className="rounded-lg bg-accent-soft p-3 text-sm">
                 <span className="block text-xs font-semibold tracking-[.06em] text-primary uppercase">{assistant.says}</span>
+                {card.dueLabel && <span className="block">{card.dueLabel}</span>}
                 {card.question}
               </p>
             )}
             <TaskForm
-              action={createTask}
+              action={createAssistantTask}
               initial={{ ...EMPTY_CARD, ...card.draft }}
               highlight={card.missingFields}
               labels={labels}
@@ -112,7 +112,7 @@ function SentenceStep({
 }: {
   labels: AssistantLabels;
   cancel: string;
-  onCard: (card: AssistantTurn | "manual") => void;
+  onCard: (card: PreparedCard | "manual") => void;
   onCancel: () => void;
 }) {
   const [pending, startTransition] = useTransition();
