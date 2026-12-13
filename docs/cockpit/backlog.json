@@ -3,7 +3,7 @@
   "project": {
     "name": "Smart Board",
     "tagline": "« Dis-le, c'est rangé. » Une to-do où l'assistant te pose les questions qui manquent.",
-    "updatedAt": "2026-12-12"
+    "updatedAt": "2026-12-13"
   },
   "milestones": [
     {
@@ -555,14 +555,15 @@
       "epic": "E6",
       "title": "Comprendre ma phrase avec Claude Code",
       "size": "M",
-      "status": "in_progress",
+      "status": "done",
+      "doneAt": "2026-12-13",
       "story": "En tant qu'utilisateur sur mon ordinateur, je veux que l'assistant de l'app comprenne vraiment ma phrase, afin d'obtenir une carte presque complète sans rien payer de plus.",
       "criteria": [
         "Avec LLM_PROVIDER=claude-code et l'app lancée en local, « Appeler le plombier avant vendredi » donne un titre et la date du vendredi qui vient, montrée en clair sur la carte.",
         "La réponse de Claude est vérifiée contre le contrat AssistantTurn avant d'être affichée.",
         "L'appel passe par claude -p (abonnement Claude Code) ; ce mode n'est jamais activé sur l'app en ligne (D25)."
       ],
-      "note": "Après l'US-6.1. Se branche dans getTaskAssistant (src/lib/assistant/index.ts, valeur claude déjà prévue) ; décider de l'origine « assistant » d'une carte (aujourd'hui « manual »).",
+      "note": "Livrée le 2026-12-13 : LLM_PROVIDER=claude-code (claude reste pour l'API, US-6.3). Une carte enregistrée après Claude Code a l'origine « Assistant » ; le mock reste « manual » (docs/decisions.md).",
       "issue": "https://github.com/titou2105/smart-board/issues/78"
     },
     {

@@ -57,8 +57,8 @@ Voir `.env.example`. Copier en `.env.local`. Ne jamais commiter `.env.local`.
   puis vérifier avec `npm run lock:check`.
 
 ## Où on en est
-2026-12-06 — M3 en cours (26/34 US). US-6.1 livrée : « Ajouter une tâche » commence par une phrase, puis la carte pré-remplie (assistant mock), masquée sur l'app connectée en ligne (D25).
-Prochaine étape : US-6.5 (Claude Code en local). À confirmer : test de l'install + connexion sur ton téléphone Android.
+2026-12-13 — M3 en cours (27/34 US). US-6.5 livrée : en local, `LLM_PROVIDER=claude-code` fait comprendre la phrase par `claude -p` (titre + date, origine « Assistant »).
+Prochaine étape : US-6.6 (quand l'assistant ne répond pas). À confirmer : test de l'install + connexion sur ton téléphone Android. Si `claude -p` dit « Failed to authenticate » : `claude auth login`.
 Blocages : SMTP gratuit Supabase = environ 2 mails par heure. Supabase gratuit se met en pause après 7 jours sans usage. Gmail en mode Test : `mail:connect` tous les 7 jours. À découper : US-7.2.
 
 ## Décisions
