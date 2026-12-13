@@ -95,15 +95,31 @@ export function readClaudeOutput(stdout: string): unknown {
   throw new InvalidAssistantReplyError("aucune carte dans la réponse");
 }
 
+/** Longest output read from Claude Code: a card is a few hundred bytes. */
+const MAX_OUTPUT_BYTES = 1_000_000;
+
+/**
+ * The environment given to Claude Code: the app's own, without its secrets.
+ * Without ANTHROPIC_API_KEY, Claude Code uses the subscription instead of billing the API.
+ */
+function claudeEnv(): NodeJS.ProcessEnv {
+  const env = { ...process.env };
+  for (const secret of ["ANTHROPIC_API_KEY", "SUPABASE_SECRET_KEY", "GOOGLE_CLIENT_SECRET"]) delete env[secret];
+  return env;
+}
+
 /** Starts the real `claude` program. Server-side only: the browser never reaches it. */
 export const runClaudeCode: ClaudeCodeRunner = (args, input) =>
   new Promise((resolve, reject) => {
     // Run outside the project folder, so Claude Code does not load this project's CLAUDE.md.
-    const child = spawn("claude", args, { cwd: tmpdir(), windowsHide: true, timeout: TIMEOUT_MS });
+    const child = spawn("claude", args, { cwd: tmpdir(), env: claudeEnv(), windowsHide: true, timeout: TIMEOUT_MS });
     let stdout = "";
     let stderr = "";
-    child.stdout.on("data", (chunk) => (stdout += chunk));
-    child.stderr.on("data", (chunk) => (stderr += chunk));
+    child.stdout.on("data", (chunk) => {
+      stdout += chunk;
+      if (stdout.length > MAX_OUTPUT_BYTES) child.kill(); // ends with a signal: reported as an error below
+    });
+    child.stderr.on("data", (chunk) => (stderr = (stderr + chunk).slice(-2000)));
     child.on("error", (error) => reject(new Error(`Impossible de lancer Claude Code : ${error.message}`)));
     child.on("close", (code, signal) => {
       if (signal) return reject(new Error(`Claude Code arrêté (${signal}), sans doute trop lent.`));

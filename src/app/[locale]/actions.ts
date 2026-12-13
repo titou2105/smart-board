@@ -89,7 +89,8 @@ export async function createTask(_previous: TaskFormState, formData: FormData): 
 /**
  * Saves the card prepared by the assistant, once checked by the user (US-6.5).
  * Origin "Assistant" (source "claude-code") only when Claude Code really read the sentence; the mock stays "manual".
- * Decided on the server, from LLM_PROVIDER: the browser cannot choose the origin.
+ * Decided on the server, from LLM_PROVIDER: the browser cannot pick another origin (it may still call this action
+ * with a card typed by hand; harmless on the single-user local app, the only place where Claude Code runs).
  */
 export async function createAssistantTask(_previous: TaskFormState, formData: FormData): Promise<TaskFormState> {
   return addTask(formData, isRealAssistant() ? "claude-code" : "manual");

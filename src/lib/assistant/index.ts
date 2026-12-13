@@ -11,6 +11,7 @@ export type AssistantProvider = (typeof ASSISTANT_PROVIDERS)[number];
 /**
  * True on the online app. Vercel sets VERCEL=1 on its servers, never on the computer.
  * There, `claude` does not exist and would use Thomas's own subscription: Claude Code is refused (D25).
+ * Only Vercel is detected: another host would need its own check here.
  */
 function isOnline(env: Record<string, string | undefined>): boolean {
   return !!env.VERCEL;
