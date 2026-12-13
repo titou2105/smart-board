@@ -1,6 +1,6 @@
 # Smart Board — Vision produit
 
-> v0.3 — 2026-11-13. Relue par Thomas (v0.2 du même jour). Les points marqués ⚠️ restent des hypothèses à confirmer en route.
+> v0.4 — 2026-12-13 (D29 : les mails passent dans M3). v0.3 du 2026-11-13 relue par Thomas. Les points marqués ⚠️ restent des hypothèses à confirmer en route.
 > Le backlog (jalons, EPIC, US, décisions, risques) vit dans `docs/cockpit/backlog.json`, pas ici.
 > Cockpit : `docs/cockpit/index.html` (double-clic).
 
@@ -33,7 +33,7 @@ propose sous forme de tâches complètes. **Rien n'est créé sans ta validation
 - **L'app** affiche et organise les tâches ; on peut aussi y ajouter ou modifier une tâche à la main.
 - **L'assistant dans l'app** : d'abord via Claude Code en local (gratuit), puis via l'API Claude (payant, mais utilisable en ligne).
 
-**Étape 2 — Tâches captées automatiquement (M4 et au-delà)** ⚠️
+**Étape 2 — Tâches captées automatiquement (fin de M3 et au-delà)** ⚠️
 - 📥 **Boîte de réception** : les tâches proposées attendent ta validation avant d'entrer dans ta liste.
 - 📧 **Mails perso** : l'assistant repère les mails qui demandent une action et propose une tâche.
 - 📅 **Agenda** : les échéances apparaissent dans le calendrier ; une réunion peut générer ses tâches de suivi.
@@ -93,8 +93,8 @@ app mobile native (Expo).
    et c'est gratuit. L'app se contente d'afficher les tâches.
 2. **M2 — une app utilisable et en ligne** : atelier UI, ajout et modification à la main, démo Vercel et README.
 3. **M3 — mes tâches partout, et l'assistant dans l'app** : les tâches passent dans le cloud (ajout depuis le téléphone),
-   puis l'assistant arrive dans l'app (Claude Code en local, puis l'API Claude).
-4. **M4 — premières intégrations** : boîte de réception et mails perso.
+   puis l'assistant arrive dans l'app (Claude Code en local, puis l'API Claude). Depuis D29, la boîte de réception et
+   les premières tâches tirées des mails (Gmail, via Claude Code en local) arrivent aussi dans M3, avant les relances.
 
 ### Où vivent les données
 - **M1-M2, sur le PC de Thomas** : un fichier `data/tasks.json`, écrit par Claude Code (`/tache`) et par l'app.
