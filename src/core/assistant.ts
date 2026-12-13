@@ -37,11 +37,37 @@ export function buildTurn(draft: TaskDraft, questions: AssistantQuestions): Assi
 /** Longest text kept per field: an AI answer must not fill the card with a whole essay. */
 const MAX_FIELD_LENGTH = { title: 200, description: 2000, dueDate: 10 } as const;
 
-export class InvalidAssistantReplyError extends Error {
+/**
+ * Why the assistant could not prepare a card (US-6.6), so the user gets a clear message instead of "it failed":
+ * - absent: the assistant cannot be reached (e.g. the `claude` program is not installed);
+ * - timeout: it took too long and was stopped;
+ * - invalid: it answered, but the answer cannot be read as a card;
+ * - auth: its sign-in has expired.
+ */
+export const ASSISTANT_FAILURES = ["absent", "timeout", "invalid", "auth"] as const;
+export type AssistantFailure = (typeof ASSISTANT_FAILURES)[number];
+
+/** An assistant failure whose cause is known. The message stays in the server log; the user sees the kind. */
+export class AssistantError extends Error {
+  constructor(
+    readonly kind: AssistantFailure,
+    message: string,
+  ) {
+    super(message);
+    this.name = "AssistantError";
+  }
+}
+
+export class InvalidAssistantReplyError extends AssistantError {
   constructor(reason: string) {
-    super(`Réponse de l'assistant illisible : ${reason}`);
+    super("invalid", `Réponse de l'assistant illisible : ${reason}`);
     this.name = "InvalidAssistantReplyError";
   }
+}
+
+/** The kind of any error thrown by an assistant; "failed" when its cause is unknown. */
+export function classifyAssistantError(error: unknown): AssistantFailure | "failed" {
+  return error instanceof AssistantError ? error.kind : "failed";
 }
 
 /**

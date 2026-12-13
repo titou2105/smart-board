@@ -4,7 +4,7 @@ import { refresh } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
-import type { AssistantTurn } from "@/core/assistant";
+import { classifyAssistantError, type AssistantFailure, type AssistantTurn } from "@/core/assistant";
 import { addDays, APP_TIME_ZONE, todayIn } from "@/core/due-groups";
 import { isTaskCategory, TASK_STATUSES, type TaskSource, type TaskStatus } from "@/core/task";
 import type { TaskChanges } from "@/core/task-file";
@@ -124,7 +124,7 @@ export type PreparedCard = AssistantTurn & { dueLabel: string | null };
 
 export type AskAssistantResult =
   | { ok: true; turn: PreparedCard }
-  | { ok: false; error: "required" | "tooLong" | "unavailable" | "failed" };
+  | { ok: false; error: "required" | "tooLong" | "unavailable" | AssistantFailure | "failed" };
 
 /**
  * "Préparer la carte" (US-6.1): the assistant reads one sentence and returns a pre-filled card,
@@ -155,10 +155,9 @@ export async function askAssistant(sentence: string): Promise<AskAssistantResult
         : null;
     return { ok: true, turn: { ...turn, dueLabel } };
   } catch (error) {
-    // Kept in the server log so a failing Claude Code can be understood; clear messages come with US-6.6.
+    // The details stay in the server log; the user gets the kind of failure, shown as a clear message (US-6.6).
     console.error("[assistant]", error instanceof Error ? error.message : error);
-    // Clear messages for each kind of failure come with US-6.6.
-    return { ok: false, error: "failed" };
+    return { ok: false, error: classifyAssistantError(error) };
   }
 }
 
