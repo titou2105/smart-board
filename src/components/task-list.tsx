@@ -328,7 +328,17 @@ async function AddTask({ closeHref }: { closeHref: ReturnType<typeof listHref> }
         preparing: a("preparing"),
         manual: a("manual"),
         says: a("says"),
-        errors: { required: a("sentenceRequired"), tooLong: a("sentenceTooLong"), unavailable: a("failed"), failed: a("failed") },
+        continueManually: a("continueManually"),
+        errors: {
+          required: a("sentenceRequired"),
+          tooLong: a("sentenceTooLong"),
+          unavailable: a("failed"),
+          absent: a("absent"),
+          timeout: a("timeout"),
+          invalid: a("invalid"),
+          auth: a("auth"),
+          failed: a("failed"),
+        },
       }
     : undefined;
   return <AddTaskDialog heading={t("add.heading")} close={f("close")} closeHref={hrefString(closeHref)} labels={labels} assistant={assistant} />;

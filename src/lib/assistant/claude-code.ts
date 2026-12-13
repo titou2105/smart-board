@@ -1,6 +1,7 @@
 import { spawn } from "node:child_process";
 import { tmpdir } from "node:os";
 import {
+  AssistantError,
   buildTurn,
   InvalidAssistantReplyError,
   parseAssistantDraft,
@@ -29,7 +30,7 @@ const CARD_SCHEMA = {
   additionalProperties: false,
 };
 
-/** A short sentence should take a few seconds; past this, the call is stopped (clear messages come with US-6.6). */
+/** A short sentence should take a few seconds; past this, the call is stopped and the user is told (US-6.6). */
 const TIMEOUT_MS = 60_000;
 
 /** "samedi 12 décembre 2026 (2026-12-12)": the weekday helps Claude resolve "avant vendredi". */
@@ -82,7 +83,10 @@ export function readClaudeOutput(stdout: string): unknown {
     throw new InvalidAssistantReplyError("Claude Code n'a pas renvoyé de JSON");
   }
   if (envelope.is_error) {
-    throw new Error(`Claude Code a échoué : ${String(envelope.result ?? "erreur inconnue")}`);
+    const reason = String(envelope.result ?? "erreur inconnue");
+    const message = `Claude Code a échoué : ${reason}`;
+    if (isSignInError(reason)) throw new AssistantError("auth", message);
+    throw new Error(message);
   }
   if (envelope.structured_output !== undefined) return envelope.structured_output;
   if (typeof envelope.result === "string") {
@@ -108,27 +112,62 @@ function claudeEnv(): NodeJS.ProcessEnv {
   return env;
 }
 
-/** Starts the real `claude` program. Server-side only: the browser never reaches it. */
-export const runClaudeCode: ClaudeCodeRunner = (args, input) =>
+/** Claude Code's words when its sign-in has expired (then `claude auth login` fixes it). */
+function isSignInError(text: string): boolean {
+  return /authenticat|log ?in|unauthori[sz]ed|oauth/i.test(text);
+}
+
+/**
+ * Builds the runner that starts a program and reads what it prints. Server-side only: the browser never reaches it.
+ * `command` is the program and its first arguments: `claude` in the app, a small fake program in the tests.
+ */
+export const createClaudeRunner = (command: string[] = ["claude"], timeoutMs = TIMEOUT_MS): ClaudeCodeRunner => (args, input) =>
   new Promise((resolve, reject) => {
+    const [program, ...firstArgs] = command;
     // Run outside the project folder, so Claude Code does not load this project's CLAUDE.md.
-    const child = spawn("claude", args, { cwd: tmpdir(), env: claudeEnv(), windowsHide: true, timeout: TIMEOUT_MS });
+    const child = spawn(program, [...firstArgs, ...args], { cwd: tmpdir(), env: claudeEnv(), windowsHide: true });
     let stdout = "";
     let stderr = "";
+    let stoppedBecause: "timeout" | "tooLong" | null = null;
+    // Our own timer rather than spawn's `timeout` option: we then know why the program was stopped.
+    const timer = setTimeout(() => {
+      stoppedBecause = "timeout";
+      child.kill();
+    }, timeoutMs);
     child.stdout.on("data", (chunk) => {
       stdout += chunk;
-      if (stdout.length > MAX_OUTPUT_BYTES) child.kill(); // ends with a signal: reported as an error below
+      if (stdout.length > MAX_OUTPUT_BYTES && stoppedBecause === null) {
+        stoppedBecause = "tooLong";
+        child.kill();
+      }
     });
     child.stderr.on("data", (chunk) => (stderr = (stderr + chunk).slice(-2000)));
-    child.on("error", (error) => reject(new Error(`Impossible de lancer Claude Code : ${error.message}`)));
+    child.on("error", (error: NodeJS.ErrnoException) => {
+      clearTimeout(timer);
+      // ENOENT: there is no `claude` program on this computer (or not in the PATH of the app).
+      const kind = error.code === "ENOENT" ? "absent" : null;
+      const message = `Impossible de lancer Claude Code : ${error.message}`;
+      reject(kind ? new AssistantError(kind, message) : new Error(message));
+    });
     child.on("close", (code, signal) => {
-      if (signal) return reject(new Error(`Claude Code arrêté (${signal}), sans doute trop lent.`));
+      clearTimeout(timer);
+      if (stoppedBecause === "timeout") return reject(new AssistantError("timeout", `Claude Code arrêté après ${timeoutMs / 1000} s.`));
+      if (stoppedBecause === "tooLong") return reject(new InvalidAssistantReplyError("réponse beaucoup trop longue"));
+      if (signal) return reject(new Error(`Claude Code arrêté (${signal}).`));
       // `claude -p` may exit with an error code while still printing a JSON error: let readClaudeOutput explain it.
-      if (code !== 0 && !stdout.trim()) return reject(new Error(`Claude Code a échoué (code ${code}) : ${stderr.trim()}`));
+      if (code !== 0 && !stdout.trim()) {
+        const message = `Claude Code a échoué (code ${code}) : ${stderr.trim()}`;
+        return reject(isSignInError(stderr) ? new AssistantError("auth", message) : new Error(message));
+      }
       resolve(stdout);
     });
+    // A program that stops early (or never starts) closes its input: that is reported above, not as a crash.
+    child.stdin.on("error", () => undefined);
     child.stdin.end(input);
   });
+
+/** Starts the real `claude` program. */
+export const runClaudeCode = createClaudeRunner();
 
 /**
  * The assistant backed by the local Claude Code (US-6.5): uses Thomas's Claude Code subscription, at no extra cost.

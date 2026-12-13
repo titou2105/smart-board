@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { buildTurn, InvalidAssistantReplyError, parseAssistantDraft } from "./assistant";
+import en from "../../messages/en.json";
+import fr from "../../messages/fr.json";
+import {
+  ASSISTANT_FAILURES,
+  AssistantError,
+  buildTurn,
+  classifyAssistantError,
+  InvalidAssistantReplyError,
+  parseAssistantDraft,
+} from "./assistant";
 
 const questions = { title: "Quoi ?", description: "Détails ?", dueDate: "Quand ?" };
 
@@ -37,5 +46,24 @@ describe("buildTurn", () => {
 
   it("asks nothing when the card is complete", () => {
     expect(buildTurn({ title: "a", description: "b", dueDate: "2026-12-18" }, questions).question).toBeNull();
+  });
+});
+
+describe("classifyAssistantError (US-6.6)", () => {
+  it("gives the kind of a known failure", () => {
+    expect(classifyAssistantError(new AssistantError("timeout", "trop lent"))).toBe("timeout");
+    expect(classifyAssistantError(new InvalidAssistantReplyError("pas du JSON"))).toBe("invalid");
+  });
+
+  it("says failed for any other error", () => {
+    expect(classifyAssistantError(new Error("boom"))).toBe("failed");
+    expect(classifyAssistantError("boom")).toBe("failed");
+  });
+
+  it("has a clear message for each kind, in both languages", () => {
+    for (const kind of [...ASSISTANT_FAILURES, "failed", "continueManually"] as const) {
+      expect(fr.Assistant[kind]).toBeTruthy();
+      expect(en.Assistant[kind]).toBeTruthy();
+    }
   });
 });

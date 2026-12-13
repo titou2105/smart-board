@@ -571,14 +571,15 @@
       "epic": "E6",
       "title": "Quand l'assistant ne répond pas",
       "size": "S",
-      "status": "todo",
+      "status": "done",
+      "doneAt": "2026-12-13",
       "story": "En tant qu'utilisateur, je veux un message clair quand l'assistant échoue, afin de ne jamais perdre ma tâche ni enregistrer une carte fausse.",
       "criteria": [
         "Si l'assistant est absent, trop lent ou renvoie une réponse illisible, je vois un message clair dans ma langue et aucune carte n'est créée.",
         "Je peux continuer avec l'ajout manuel, ma phrase reprise comme titre.",
         "Testé avec une fausse implémentation qui échoue, sans appeler Claude."
       ],
-      "note": "Après l'US-6.5. Servira aussi pour l'API Claude (US-6.3).",
+      "note": "Livrée le 2026-12-13 : 4 cas (absent, trop lent, illisible, connexion expirée) + « Continuer à la main » avec la phrase en titre. Servira aussi pour l'API Claude (US-6.3).",
       "issue": "https://github.com/titou2105/smart-board/issues/79"
     },
     {

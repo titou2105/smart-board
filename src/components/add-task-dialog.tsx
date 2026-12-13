@@ -14,12 +14,17 @@ export interface AssistantLabels {
   prepare: string;
   preparing: string;
   manual: string;
+  /** "Continuer à la main" after a failure: the empty form, with the sentence as title (US-6.6). */
+  continueManually: string;
   says: string;
   errors: Record<Extract<AskAssistantResult, { ok: false }>["error"], string>;
 }
 
 const BUTTON = "inline-flex min-h-11 flex-1 items-center justify-center rounded-md px-4 font-semibold disabled:opacity-60 sm:flex-none";
 const EMPTY_CARD = { title: "", description: "", dueDate: "" };
+
+/** Errors about the sentence itself: the user fixes the sentence. The others are the assistant failing (US-6.6). */
+const SENTENCE_ERRORS: ReadonlySet<string> = new Set(["required", "tooLong"]);
 
 /**
  * "Add a task" (US-2.2): same sheet and same form as the detail, with the category in addition.
@@ -42,8 +47,10 @@ export function AddTaskDialog({
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const router = useRouter();
-  // null: the sentence step is shown; "manual": the empty form; a turn: the card pre-filled by the assistant.
+  // null: the sentence step is shown; "manual": the form typed by hand; a turn: the card pre-filled by the assistant.
   const [card, setCard] = useState<PreparedCard | "manual" | null>(assistant ? null : "manual");
+  // After an assistant failure, the sentence becomes the title of the form typed by hand (US-6.6).
+  const [manualTitle, setManualTitle] = useState("");
 
   // Layout effect: the sheet opens before the children's effects run. showModal() puts the focus on the
   // first button (✕); opened later, it would take the focus away from the sentence field, and Enter would close.
@@ -76,9 +83,20 @@ export function AddTaskDialog({
           </button>
         </div>
         {card === null ? (
-          assistant && <SentenceStep labels={assistant} cancel={labels.cancel} onCard={setCard} onCancel={closeDialog} />
+          assistant && (
+            <SentenceStep
+              labels={assistant}
+              cancel={labels.cancel}
+              onCard={setCard}
+              onManual={(title) => {
+                setManualTitle(title);
+                setCard("manual");
+              }}
+              onCancel={closeDialog}
+            />
+          )
         ) : card === "manual" ? (
-          <TaskForm action={createTask} initial={EMPTY_CARD} labels={labels} onCancel={closeDialog} onSaved={closeDialog} />
+          <TaskForm action={createTask} initial={{ ...EMPTY_CARD, title: manualTitle }} labels={labels} onCancel={closeDialog} onSaved={closeDialog} />
         ) : (
           <>
             {(card.question || card.dueLabel) && assistant && (
@@ -108,26 +126,35 @@ function SentenceStep({
   labels,
   cancel,
   onCard,
+  onManual,
   onCancel,
 }: {
   labels: AssistantLabels;
   cancel: string;
-  onCard: (card: PreparedCard | "manual") => void;
+  onCard: (card: PreparedCard) => void;
+  /** Opens the form typed by hand, its title pre-filled with the given text. */
+  onManual: (title: string) => void;
   onCancel: () => void;
 }) {
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
+  // The assistant failed: the sentence is offered as the title of the form typed by hand (US-6.6).
+  const [assistantFailed, setAssistantFailed] = useState(false);
+  // Controlled field: a form action empties the form once sent, and the sentence must stay there to try again.
+  const [sentence, setSentence] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => inputRef.current?.focus(), []);
 
-  function prepare(formData: FormData) {
-    const sentence = String(formData.get("sentence") ?? "");
+  function prepare() {
     setError(null); // a new try clears the previous message
+    setAssistantFailed(false);
     startTransition(async () => {
       const result = await askAssistant(sentence);
-      if (result.ok) onCard(result.turn);
-      else setError(labels.errors[result.error]);
+      if (result.ok) return onCard(result.turn);
+      setError(labels.errors[result.error]);
+      // No card is created: the user keeps the sentence and can go on by hand.
+      if (!SENTENCE_ERRORS.has(result.error)) setAssistantFailed(true);
     });
   }
 
@@ -142,6 +169,8 @@ function SentenceStep({
           ref={inputRef}
           id="task-sentence"
           name="sentence"
+          value={sentence}
+          onChange={(event) => setSentence(event.target.value)}
           maxLength={500}
           enterKeyHint="send"
           autoComplete="off"
@@ -158,6 +187,11 @@ function SentenceStep({
             {error}
           </p>
         )}
+        {assistantFailed && (
+          <button type="button" onClick={() => onManual(sentence.trim())} className={cn(BUTTON, "mt-1 self-start bg-secondary")}>
+            {labels.continueManually}
+          </button>
+        )}
       </div>
       <div className="flex flex-wrap gap-2">
         <button type="submit" disabled={pending} className={cn(BUTTON, "bg-primary text-primary-foreground")}>
@@ -167,7 +201,7 @@ function SentenceStep({
           {cancel}
         </button>
       </div>
-      <button type="button" onClick={() => onCard("manual")} className="min-h-11 self-start text-sm font-semibold text-muted-foreground underline underline-offset-4">
+      <button type="button" onClick={() => onManual("")} className="min-h-11 self-start text-sm font-semibold text-muted-foreground underline underline-offset-4">
         {labels.manual}
       </button>
     </form>
