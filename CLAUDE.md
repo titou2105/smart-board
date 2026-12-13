@@ -57,9 +57,9 @@ Voir `.env.example`. Copier en `.env.local`. Ne jamais commiter `.env.local`.
   puis vérifier avec `npm run lock:check`.
 
 ## Où on en est
-2026-12-13 — M3 en cours (28/34 US). US-6.6 livrée : si l'assistant échoue (absent, plus de 60 s, réponse illisible, connexion expirée), message clair + « Continuer à la main » avec la phrase en titre.
-Prochaine étape : US-6.2 (questions de relance et validation). À confirmer : test de l'install + connexion sur ton téléphone Android. Si `claude -p` dit « Failed to authenticate » : `claude auth login`.
-Blocages : SMTP gratuit Supabase = environ 2 mails par heure. Supabase gratuit se met en pause après 7 jours sans usage. Gmail en mode Test : `mail:connect` tous les 7 jours. À découper : US-7.2.
+2026-12-13 — M3 en cours (28/35 US). Mails avant l'US-6.2 (D29) : US-7.1, 7.2 (mails fictifs), 7.3 (Gmail), via Claude Code en local. US-6.6 livrée (erreurs claires de l'assistant).
+Prochaine étape : US-7.1 (valider les tâches proposées). À confirmer : test de l'install + connexion sur ton téléphone Android. Si `claude -p` dit « Failed to authenticate » : `claude auth login`.
+Blocages : SMTP gratuit Supabase = environ 2 mails par heure. Supabase gratuit se met en pause après 7 jours sans usage. Gmail en mode Test : `mail:connect` tous les 7 jours.
 
 ## Décisions
 Dans `docs/decisions.md` (lu à la demande). Les décisions produit vont dans le backlog.
@@ -68,5 +68,4 @@ Dans `docs/decisions.md` (lu à la demande). Les décisions produit vont dans le
 - Détail : `docs/product.md` et le cockpit (`docs/cockpit/index.html`).
 - [x] M1 — Capture via Claude Code (E1) — cible 30 novembre 2026
 - [x] M2 — App utilisable et en ligne (E2, E3) — cible 18 décembre 2026 (livré le 26 novembre)
-- [ ] M3 — Partout, avec l'assistant (E4, E5, E6) — cible 7 février 2027
-- [ ] M4 — Premières intégrations (E7, E8) — cible 28 février 2027
+- [ ] M3 — Partout, avec l'assistant et mes mails (E4 à E8) — cible 7 février 2027
