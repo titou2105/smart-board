@@ -136,7 +136,7 @@ export const createClaudeRunner = (command: string[] = ["claude"], timeoutMs = T
     }, timeoutMs);
     child.stdout.on("data", (chunk) => {
       stdout += chunk;
-      if (stdout.length > MAX_OUTPUT_BYTES) {
+      if (stdout.length > MAX_OUTPUT_BYTES && stoppedBecause === null) {
         stoppedBecause = "tooLong";
         child.kill();
       }

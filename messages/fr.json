@@ -116,7 +116,7 @@
     "sentenceRequired": "Écris ta tâche en une phrase.",
     "sentenceTooLong": "Ta phrase est trop longue (500 caractères au plus).",
     "failed": "L'assistant n'a pas pu préparer la carte. Réessaie, ou continue à la main.",
-    "absent": "L'assistant est injoignable : Claude Code n'est pas installé sur cet ordinateur. Continue à la main.",
+    "absent": "L'assistant est injoignable : Claude Code est introuvable sur cet ordinateur. Continue à la main.",
     "timeout": "L'assistant a mis trop de temps à répondre (plus de 60 secondes). Réessaie, ou continue à la main.",
     "invalid": "L'assistant a renvoyé une réponse illisible : aucune carte n'a été créée. Réessaie, ou continue à la main.",
     "auth": "La connexion de Claude Code a expiré. Tape « claude auth login » dans un terminal, ou continue à la main.",

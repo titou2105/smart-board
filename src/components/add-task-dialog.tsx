@@ -138,8 +138,8 @@ function SentenceStep({
 }) {
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
-  // The sentence the assistant failed on: offered as the title of the form typed by hand (US-6.6).
-  const [failedSentence, setFailedSentence] = useState<string | null>(null);
+  // The assistant failed: the sentence is offered as the title of the form typed by hand (US-6.6).
+  const [assistantFailed, setAssistantFailed] = useState(false);
   // Controlled field: a form action empties the form once sent, and the sentence must stay there to try again.
   const [sentence, setSentence] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
@@ -148,13 +148,13 @@ function SentenceStep({
 
   function prepare() {
     setError(null); // a new try clears the previous message
-    setFailedSentence(null);
+    setAssistantFailed(false);
     startTransition(async () => {
       const result = await askAssistant(sentence);
       if (result.ok) return onCard(result.turn);
       setError(labels.errors[result.error]);
       // No card is created: the user keeps the sentence and can go on by hand.
-      if (!SENTENCE_ERRORS.has(result.error)) setFailedSentence(sentence.trim());
+      if (!SENTENCE_ERRORS.has(result.error)) setAssistantFailed(true);
     });
   }
 
@@ -187,8 +187,8 @@ function SentenceStep({
             {error}
           </p>
         )}
-        {failedSentence !== null && (
-          <button type="button" onClick={() => onManual(failedSentence)} className={cn(BUTTON, "mt-1 self-start bg-secondary")}>
+        {assistantFailed && (
+          <button type="button" onClick={() => onManual(sentence.trim())} className={cn(BUTTON, "mt-1 self-start bg-secondary")}>
             {labels.continueManually}
           </button>
         )}

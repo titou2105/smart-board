@@ -116,7 +116,7 @@
     "sentenceRequired": "Write your task in one sentence.",
     "sentenceTooLong": "Your sentence is too long (500 characters at most).",
     "failed": "The assistant could not prepare the card. Try again, or go on by hand.",
-    "absent": "The assistant cannot be reached: Claude Code is not installed on this computer. Go on by hand.",
+    "absent": "The assistant cannot be reached: Claude Code cannot be found on this computer. Go on by hand.",
     "timeout": "The assistant took too long to answer (over 60 seconds). Try again, or go on by hand.",
     "invalid": "The assistant sent back an unreadable answer: no card was created. Try again, or go on by hand.",
     "auth": "Claude Code's sign-in has expired. Type “claude auth login” in a terminal, or go on by hand.",
