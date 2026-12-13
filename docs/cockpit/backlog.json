@@ -571,7 +571,7 @@
       "epic": "E6",
       "title": "Quand l'assistant ne répond pas",
       "size": "S",
-      "status": "todo",
+      "status": "in_progress",
       "story": "En tant qu'utilisateur, je veux un message clair quand l'assistant échoue, afin de ne jamais perdre ma tâche ni enregistrer une carte fausse.",
       "criteria": [
         "Si l'assistant est absent, trop lent ou renvoie une réponse illisible, je vois un message clair dans ma langue et aucune carte n'est créée.",
