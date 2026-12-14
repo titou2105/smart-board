@@ -7,28 +7,34 @@ import type { TaskRepository } from "@/core/task-repository";
 import { DEMO_COOKIE, DEMO_COOKIE_MAX_AGE_SECONDS } from "./demo-cookie";
 import { createDemoRepository, type DemoCookieJar } from "./demo-repository";
 import { readAccessToken } from "@/lib/auth";
+import { DEMO_INBOX_COOKIE } from "@/lib/proposals/demo-repository";
 import { createStorageRepository } from "./storage";
 import { createSupabaseRepository } from "./supabase-repository";
 import { createSupabaseTable, readSupabaseUserConfig } from "./supabase-table";
 
-/** The real browser cookie behind the demo. Writing only works in Server Actions (the page itself only reads). */
-const browserCookieJar: DemoCookieJar = {
-  async read() {
-    return (await cookies()).get(DEMO_COOKIE)?.value;
-  },
-  async write(value) {
-    (await cookies()).set(DEMO_COOKIE, value, {
-      httpOnly: true, // page scripts cannot read it: only this app's server does
-      sameSite: "lax", // never sent along with requests from other sites
-      secure: process.env.NODE_ENV === "production", // HTTPS only online (localhost runs on plain HTTP)
-      maxAge: DEMO_COOKIE_MAX_AGE_SECONDS,
-      path: "/",
-    });
-  },
-};
+/**
+ * A real browser cookie behind the demo (its tasks, and its inbox: US-7.1).
+ * Writing only works in Server Actions (the page itself only reads).
+ */
+export function browserCookieJar(name: string): DemoCookieJar {
+  return {
+    async read() {
+      return (await cookies()).get(name)?.value;
+    },
+    async write(value) {
+      (await cookies()).set(name, value, {
+        httpOnly: true, // page scripts cannot read it: only this app's server does
+        sameSite: "lax", // never sent along with requests from other sites
+        secure: process.env.NODE_ENV === "production", // HTTPS only online (localhost runs on plain HTTP)
+        maxAge: DEMO_COOKIE_MAX_AGE_SECONDS,
+        path: "/",
+      });
+    },
+  };
+}
 
 /** The interface language of the current request (picked by the proxy), so the sample tasks match it. */
-async function visitorLocale(): Promise<Locale> {
+export async function visitorLocale(): Promise<Locale> {
   const locale = await getLocale();
   return hasLocale(routing.locales, locale) ? locale : routing.defaultLocale;
 }
@@ -38,9 +44,11 @@ export function isDemoMode(): boolean {
   return (process.env.DATA_PROVIDER ?? "mock") === "mock";
 }
 
-/** "Réinitialiser": forgets the visitor's changes, so the sample list (dated today) comes back. */
+/** "Réinitialiser": forgets the visitor's changes, so the sample list (dated today) and the sample inbox come back. */
 export async function resetDemoTasks(): Promise<void> {
-  (await cookies()).delete(DEMO_COOKIE);
+  const jar = await cookies();
+  jar.delete(DEMO_COOKIE);
+  jar.delete(DEMO_INBOX_COOKIE);
 }
 
 /**
@@ -55,7 +63,7 @@ export function getTaskRepository(): TaskRepository {
   const provider = process.env.DATA_PROVIDER ?? "mock";
   switch (provider) {
     case "mock":
-      return createDemoRepository(browserCookieJar, () => todayIn(APP_TIME_ZONE), visitorLocale);
+      return createDemoRepository(browserCookieJar(DEMO_COOKIE), () => todayIn(APP_TIME_ZONE), visitorLocale);
     case "file":
       return createStorageRepository(provider, process.env);
     case "supabase":
