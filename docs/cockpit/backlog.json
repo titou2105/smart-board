@@ -596,15 +596,16 @@
       "epic": "E7",
       "title": "Repérer les actions dans les mails fictifs",
       "size": "M",
-      "status": "in_progress",
+      "status": "done",
       "story": "En tant qu'utilisateur, je veux que l'assistant propose une tâche quand un mail demande une action, afin de ne plus rien laisser dormir dans ma boîte.",
       "criteria": [
         "Avec LLM_PROVIDER=claude-code, les mails fictifs (src/mocks/mails.ts) qui demandent une action donnent chacun une proposition dans la boîte de réception ; les autres n'en donnent aucune.",
         "Chaque proposition a un titre, un résumé, une échéance si le mail en donne une, et un lien vers le mail d'origine ; seuls ces champs sont écrits dans le stockage, jamais le contenu du mail.",
         "Sur la démo, un détecteur mock (sans Claude) produit les propositions ; si Claude Code échoue, message clair comme pour l'ajout (US-6.6)."
       ],
-      "note": "Recentrée le 2026-12-13 (D29) : mock d'abord, vraies données ensuite (US-7.3). Passe par Claude Code en local, plus par l'API Claude (US-6.3). Dépend de US-7.1.",
-      "issue": "https://github.com/titou2105/smart-board/issues/56"
+      "note": "Recentrée le 2026-12-13 (D29) : mock d'abord, vraies données ensuite (US-7.3). Passe par Claude Code en local, plus par l'API Claude (US-6.3). Dépend de US-7.1. Livrée : bouton « Relever mes mails » (en local), un seul appel à Claude Code pour les 20 mails ; échéance facultative sur une proposition.",
+      "issue": "https://github.com/titou2105/smart-board/issues/56",
+      "doneAt": "2026-12-14"
     },
     {
       "id": "US-7.3",

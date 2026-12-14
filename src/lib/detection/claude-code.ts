@@ -39,7 +39,8 @@ export function buildDetectionPrompt(today: string): string {
   return [
     "You read the recent emails of a busy person and spot the ones that ask them to do something.",
     `Today is ${describeToday(today)} (time zone ${APP_TIME_ZONE}).`,
-    "Return one task for each email that asks the reader to act: pay, reply, confirm, sign, send, book, renew, return something.",
+    "Return one task for each email that asks the reader to act: pay, reply, confirm, sign, send, book, renew, return or collect something.",
+    "The action may be implied: something waiting to be picked up, or a deadline to keep, also counts.",
     "Return nothing for newsletters, promotions, notifications, receipts, deliveries and anything only informative.",
     "At most one task per email. For each task:",
     "- mailId: the id of the email, exactly as given.",
