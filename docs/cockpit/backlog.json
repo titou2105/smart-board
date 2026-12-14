@@ -3,7 +3,7 @@
   "project": {
     "name": "Smart Board",
     "tagline": "« Dis-le, c'est rangé. » Une to-do où l'assistant te pose les questions qui manquent.",
-    "updatedAt": "2026-12-13"
+    "updatedAt": "2026-12-14"
   },
   "milestones": [
     {
@@ -580,7 +580,7 @@
       "epic": "E7",
       "title": "Valider les tâches proposées",
       "size": "M",
-      "status": "todo",
+      "status": "in_progress",
       "story": "En tant qu'utilisateur, je veux voir les tâches proposées et les accepter, modifier ou rejeter, afin que rien n'entre dans ma liste sans mon accord.",
       "criteria": [
         "Une tâche acceptée passe dans la liste avec sa source ; une tâche rejetée disparaît.",
@@ -588,7 +588,7 @@
         "La boîte de réception marche d'abord avec des propositions fictives (src/mocks/), sans mail ni Claude."
       ],
       "issue": "https://github.com/titou2105/smart-board/issues/55",
-      "note": "Prochaine US (D29). Où garder les propositions (fichier en local, table Supabase en ligne) : à trancher au plan de l'US."
+      "note": "Propositions gardées dans un fichier local (D30), un cookie pour la démo."
     },
     {
       "id": "US-7.2",
@@ -986,6 +986,22 @@
         "US-7.2",
         "US-7.3",
         "US-6.2",
+        "US-6.3"
+      ]
+    },
+    {
+      "id": "D30",
+      "status": "decided",
+      "date": "2026-12-14",
+      "question": "Où garder les tâches proposées en attente de validation ?",
+      "options": [
+        "a) Un fichier local (data/proposals.json), un cookie pour la démo",
+        "b) Une table Supabase, pour valider depuis le téléphone"
+      ],
+      "decision": "a) Fichier local : la détection tourne en local avec Claude Code (D29), on valide au même endroit. Les tâches acceptées vont là où vont les tâches (fichier ou Supabase). Interface ProposalRepository : la table Supabase viendra quand la détection passera en ligne (US-6.3).",
+      "related": [
+        "US-7.1",
+        "US-7.2",
         "US-6.3"
       ]
     }
