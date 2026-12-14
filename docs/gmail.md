@@ -39,6 +39,13 @@ npm run mail:list
 cette application » : c'est normal en mode Test, clique sur **Continuer**. Le jeton est enregistré dans
 `data/gmail-token.json` (ignoré par git). L'app ne voit jamais ton mot de passe.
 
+## Relever ses mails dans l'app (US-7.3)
+
+Avec `DATA_PROVIDER=file` (ou `supabase`), `MAIL_PROVIDER=gmail` et `LLM_PROVIDER=claude-code`, le bouton
+« Relever mes mails » de la boîte de réception lit tes 20 derniers mails et y dépose les tâches repérées.
+Un mail déjà analysé n'est jamais renvoyé à Claude (`scannedMailIds` dans `data/proposals.json`).
+Si la connexion a expiré, l'écran le dit : relance `npm run mail:connect`, puis réessaie.
+
 ## Couper l'accès (US-8.3)
 
 ```

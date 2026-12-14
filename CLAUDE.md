@@ -60,9 +60,9 @@ Voir `.env.example`. Copier en `.env.local`. Ne jamais commiter `.env.local`.
   puis vérifier avec `npm run lock:check`.
 
 ## Où on en est
-2026-12-14 — M3 en cours (30/35 US). US-7.2 livrée : « Relever mes mails » (en local, DATA_PROVIDER=file ou supabase) repère les mails à action avec Claude Code (11/11 sur les fictifs) ou le mock.
-Prochaine étape : US-7.3 (relever mes vrais mails Gmail, sans reproposer un mail déjà analysé). À confirmer : test de l'install + connexion sur ton téléphone Android. Si `claude -p` dit « Failed to authenticate » : `claude auth login`.
-Blocages : SMTP gratuit Supabase = environ 2 mails par heure. Supabase gratuit se met en pause après 7 jours sans usage. Gmail en mode Test : `mail:connect` tous les 7 jours.
+2026-12-14 — M3 en cours (31/35 US). US-7.3 livrée : « Relever mes mails » lit les vrais mails Gmail (MAIL_PROVIDER=gmail), n'envoie à Claude que les mails jamais analysés, et dit de relancer `npm run mail:connect` si la connexion a expiré.
+Prochaine étape : US-6.2 (questions de relance et validation). À confirmer : test de l'install + connexion sur ton téléphone Android. Si `claude -p` dit « Failed to authenticate » : `claude auth login`.
+Blocages : SMTP gratuit Supabase = environ 2 mails par heure. Supabase gratuit se met en pause après 7 jours sans usage. Gmail en mode Test : `mail:connect` tous les 7 jours (reconnecté le 14/12).
 
 ## Décisions
 Dans `docs/decisions.md` (lu à la demande). Les décisions produit vont dans le backlog.
