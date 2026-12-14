@@ -26,6 +26,15 @@ export interface MailTaskDetector {
   detect(mails: Mail[]): Promise<DetectedTask[]>;
 }
 
+/**
+ * The emails a scan still has to analyse (US-7.3): those never analysed before. An email with nothing to do
+ * is thus sent to the assistant once, not at each scan (faster, and no task invented on a second reading).
+ */
+export function selectUnscannedMails(mails: Mail[], scannedMailIds: Iterable<string>): Mail[] {
+  const scanned = new Set(scannedMailIds);
+  return mails.filter((mail) => !scanned.has(mail.id));
+}
+
 /** Longest sender or subject kept on a proposal. */
 const MAX_ORIGIN_LENGTH = 300;
 

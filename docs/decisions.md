@@ -114,3 +114,10 @@
   plus, ~12 s mesurées, 11/11 mails fictifs repérés sans faux positif). Le détecteur fictif est la source des
   propositions de la démo. Pourquoi : un seul appel est plus rapide et moins coûteux qu'un appel par mail, et la
   vérification à la création évite qu'une proposition trop longue casse la boîte de réception.
+- 2026-12-14 — Mails déjà analysés (US-7.3) : `data/proposals.json` garde aussi les ids des mails déjà lus par un relevé
+  (`scannedMailIds`, 500 au plus), qu'ils aient donné une proposition ou non. Seuls les mails jamais analysés partent chez
+  l'assistant ; s'il n'y en a aucun, l'assistant n'est pas appelé (1,2 s au lieu de 7 s mesurés). Les ids ne sont
+  enregistrés qu'après une analyse réussie : en cas d'échec, le relevé suivant retente les mêmes mails. Une connexion
+  Gmail absente, expirée (`invalid_grant`) ou refusée (401) lève une `MailAccessError` : l'écran dit de relancer
+  `npm run mail:connect`. Pourquoi : `handledIds` ne couvrait que les mails qui avaient donné une proposition ; une
+  newsletter était renvoyée à Claude à chaque relevé (plus lent, et risque d'une tâche inventée à une relecture).

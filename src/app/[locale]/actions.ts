@@ -13,7 +13,8 @@ import { hasFieldErrors, validateTaskFields, type TaskFieldErrors } from "@/core
 import { getTaskAssistant, isAssistantAvailable, isRealAssistant } from "@/lib/assistant";
 import { clearSession, getAuthClient, readAccessToken } from "@/lib/auth";
 import { authRequired } from "@/lib/auth/session";
-import { buildProposalsFromMails } from "@/core/mail-detection";
+import { MailAccessError } from "@/core/mail";
+import { buildProposalsFromMails, selectUnscannedMails } from "@/core/mail-detection";
 import { getMailTaskDetector, isMailScanAvailable } from "@/lib/detection";
 import { getMailReader } from "@/lib/mail";
 import { getProposalRepository } from "@/lib/proposals";
@@ -236,7 +237,9 @@ export async function rejectProposal(id: string): Promise<{ ok: boolean }> {
   return { ok: true };
 }
 
-export type ScanMailsResult = { ok: true; added: number } | { ok: false; error: "unavailable" | AssistantFailure | "failed" };
+export type ScanMailsResult =
+  | { ok: true; added: number }
+  | { ok: false; error: "unavailable" | "mailDisconnected" | AssistantFailure | "failed" };
 
 /**
  * "Relever mes mails" (US-7.2): reads the recent emails, spots those that ask for an action, and drops one proposal
@@ -248,14 +251,22 @@ export async function scanMails(): Promise<ScanMailsResult> {
   if (authRequired(process.env.DATA_PROVIDER) && !(await readAccessToken())) return { ok: false, error: "unavailable" };
   try {
     const now = new Date();
-    const mails = await getMailReader().listRecent();
+    const proposals = getProposalRepository();
+    // Only the emails never analysed go to the assistant (US-7.3); none new: no call at all.
+    const mails = selectUnscannedMails(await getMailReader().listRecent(), await proposals.scannedMailIds());
+    if (mails.length === 0) return { ok: true, added: 0 };
     const detected = await getMailTaskDetector(todayIn(APP_TIME_ZONE, now), await visitorLocale()).detect(mails);
-    const added = await getProposalRepository().add(buildProposalsFromMails(mails, detected, now));
+    // The emails are marked as analysed only now: if the assistant failed, the next scan tries them again.
+    const added = await proposals.add(
+      buildProposalsFromMails(mails, detected, now),
+      mails.map((mail) => mail.id),
+    );
     if (added > 0) refresh();
     return { ok: true, added };
   } catch (error) {
     // The details stay in the server log; the user gets the kind of failure, shown as a clear message (US-6.6).
     console.error("[scan]", error instanceof Error ? error.message : error);
+    if (error instanceof MailAccessError) return { ok: false, error: "mailDisconnected" };
     return { ok: false, error: classifyAssistantError(error) };
   }
 }

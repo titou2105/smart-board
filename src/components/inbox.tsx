@@ -78,6 +78,7 @@ export async function Inbox() {
       timeout: t("scanErrors.timeout"),
       invalid: t("scanErrors.invalid"),
       auth: t("scanErrors.auth"),
+      mailDisconnected: t("scanErrors.mailDisconnected"),
     },
   };
 

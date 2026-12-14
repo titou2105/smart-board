@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
+import { MailAccessError } from "@/core/mail";
 
 // Google OAuth for Gmail, with plain fetch (no SDK: three HTTP calls do not need a 100 MB package).
 // Server-side and scripts only: the token never leaves this machine and never reaches the browser.
@@ -126,7 +127,7 @@ async function postToken(body: Record<string, string>, fetchFn: Fetch): Promise<
   const data = (await response.json()) as TokenResponse & { error?: string; error_description?: string };
   if (!response.ok) {
     if (data.error === "invalid_grant") {
-      throw new Error(
+      throw new MailAccessError(
         "Connexion Gmail expirée ou révoquée (en mode Testing, Google la coupe après 7 jours). Relance : npm run mail:connect",
       );
     }
@@ -181,7 +182,7 @@ export async function getAccessToken(
   now: () => number = Date.now,
 ): Promise<string> {
   const token = await store.load();
-  if (!token) throw new Error("Gmail n'est pas connecté. Lance d'abord : npm run mail:connect");
+  if (!token) throw new MailAccessError("Gmail n'est pas connecté. Lance d'abord : npm run mail:connect");
   if (token.expiresAt - 60_000 > now()) return token.accessToken;
 
   const data = await postToken(

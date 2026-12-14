@@ -45,14 +45,17 @@ export function createFileProposalRepository(path: string): ProposalRepository {
       if (!result.ok) throw new TaskSourceError("La proposition n'a pas été retirée.", result.errors);
       await saveProposalFile(path, result.file);
     },
-    async add(proposals) {
-      const { file, added } = addProposals(await load(), proposals);
-      if (added === 0) return 0;
+    async add(proposals, scannedMailIds = []) {
+      const { file, added, changed } = addProposals(await load(), proposals, scannedMailIds);
+      if (!changed) return 0;
       // Checked again before writing: a broken proposal must never make the whole inbox unreadable.
       const checked = validateProposalFile(file);
       if (!checked.ok) throw new TaskSourceError("Les propositions n'ont pas été ajoutées.", checked.errors);
       await saveProposalFile(path, checked.file);
       return added;
+    },
+    async scannedMailIds() {
+      return (await load()).scannedMailIds ?? [];
     },
   };
 }

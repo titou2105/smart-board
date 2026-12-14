@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  MAX_HANDLED_IDS,
+  addProposals,
   emptyProposalFile,
   proposalToTask,
   removeProposal,
@@ -105,5 +107,34 @@ describe("sortProposals and senderName", () => {
     expect(senderName("Cabinet dentaire <rdv@dentiste.example.com>")).toBe("Cabinet dentaire");
     expect(senderName('"Marc Dubois" <marc@example.org>')).toBe("Marc Dubois");
     expect(senderName("marc@example.org")).toBe("marc@example.org");
+  });
+});
+
+describe("addProposals with scanned emails (US-7.3)", () => {
+  it("remembers the analysed emails, even those that gave no proposal", () => {
+    const first = addProposals(emptyProposalFile(), [proposal()], ["m01", "m02"]);
+    expect(first).toMatchObject({ added: 1, changed: true });
+    expect(first.file.scannedMailIds).toEqual(["m01", "m02"]);
+
+    // Same scan again: nothing new to save.
+    const second = addProposals(first.file, [proposal()], ["m02", "m01"]);
+    expect(second).toMatchObject({ added: 0, changed: false });
+
+    // A new email with nothing to do: no proposal, but it is remembered.
+    const third = addProposals(second.file, [], ["m03"]);
+    expect(third).toMatchObject({ added: 0, changed: true });
+    expect(third.file.scannedMailIds).toEqual(["m01", "m02", "m03"]);
+    expect(validateProposalFile(third.file).ok).toBe(true);
+  });
+
+  it("keeps only the most recent scanned ids", () => {
+    const ids = Array.from({ length: MAX_HANDLED_IDS + 10 }, (_, i) => `m${i}`);
+    const { file } = addProposals(emptyProposalFile(), [], ids);
+    expect(file.scannedMailIds).toHaveLength(MAX_HANDLED_IDS);
+    expect(file.scannedMailIds?.[0]).toBe("m10");
+  });
+
+  it("refuses scannedMailIds that are not a list of texts", () => {
+    expect(validateProposalFile({ schemaVersion: 1, proposals: [], scannedMailIds: [1] }).ok).toBe(false);
   });
 });

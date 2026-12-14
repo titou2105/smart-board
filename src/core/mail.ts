@@ -27,3 +27,15 @@ export interface MailReader {
 
 /** How many emails listRecent returns when no limit is given. */
 export const DEFAULT_MAIL_LIMIT = 20;
+
+/**
+ * The mailbox cannot be read because its connection is missing, expired or revoked (US-7.3):
+ * for Gmail in "Testing" mode, Google cuts it after 7 days. The fix is on the user's side (npm run mail:connect),
+ * so the screen says so instead of a vague "try again".
+ */
+export class MailAccessError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "MailAccessError";
+  }
+}

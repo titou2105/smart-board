@@ -41,8 +41,11 @@ export interface ProposalRepository {
   /**
    * Adds new proposals (US-7.2), already checked by buildProposalsFromMails. A proposal whose id is already
    * waiting is skipped. Returns how many were added. Throws a TaskSourceError where proposals cannot be saved (demo).
+   * `scannedMailIds`: the emails this scan analysed, remembered so the next scan skips them (US-7.3).
    */
-  add(proposals: TaskProposal[]): Promise<number>;
+  add(proposals: TaskProposal[], scannedMailIds?: string[]): Promise<number>;
+  /** Ids of the emails already analysed by a scan (US-7.3): they are not sent to the assistant again. */
+  scannedMailIds(): Promise<string[]>;
 }
 
 /** Bump this number when the format changes in a way old files must be migrated. */
@@ -56,9 +59,14 @@ export interface ProposalFile {
    * Optional, so older files stay valid. Only the most recent ones are kept.
    */
   handledIds?: string[];
+  /**
+   * Ids of the emails already analysed (US-7.3), whether they gave a proposal or not: an email with nothing to do
+   * is not sent to the assistant again at each scan. Optional, so older files stay valid. Only the most recent are kept.
+   */
+  scannedMailIds?: string[];
 }
 
-/** How many handled ids the file remembers: far more than the 20 emails read at each scan. */
+/** How many handled (or scanned) ids the file remembers: far more than the 20 emails read at each scan. */
 export const MAX_HANDLED_IDS = 500;
 
 export type ProposalFileResult = { ok: true; file: ProposalFile } | { ok: false; errors: string[] };
@@ -125,8 +133,11 @@ export function validateProposalFile(data: unknown): ProposalFileResult {
     };
   }
   if (!Array.isArray(data.proposals)) return { ok: false, errors: ["« proposals » doit être une liste."] };
-  if (data.handledIds !== undefined && !(Array.isArray(data.handledIds) && data.handledIds.every(isText))) {
-    return { ok: false, errors: ["« handledIds » doit être une liste de textes."] };
+  for (const field of ["handledIds", "scannedMailIds"] as const) {
+    const ids = data[field];
+    if (ids !== undefined && !(Array.isArray(ids) && ids.every(isText))) {
+      return { ok: false, errors: [`« ${field} » doit être une liste de textes.`] };
+    }
   }
 
   const seenIds = new Set<string>();
@@ -149,11 +160,26 @@ export function removeProposal(file: ProposalFile, id: string): RemoveProposalRe
   return { ok: true, file: { ...file, proposals: file.proposals.filter((proposal) => proposal.id !== id), handledIds } };
 }
 
-/** Adds proposals whose id is neither waiting nor already handled, without mutating the file. */
-export function addProposals(file: ProposalFile, proposals: TaskProposal[]): { file: ProposalFile; added: number } {
+/**
+ * Adds proposals whose id is neither waiting nor already handled, and remembers the emails analysed (US-7.3),
+ * without mutating the file. `changed` says whether there is anything to save.
+ */
+export function addProposals(
+  file: ProposalFile,
+  proposals: TaskProposal[],
+  scannedMailIds: string[] = [],
+): { file: ProposalFile; added: number; changed: boolean } {
   const known = new Set([...file.proposals.map((proposal) => proposal.id), ...(file.handledIds ?? [])]);
   const fresh = proposals.filter((proposal) => !known.has(proposal.id) && known.add(proposal.id));
-  return { file: { ...file, proposals: [...file.proposals, ...fresh] }, added: fresh.length };
+
+  const alreadyScanned = new Set(file.scannedMailIds ?? []);
+  const newlyScanned = [...new Set(scannedMailIds)].filter((id) => !alreadyScanned.has(id));
+  const next: ProposalFile = { ...file, proposals: [...file.proposals, ...fresh] };
+  if (newlyScanned.length > 0) {
+    // Oldest first, so cutting from the start forgets the emails analysed longest ago.
+    next.scannedMailIds = [...(file.scannedMailIds ?? []), ...newlyScanned].slice(-MAX_HANDLED_IDS);
+  }
+  return { file: next, added: fresh.length, changed: fresh.length > 0 || newlyScanned.length > 0 };
 }
 
 /** Oldest email first: what has waited longest comes first in the inbox. */
