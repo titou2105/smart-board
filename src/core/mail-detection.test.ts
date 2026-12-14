@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { InvalidAssistantReplyError } from "./assistant";
 import type { Mail } from "./mail";
-import { buildProposalsFromMails, parseDetectedTasks, proposalIdForMail } from "./mail-detection";
+import { buildProposalsFromMails, parseDetectedTasks, proposalIdForMail, selectUnscannedMails } from "./mail-detection";
 import { validateProposalFile } from "./proposal";
 
 const NOW = new Date("2026-12-14T09:00:00.000Z");
@@ -87,5 +87,14 @@ describe("proposalIdForMail", () => {
     expect(proposalIdForMail("18c2f0a9b1d3e4f5")).toBe("mail-18c2f0a9b1d3e4f5");
     expect(proposalIdForMail("a/b c,d")).toMatch(/^[\w-]{1,40}$/);
     expect(proposalIdForMail("x".repeat(100))).toMatch(/^[\w-]{1,40}$/);
+  });
+});
+
+describe("selectUnscannedMails (US-7.3)", () => {
+  it("keeps only the emails never analysed, in the same order", () => {
+    const mails = [mail("a"), mail("b"), mail("c")];
+    expect(selectUnscannedMails(mails, ["b"]).map((m) => m.id)).toEqual(["a", "c"]);
+    expect(selectUnscannedMails(mails, [])).toEqual(mails);
+    expect(selectUnscannedMails(mails, ["a", "b", "c"])).toEqual([]);
   });
 });

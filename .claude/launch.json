@@ -114,6 +114,25 @@
       "port": 3301
     },
     {
+      "name": "mails-gmail",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "3302"
+      ],
+      "env": {
+        "DATA_PROVIDER": "file",
+        "MAIL_PROVIDER": "gmail",
+        "TASKS_FILE": ".tmp-verif/tasks.json",
+        "PROPOSALS_FILE": ".tmp-verif/gmail-proposals.json",
+        "LLM_PROVIDER": "claude-code"
+      },
+      "port": 3302
+    },
+    {
       "name": "cockpit",
       "runtimeExecutable": "npm",
       "runtimeArgs": [

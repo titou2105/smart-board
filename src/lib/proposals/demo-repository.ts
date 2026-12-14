@@ -47,5 +47,8 @@ export function createDemoProposalRepository(jar: DemoCookieJar, samples: () => 
       // The demo inbox is the sample detector's answer, rebuilt on each visit: there is nothing to scan.
       throw new TaskSourceError("La démo ne relève pas de mails.");
     },
+    async scannedMailIds() {
+      return [];
+    },
   };
 }

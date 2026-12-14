@@ -15,6 +15,7 @@ import {
   type GmailTokenStore,
 } from "./gmail-auth";
 import { getMailReader } from "./index";
+import { MailAccessError } from "@/core/mail";
 
 /** A fake fetch that answers with the given JSON (no network, no Google account). */
 function jsonResponse(body: unknown, status = 200): Response {
@@ -76,10 +77,13 @@ describe("Gmail OAuth", () => {
     const store = memoryStore({ refreshToken: "r", accessToken: "old", expiresAt: 0, scope: GMAIL_READONLY_SCOPE });
     const fetchFn = vi.fn(async () => jsonResponse({ error: "invalid_grant" }, 400));
     await expect(getAccessToken(CLIENT, store, fetchFn)).rejects.toThrow(/npm run mail:connect/);
+    // A MailAccessError, so the inbox shows "reconnect Gmail" instead of "try again" (US-7.3).
+    await expect(getAccessToken(CLIENT, store, fetchFn)).rejects.toBeInstanceOf(MailAccessError);
   });
 
   it("says to connect first when there is no token", async () => {
     await expect(getAccessToken(CLIENT, memoryStore(null))).rejects.toThrow(/mail:connect/);
+    await expect(getAccessToken(CLIENT, memoryStore(null))).rejects.toBeInstanceOf(MailAccessError);
   });
 
   it("keeps the token in a local file", async () => {
@@ -188,6 +192,20 @@ describe("Gmail MailReader", () => {
   it("returns nothing for an empty inbox", async () => {
     const fetchFn = vi.fn(async () => jsonResponse({ resultSizeEstimate: 0 }));
     expect(await createGmailMailReader(async () => "token", fetchFn).listRecent()).toEqual([]);
+  });
+
+  it("says to reconnect when Gmail refuses the access token (US-7.3)", async () => {
+    const fetchFn = vi.fn(async () => jsonResponse({ error: { code: 401 } }, 401));
+    await expect(createGmailMailReader(async () => "token", fetchFn).listRecent()).rejects.toBeInstanceOf(
+      MailAccessError,
+    );
+  });
+
+  it("keeps other Gmail failures as plain errors", async () => {
+    const fetchFn = vi.fn(async () => jsonResponse({ error: { code: 500 } }, 500));
+    const failure = createGmailMailReader(async () => "token", fetchFn).listRecent();
+    await expect(failure).rejects.toThrow(/500/);
+    await expect(failure).rejects.not.toBeInstanceOf(MailAccessError);
   });
 });
 

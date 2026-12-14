@@ -1,4 +1,4 @@
-import { DEFAULT_MAIL_LIMIT, type Mail, type MailReader } from "@/core/mail";
+import { DEFAULT_MAIL_LIMIT, MailAccessError, type Mail, type MailReader } from "@/core/mail";
 
 // Gmail implementation of MailReader, read-only, with plain fetch on the Gmail REST API.
 
@@ -45,6 +45,10 @@ export function createGmailMailReader(
 ): MailReader {
   async function get<T>(url: string, accessToken: string): Promise<T> {
     const response = await fetchFn(url, { headers: { Authorization: `Bearer ${accessToken}` } });
+    // 401: the access was revoked on Google's side while the saved token still looked valid.
+    if (response.status === 401) {
+      throw new MailAccessError("Gmail a refusé l'accès (connexion révoquée ou expirée). Relance : npm run mail:connect");
+    }
     if (!response.ok) {
       throw new Error(`Gmail a répondu ${response.status} : ${await response.text()}`);
     }

@@ -69,6 +69,16 @@ describe("createFileProposalRepository", () => {
     expect(await repository.list()).toHaveLength(4);
   });
 
+  it("remembers the emails already analysed, with or without a proposal (US-7.3)", async () => {
+    const repository = createFileProposalRepository(join(dir, "scanned.json"));
+    expect(await repository.scannedMailIds()).toEqual([]);
+    // Only emails with nothing to do: no proposal, but the file still remembers them.
+    expect(await repository.add([], ["m02", "m05"])).toBe(0);
+    expect(await repository.scannedMailIds()).toEqual(["m02", "m05"]);
+    expect(await repository.add(samples().slice(0, 1), ["m01"])).toBe(1);
+    expect(await repository.scannedMailIds()).toEqual(["m02", "m05", "m01"]);
+  });
+
   it("explains why a file is invalid", async () => {
     const path = join(dir, "invalid.json");
     await writeFile(path, JSON.stringify({ schemaVersion: 1, proposals: [{ id: "p1" }] }));

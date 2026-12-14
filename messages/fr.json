@@ -156,7 +156,8 @@
       "absent": "L'assistant est injoignable : Claude Code est introuvable sur cet ordinateur.",
       "timeout": "L'assistant a mis trop de temps à lire les mails (plus de 2 minutes). Réessaie.",
       "invalid": "L'assistant a renvoyé une réponse illisible : aucune tâche n'a été proposée. Réessaie.",
-      "auth": "La connexion de Claude Code a expiré. Tape « claude auth login » dans un terminal, puis réessaie."
+      "auth": "La connexion de Claude Code a expiré. Tape « claude auth login » dans un terminal, puis réessaie.",
+      "mailDisconnected": "Ta connexion Gmail a expiré (ou n'est pas faite). Tape « npm run mail:connect » dans un terminal, puis réessaie."
     }
   }
 }

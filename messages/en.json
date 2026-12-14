@@ -156,7 +156,8 @@
       "absent": "The assistant cannot be reached: Claude Code is not installed on this computer.",
       "timeout": "The assistant took too long to read the emails (over 2 minutes). Try again.",
       "invalid": "The assistant sent back an unreadable answer: no task was proposed. Try again.",
-      "auth": "Claude Code's sign-in has expired. Type \"claude auth login\" in a terminal, then try again."
+      "auth": "Claude Code's sign-in has expired. Type \"claude auth login\" in a terminal, then try again.",
+      "mailDisconnected": "Your Gmail connection has expired (or was never made). Type \"npm run mail:connect\" in a terminal, then try again."
     }
   }
 }
