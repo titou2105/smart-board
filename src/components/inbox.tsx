@@ -1,6 +1,7 @@
 import { connection } from "next/server";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { senderName, type TaskProposal } from "@/core/proposal";
+import { TaskSourceError } from "@/core/task-repository";
 import { ProposalInbox, type ProposalInboxLabels, type ProposalView } from "@/components/proposal-inbox";
 import { formLabels } from "@/components/task-list";
 import { readAccessToken } from "@/lib/auth";
@@ -24,7 +25,7 @@ export async function Inbox() {
     return (
       <p role="alert" className="rounded-lg border border-destructive bg-card p-4 text-sm">
         <span className="block font-medium text-destructive">{t("error")}</span>
-        <span className="mt-1 block text-muted-foreground">{(error as Error).message}</span>
+        <span className="mt-1 block text-muted-foreground">{error instanceof TaskSourceError ? error.message : null}</span>
       </p>
     );
   }

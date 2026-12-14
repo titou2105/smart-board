@@ -63,7 +63,7 @@ export function getTaskRepository(): TaskRepository {
   const provider = process.env.DATA_PROVIDER ?? "mock";
   switch (provider) {
     case "mock":
-      return createDemoRepository(browserCookieJar(DEMO_COOKIE),() => todayIn(APP_TIME_ZONE), visitorLocale);
+      return createDemoRepository(browserCookieJar(DEMO_COOKIE), () => todayIn(APP_TIME_ZONE), visitorLocale);
     case "file":
       return createStorageRepository(provider, process.env);
     case "supabase":
