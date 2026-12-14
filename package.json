@@ -17,6 +17,7 @@
     "tasks:import": "tsx scripts/import-tasks.ts",
     "tasks:list": "tsx scripts/list-tasks.ts",
     "issues:sync": "tsx scripts/sync-issues.ts",
+    "proposals:seed": "tsx scripts/seed-proposals.ts",
     "mail:connect": "tsx scripts/mail-connect.ts",
     "mail:list": "tsx scripts/mail-list.ts",
     "mail:disconnect": "tsx scripts/mail-disconnect.ts",
