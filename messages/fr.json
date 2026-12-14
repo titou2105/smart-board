@@ -142,6 +142,21 @@
     "reject": "Rejeter",
     "rejecting": "Retrait…",
     "failed": "Ça n'a pas marché. Réessaie.",
-    "error": "Impossible de lire la boîte de réception."
+    "error": "Impossible de lire la boîte de réception.",
+    "emptyIntro": "Aucune tâche en attente. Relève tes mails pour y repérer ce qui demande une action.",
+    "noDue": "Échéance à choisir",
+    "scan": "Relever mes mails",
+    "scanning": "Lecture des mails…",
+    "scanNone": "Aucune nouvelle tâche dans tes mails.",
+    "scanOne": "1 nouvelle tâche proposée.",
+    "scanMany": "# nouvelles tâches proposées.",
+    "scanErrors": {
+      "unavailable": "Le relevé des mails n'est pas disponible ici.",
+      "failed": "Les mails n'ont pas pu être relevés. Réessaie.",
+      "absent": "L'assistant est injoignable : Claude Code est introuvable sur cet ordinateur.",
+      "timeout": "L'assistant a mis trop de temps à lire les mails (plus de 2 minutes). Réessaie.",
+      "invalid": "L'assistant a renvoyé une réponse illisible : aucune tâche n'a été proposée. Réessaie.",
+      "auth": "La connexion de Claude Code a expiré. Tape « claude auth login » dans un terminal, puis réessaie."
+    }
   }
 }

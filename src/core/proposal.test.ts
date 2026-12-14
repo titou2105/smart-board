@@ -42,6 +42,11 @@ describe("validateProposalFile", () => {
     }
   });
 
+  it("accepts a proposal without due date, but not a title that is too long (US-7.2)", () => {
+    expect(validateProposalFile({ schemaVersion: 1, proposals: [proposal({ dueDate: "" })] }).ok).toBe(true);
+    expect(validateProposalFile({ schemaVersion: 1, proposals: [proposal({ title: "x".repeat(201) })] }).ok).toBe(false);
+  });
+
   it("refuses duplicate ids and a wrong version", () => {
     expect(validateProposalFile({ schemaVersion: 1, proposals: [proposal(), proposal()] }).ok).toBe(false);
     expect(validateProposalFile({ schemaVersion: 2, proposals: [] }).ok).toBe(false);
@@ -54,7 +59,13 @@ describe("removeProposal", () => {
     const file = { ...emptyProposalFile(), proposals: [proposal(), proposal({ id: "p2" })] };
     const result = removeProposal(file, "p1");
     expect(result.ok && result.file.proposals.map((p) => p.id)).toEqual(["p2"]);
+    expect(result.ok && result.file.handledIds).toEqual(["p1"]);
     expect(file.proposals).toHaveLength(2);
+  });
+
+  it("refuses handledIds that are not a list of texts", () => {
+    expect(validateProposalFile({ schemaVersion: 1, proposals: [], handledIds: [1] }).ok).toBe(false);
+    expect(validateProposalFile({ schemaVersion: 1, proposals: [], handledIds: ["p1"] }).ok).toBe(true);
   });
 
   it("refuses an unknown id", () => {

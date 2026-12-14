@@ -34,6 +34,7 @@ l'assistant pose les questions qui manquent (titre, description, échéance) et 
 - `src/lib/assistant/` — implémentations de l'assistant (`mock`, `claude-code`, plus tard `claude`) ; `getTaskAssistant()`
   choisit selon `LLM_PROVIDER`. Côté serveur uniquement.
 - `src/lib/proposals/` — tâches proposées en attente (`file` : `data/proposals.json`, `demo` : cookie) ; `getProposalRepository()` (D30).
+- `src/lib/detection/` — repérage des tâches dans les mails (`mock`, `claude-code`) ; `getMailTaskDetector()` suit `LLM_PROVIDER`.
 - `src/lib/mail/` — lecture des mails (`mock`, plus tard `gmail`, `yahoo`) ; `getMailReader()` choisit selon `MAIL_PROVIDER`, toujours `mock` en démo.
 - `src/mocks/` — données fictives réalistes (`tasks.ts` : tableau d'exemple, `mails.ts` : boîte mail fictive).
 - `src/app/[locale]/` — pages et routes (la langue n'apparaît pas dans l'URL) ; `src/components/ui/` — composants shadcn.
@@ -59,8 +60,8 @@ Voir `.env.example`. Copier en `.env.local`. Ne jamais commiter `.env.local`.
   puis vérifier avec `npm run lock:check`.
 
 ## Où on en est
-2026-12-14 — M3 en cours (29/35 US). US-7.1 livrée : boîte de réception (accepter, modifier, rejeter), propositions dans `data/proposals.json` (D30), cookie en démo.
-Prochaine étape : US-7.2 (proposer des tâches à partir des mails fictifs, Claude Code en local). À confirmer : test de l'install + connexion sur ton téléphone Android. Si `claude -p` dit « Failed to authenticate » : `claude auth login`.
+2026-12-14 — M3 en cours (30/35 US). US-7.2 livrée : « Relever mes mails » (en local, DATA_PROVIDER=file ou supabase) repère les mails à action avec Claude Code (11/11 sur les fictifs) ou le mock.
+Prochaine étape : US-7.3 (relever mes vrais mails Gmail, sans reproposer un mail déjà analysé). À confirmer : test de l'install + connexion sur ton téléphone Android. Si `claude -p` dit « Failed to authenticate » : `claude auth login`.
 Blocages : SMTP gratuit Supabase = environ 2 mails par heure. Supabase gratuit se met en pause après 7 jours sans usage. Gmail en mode Test : `mail:connect` tous les 7 jours.
 
 ## Décisions

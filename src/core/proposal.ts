@@ -3,6 +3,7 @@
  * Nothing enters the task list without it: the user accepts (as is or edited) or rejects each one.
  * Pure TypeScript (no Node or React import), so the mobile app can reuse it.
  */
+import { MAX_FIELD_LENGTH } from "./assistant";
 import { findMissingFields, isIsoDate, type TaskDraft } from "./task";
 import type { NewTaskInput } from "./task-file";
 
@@ -21,7 +22,7 @@ export interface TaskProposal {
   id: string;
   title: string;
   description: string;
-  /** ISO date (YYYY-MM-DD). */
+  /** ISO date (YYYY-MM-DD), or "" when the email gives no deadline: the user picks one before accepting. */
   dueDate: string;
   origin: ProposalOrigin;
   /** ISO timestamp the proposal was made. */
@@ -37,6 +38,11 @@ export interface ProposalRepository {
   list(): Promise<TaskProposal[]>;
   /** Removes one proposal (accepted or rejected). Throws a TaskSourceError if the id is unknown. */
   remove(id: string): Promise<void>;
+  /**
+   * Adds new proposals (US-7.2), already checked by buildProposalsFromMails. A proposal whose id is already
+   * waiting is skipped. Returns how many were added. Throws a TaskSourceError where proposals cannot be saved (demo).
+   */
+  add(proposals: TaskProposal[]): Promise<number>;
 }
 
 /** Bump this number when the format changes in a way old files must be migrated. */
@@ -45,7 +51,15 @@ export const CURRENT_PROPOSAL_SCHEMA_VERSION = 1;
 export interface ProposalFile {
   schemaVersion: number;
   proposals: TaskProposal[];
+  /**
+   * Ids of the proposals already accepted or rejected (US-7.2): scanning the emails again must not bring them back.
+   * Optional, so older files stay valid. Only the most recent ones are kept.
+   */
+  handledIds?: string[];
 }
+
+/** How many handled ids the file remembers: far more than the 20 emails read at each scan. */
+export const MAX_HANDLED_IDS = 500;
 
 export type ProposalFileResult = { ok: true; file: ProposalFile } | { ok: false; errors: string[] };
 
@@ -72,11 +86,16 @@ function validateProposal(raw: unknown, index: number, seenIds: Set<string>): st
   else seenIds.add(raw.id);
 
   const label = isText(raw.id) ? `${where} (${raw.id})` : where;
-  for (const field of ["title", "description"]) {
-    if (!isText(raw[field])) errors.push(`${label} : « ${field} » est obligatoire.`);
+  for (const field of ["title", "description"] as const) {
+    const value = raw[field];
+    if (!isText(value)) errors.push(`${label} : « ${field} » est obligatoire.`);
+    else if (value.length > MAX_FIELD_LENGTH[field]) {
+      errors.push(`${label} : « ${field} » dépasse ${MAX_FIELD_LENGTH[field]} caractères.`);
+    }
   }
-  if (typeof raw.dueDate !== "string" || !isIsoDate(raw.dueDate)) {
-    errors.push(`${label} : « dueDate » doit être une date AAAA-MM-JJ.`);
+  // Empty when the email gives no deadline (US-7.2).
+  if (typeof raw.dueDate !== "string" || (raw.dueDate !== "" && !isIsoDate(raw.dueDate))) {
+    errors.push(`${label} : « dueDate » doit être une date AAAA-MM-JJ (ou vide).`);
   }
   if (!isTimestamp(raw.proposedAt)) errors.push(`${label} : « proposedAt » doit être une date ISO.`);
 
@@ -106,6 +125,9 @@ export function validateProposalFile(data: unknown): ProposalFileResult {
     };
   }
   if (!Array.isArray(data.proposals)) return { ok: false, errors: ["« proposals » doit être une liste."] };
+  if (data.handledIds !== undefined && !(Array.isArray(data.handledIds) && data.handledIds.every(isText))) {
+    return { ok: false, errors: ["« handledIds » doit être une liste de textes."] };
+  }
 
   const seenIds = new Set<string>();
   const errors = data.proposals.flatMap((proposal, index) => validateProposal(proposal, index, seenIds));
@@ -118,12 +140,20 @@ export function emptyProposalFile(): ProposalFile {
 
 export type RemoveProposalResult = { ok: true; file: ProposalFile } | { ok: false; errors: string[] };
 
-/** Removes one proposal, without mutating the file. */
+/** Removes one proposal and remembers it was handled, without mutating the file. */
 export function removeProposal(file: ProposalFile, id: string): RemoveProposalResult {
   if (!file.proposals.some((proposal) => proposal.id === id)) {
     return { ok: false, errors: [`Aucune proposition avec l'id « ${id} ».`] };
   }
-  return { ok: true, file: { ...file, proposals: file.proposals.filter((proposal) => proposal.id !== id) } };
+  const handledIds = [...(file.handledIds ?? []).filter((handled) => handled !== id), id].slice(-MAX_HANDLED_IDS);
+  return { ok: true, file: { ...file, proposals: file.proposals.filter((proposal) => proposal.id !== id), handledIds } };
+}
+
+/** Adds proposals whose id is neither waiting nor already handled, without mutating the file. */
+export function addProposals(file: ProposalFile, proposals: TaskProposal[]): { file: ProposalFile; added: number } {
+  const known = new Set([...file.proposals.map((proposal) => proposal.id), ...(file.handledIds ?? [])]);
+  const fresh = proposals.filter((proposal) => !known.has(proposal.id) && known.add(proposal.id));
+  return { file: { ...file, proposals: [...file.proposals, ...fresh] }, added: fresh.length };
 }
 
 /** Oldest email first: what has waited longest comes first in the inbox. */

@@ -29,6 +29,8 @@ describe("buildSampleProposals", () => {
       expect(proposals.every((proposal) => needsAction.has(proposal.origin.url))).toBe(true);
     }
     expect(samples("en")[0].title).not.toBe(samples("fr")[0].title);
+    // The insurance email gives no deadline: its proposal has none either.
+    expect(samples().find((proposal) => proposal.id === "mail-m08")?.dueDate).toBe("");
   });
 });
 
@@ -42,12 +44,29 @@ describe("createFileProposalRepository", () => {
     await saveProposalFile(path, { schemaVersion: 1, proposals: samples() });
     const repository = createFileProposalRepository(path);
     const listed = await repository.list();
-    expect(listed.map((p) => p.id)).toEqual(["p4", "p3", "p2", "p1"]);
+    expect(listed.map((p) => p.id)).toEqual(["mail-m08", "mail-m06", "mail-m04", "mail-m03", "mail-m01"]);
 
-    await repository.remove("p2");
+    await repository.remove("mail-m03");
     const saved = JSON.parse(await readFile(path, "utf-8"));
-    expect(saved.proposals.map((p: { id: string }) => p.id)).not.toContain("p2");
-    await expect(repository.remove("p2")).rejects.toBeInstanceOf(TaskSourceError);
+    expect(saved.proposals.map((p: { id: string }) => p.id)).not.toContain("mail-m03");
+    await expect(repository.remove("mail-m03")).rejects.toBeInstanceOf(TaskSourceError);
+  });
+
+  it("adds new proposals once, and refuses to write a broken one (US-7.2)", async () => {
+    const path = join(dir, "added.json");
+    const repository = createFileProposalRepository(path);
+    expect(await repository.add(samples())).toBe(5);
+    expect(await repository.add(samples())).toBe(0); // scanning twice adds nothing
+    expect(await repository.list()).toHaveLength(5);
+
+    // An accepted or rejected proposal does not come back at the next scan.
+    await repository.remove("mail-m01");
+    expect(await repository.add(samples())).toBe(0);
+    expect(await repository.list()).toHaveLength(4);
+
+    const broken = { ...samples()[0], id: "mail-x", title: "x".repeat(201) };
+    await expect(repository.add([broken])).rejects.toBeInstanceOf(TaskSourceError);
+    expect(await repository.list()).toHaveLength(4);
   });
 
   it("explains why a file is invalid", async () => {
@@ -76,13 +95,14 @@ describe("createDemoProposalRepository", () => {
   it("hides the proposals the visitor has handled, and remembers them in the cookie", async () => {
     const jar = fakeJar();
     const repository = createDemoProposalRepository(jar, async () => samples());
-    expect(await repository.list()).toHaveLength(4);
+    expect(await repository.list()).toHaveLength(5);
 
-    await repository.remove("p1");
-    await repository.remove("p3");
-    expect(jar.value).toBe("p1,p3");
-    expect((await repository.list()).map((p) => p.id)).toEqual(["p4", "p2"]);
-    await expect(repository.remove("p1")).rejects.toBeInstanceOf(TaskSourceError);
+    await repository.remove("mail-m01");
+    await repository.remove("mail-m04");
+    expect(jar.value).toBe("mail-m01,mail-m04");
+    expect((await repository.list()).map((p) => p.id)).toEqual(["mail-m08", "mail-m06", "mail-m03"]);
+    await expect(repository.remove("mail-m01")).rejects.toBeInstanceOf(TaskSourceError);
+    await expect(repository.add(samples())).rejects.toBeInstanceOf(TaskSourceError);
   });
 
   it("ignores a damaged or edited cookie", () => {

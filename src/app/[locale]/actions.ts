@@ -13,8 +13,11 @@ import { hasFieldErrors, validateTaskFields, type TaskFieldErrors } from "@/core
 import { getTaskAssistant, isAssistantAvailable, isRealAssistant } from "@/lib/assistant";
 import { clearSession, getAuthClient, readAccessToken } from "@/lib/auth";
 import { authRequired } from "@/lib/auth/session";
+import { buildProposalsFromMails } from "@/core/mail-detection";
+import { getMailTaskDetector, isMailScanAvailable } from "@/lib/detection";
+import { getMailReader } from "@/lib/mail";
 import { getProposalRepository } from "@/lib/proposals";
-import { getTaskRepository, isDemoMode, resetDemoTasks } from "@/lib/tasks";
+import { getTaskRepository, isDemoMode, resetDemoTasks, visitorLocale } from "@/lib/tasks";
 import { DemoFullError } from "@/lib/tasks/demo-repository";
 
 // Server Actions run on the server: the browser never touches data/tasks.json directly.
@@ -231,6 +234,30 @@ export async function rejectProposal(id: string): Promise<{ ok: boolean }> {
   }
   refresh();
   return { ok: true };
+}
+
+export type ScanMailsResult = { ok: true; added: number } | { ok: false; error: "unavailable" | AssistantFailure | "failed" };
+
+/**
+ * "Relever mes mails" (US-7.2): reads the recent emails, spots those that ask for an action, and drops one proposal
+ * per email in the inbox. Only the proposal's own words and a link are saved, never the email (buildProposalsFromMails).
+ */
+export async function scanMails(): Promise<ScanMailsResult> {
+  // The button is hidden when scanning is not possible; the server checks again, a request can skip the UI.
+  if (!isMailScanAvailable()) return { ok: false, error: "unavailable" };
+  if (authRequired(process.env.DATA_PROVIDER) && !(await readAccessToken())) return { ok: false, error: "unavailable" };
+  try {
+    const now = new Date();
+    const mails = await getMailReader().listRecent();
+    const detected = await getMailTaskDetector(todayIn(APP_TIME_ZONE, now), await visitorLocale()).detect(mails);
+    const added = await getProposalRepository().add(buildProposalsFromMails(mails, detected, now));
+    if (added > 0) refresh();
+    return { ok: true, added };
+  } catch (error) {
+    // The details stay in the server log; the user gets the kind of failure, shown as a clear message (US-6.6).
+    console.error("[scan]", error instanceof Error ? error.message : error);
+    return { ok: false, error: classifyAssistantError(error) };
+  }
 }
 
 /** "Demain": moves the due date to tomorrow, in Paris time (US-2.3). */

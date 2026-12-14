@@ -105,3 +105,12 @@
   programme lancé est paramétrable (`createClaudeRunner`), donc les tests utilisent un faux programme Node, jamais
   Claude. Après un échec, « Continuer à la main » ouvre le formulaire avec la phrase en titre. Pourquoi : servira tel
   quel à l'API Claude (US-6.3), et l'utilisateur ne perd jamais sa phrase.
+- 2026-12-14 — Repérage des tâches dans les mails (US-7.2) : une interface `MailTaskDetector` (`src/core/mail-detection.ts`)
+  dit quels mails demandent une action ; `buildProposalsFromMails` vérifie sa réponse (mail connu, un seul par mail,
+  textes coupés à 200 / 2000 caractères, date invalide retirée) et ne garde que titre, résumé, échéance et lien : jamais
+  le contenu du mail. L'id d'une proposition est `mail-<id du mail>`, et le fichier garde les ids déjà acceptés ou rejetés
+  (`handledIds`, 500 au plus) : un second relevé ne repropose rien. L'échéance devient facultative (vide si le mail n'en
+  donne pas) : « Accepter » ouvre alors le formulaire. Claude Code lit les 20 mails en un seul appel (haiku, 2 min au
+  plus, ~12 s mesurées, 11/11 mails fictifs repérés sans faux positif). Le détecteur fictif est la source des
+  propositions de la démo. Pourquoi : un seul appel est plus rapide et moins coûteux qu'un appel par mail, et la
+  vérification à la création évite qu'une proposition trop longue casse la boîte de réception.

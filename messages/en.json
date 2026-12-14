@@ -142,6 +142,21 @@
     "reject": "Reject",
     "rejecting": "Removing…",
     "failed": "That did not work. Try again.",
-    "error": "Could not read the inbox."
+    "error": "Could not read the inbox.",
+    "emptyIntro": "Nothing waiting. Check your emails to spot what needs an action.",
+    "noDue": "Due date to choose",
+    "scan": "Check my emails",
+    "scanning": "Reading emails…",
+    "scanNone": "No new task in your emails.",
+    "scanOne": "1 new task proposed.",
+    "scanMany": "# new tasks proposed.",
+    "scanErrors": {
+      "unavailable": "Checking emails is not available here.",
+      "failed": "Your emails could not be checked. Try again.",
+      "absent": "The assistant cannot be reached: Claude Code is not installed on this computer.",
+      "timeout": "The assistant took too long to read the emails (over 2 minutes). Try again.",
+      "invalid": "The assistant sent back an unreadable answer: no task was proposed. Try again.",
+      "auth": "Claude Code's sign-in has expired. Type \"claude auth login\" in a terminal, then try again."
+    }
   }
 }

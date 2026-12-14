@@ -4,34 +4,69 @@
     {
       "name": "app",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev"],
+      "runtimeArgs": [
+        "run",
+        "dev"
+      ],
       "port": 3000
     },
     {
       "name": "demo",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "start", "--", "--port", "3100"],
-      "env": { "DATA_PROVIDER": "mock" },
+      "runtimeArgs": [
+        "run",
+        "start",
+        "--",
+        "--port",
+        "3100"
+      ],
+      "env": {
+        "DATA_PROVIDER": "mock"
+      },
       "port": 3100
     },
     {
       "name": "demo-sans-assistant",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "start", "--", "--port", "3101"],
-      "env": { "DATA_PROVIDER": "mock", "LLM_PROVIDER": "none" },
+      "runtimeArgs": [
+        "run",
+        "start",
+        "--",
+        "--port",
+        "3101"
+      ],
+      "env": {
+        "DATA_PROVIDER": "mock",
+        "LLM_PROVIDER": "none"
+      },
       "port": 3101
     },
     {
       "name": "assistant-claude-code",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev", "--", "--port", "3200"],
-      "env": { "DATA_PROVIDER": "mock", "LLM_PROVIDER": "claude-code" },
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "3200"
+      ],
+      "env": {
+        "DATA_PROVIDER": "mock",
+        "LLM_PROVIDER": "claude-code"
+      },
       "port": 3200
     },
     {
       "name": "assistant-sans-claude",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev", "--", "--port", "3201"],
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "3201"
+      ],
       "env": {
         "DATA_PROVIDER": "mock",
         "LLM_PROVIDER": "claude-code",
@@ -40,9 +75,51 @@
       "port": 3201
     },
     {
+      "name": "mails-claude-code",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "3300"
+      ],
+      "env": {
+        "DATA_PROVIDER": "file",
+        "MAIL_PROVIDER": "mock",
+        "TASKS_FILE": ".tmp-verif/tasks.json",
+        "PROPOSALS_FILE": ".tmp-verif/proposals.json",
+        "LLM_PROVIDER": "claude-code"
+      },
+      "port": 3300
+    },
+    {
+      "name": "mails-sans-claude",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "3301"
+      ],
+      "env": {
+        "DATA_PROVIDER": "file",
+        "MAIL_PROVIDER": "mock",
+        "TASKS_FILE": ".tmp-verif/tasks.json",
+        "PROPOSALS_FILE": ".tmp-verif/proposals.json",
+        "LLM_PROVIDER": "claude-code",
+        "PATH": "C:\\Program Files\\nodejs;C:\\Windows\\System32;C:\\Windows"
+      },
+      "port": 3301
+    },
+    {
       "name": "cockpit",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "cockpit"],
+      "runtimeArgs": [
+        "run",
+        "cockpit"
+      ],
       "port": 4321
     }
   ]

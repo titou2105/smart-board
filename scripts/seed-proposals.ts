@@ -1,6 +1,6 @@
 /**
  * Puts the sample proposals (src/mocks/proposals.ts) into data/proposals.json, to try the inbox
- * with the real tasks (DATA_PROVIDER=file or supabase) before the emails are read (US-7.2).
+ * with the real tasks (DATA_PROVIDER=file or supabase) without reading any email (for that: "Relever mes mails", US-7.2).
  * Proposals already in the file are kept; a sample already there is not added twice.
  * Run: npm run proposals:seed
  */
