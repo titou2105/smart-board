@@ -1,24 +1,24 @@
 import { addDays } from "@/core/due-groups";
+import { buildProposalsFromMails, type DetectedTask } from "@/core/mail-detection";
+import type { Mail } from "@/core/mail";
 import type { TaskProposal } from "@/core/proposal";
 import type { Locale } from "@/i18n/routing";
 import { buildSampleMails } from "./mails";
 
-/** The words of a sample proposal, written once per interface language. */
+/** The words of a sample task, written once per interface language. */
 type SampleText = Record<Locale, Pick<TaskProposal, "title" | "description">>;
 
-/** One sample proposal: the sample email it comes from, and a due date in "days from today". */
-interface SampleProposal {
-  id: string;
+/** What the sample detector "finds" in one sample email: its words, and a due date in "days from today" (null: none). */
+interface SampleTask {
   mailId: string;
   text: SampleText;
-  dueInDays: number;
+  dueInDays: number | null;
 }
 
 // Made-up proposals only, each one built from a sample email flagged needsAction (src/mocks/mails.ts):
 // what a good assistant would suggest (US-7.2). The demo is public: nothing here may reveal anything about Thomas.
-const SAMPLE_PROPOSALS: SampleProposal[] = [
+const SAMPLE_TASKS: SampleTask[] = [
   {
-    id: "p1",
     mailId: "m01",
     text: {
       en: { title: "Confirm the dentist appointment", description: "Click the link in the email to confirm Thursday 10 am, before Wednesday noon." },
@@ -27,7 +27,6 @@ const SAMPLE_PROPOSALS: SampleProposal[] = [
     dueInDays: 2,
   },
   {
-    id: "p2",
     mailId: "m03",
     text: {
       en: { title: "Pay the November energy bill", description: "€84.20 to pay from the customer account." },
@@ -36,7 +35,6 @@ const SAMPLE_PROPOSALS: SampleProposal[] = [
     dueInDays: 10,
   },
   {
-    id: "p3",
     mailId: "m04",
     text: {
       en: { title: "Answer Claire about Saturday's dinner", description: "Say whether I'm coming and whether I bring a dessert." },
@@ -45,7 +43,6 @@ const SAMPLE_PROPOSALS: SampleProposal[] = [
     dueInDays: 3,
   },
   {
-    id: "p4",
     mailId: "m06",
     text: {
       en: { title: "Return the museum trip permission slip", description: "Sign the form and give it back to school with €6." },
@@ -53,23 +50,35 @@ const SAMPLE_PROPOSALS: SampleProposal[] = [
     },
     dueInDays: 4,
   },
+  {
+    mailId: "m08",
+    text: {
+      en: { title: "Send the repair invoice to the insurer", description: "Upload a photo of the repair invoice for the water damage claim." },
+      fr: { title: "Envoyer la facture de réparation à l'assurance", description: "Déposer en ligne une photo de la facture pour le dossier dégât des eaux." },
+    },
+    // The email gives no deadline: the user picks one before accepting.
+    dueInDays: null,
+  },
 ];
 
 /**
- * The sample inbox (DATA_PROVIDER=mock, and `npm run proposals:seed`): dated around today, written in the
- * visitor's language. The emails stay in French: they are what a French mailbox would contain.
+ * The sample detector's answer (DATA_PROVIDER=mock, LLM_PROVIDER=mock): a fixed task for each sample email it knows,
+ * nothing for any other email. No AI: the demo stays free and always gives the same inbox.
+ */
+export function detectSampleTasks(mails: Mail[], today: string, locale: Locale): DetectedTask[] {
+  const ids = new Set(mails.map((mail) => mail.id));
+  return SAMPLE_TASKS.filter(({ mailId }) => ids.has(mailId)).map(({ mailId, text, dueInDays }) => ({
+    mailId,
+    ...text[locale],
+    dueDate: dueInDays === null ? "" : addDays(today, dueInDays),
+  }));
+}
+
+/**
+ * The sample inbox (online demo, and `npm run proposals:seed`): the sample detector run on the sample emails,
+ * dated around today, written in the visitor's language. The emails stay in French: a French mailbox.
  */
 export function buildSampleProposals(today: string, locale: Locale, now: Date): TaskProposal[] {
-  const mails = new Map(buildSampleMails(now).map((mail) => [mail.id, mail]));
-  return SAMPLE_PROPOSALS.map(({ id, mailId, text, dueInDays }) => {
-    const mail = mails.get(mailId);
-    if (!mail) throw new Error(`Mail fictif introuvable : ${mailId}`);
-    return {
-      id,
-      ...text[locale],
-      dueDate: addDays(today, dueInDays),
-      origin: { from: mail.from, subject: mail.subject, url: mail.url, receivedAt: mail.receivedAt },
-      proposedAt: now.toISOString(),
-    };
-  });
+  const mails = buildSampleMails(now);
+  return buildProposalsFromMails(mails, detectSampleTasks(mails, today, locale), now);
 }

@@ -3,6 +3,7 @@
  * Nothing enters the task list without it: the user accepts (as is or edited) or rejects each one.
  * Pure TypeScript (no Node or React import), so the mobile app can reuse it.
  */
+import { MAX_FIELD_LENGTH } from "./assistant";
 import { findMissingFields, isIsoDate, type TaskDraft } from "./task";
 import type { NewTaskInput } from "./task-file";
 
@@ -21,7 +22,7 @@ export interface TaskProposal {
   id: string;
   title: string;
   description: string;
-  /** ISO date (YYYY-MM-DD). */
+  /** ISO date (YYYY-MM-DD), or "" when the email gives no deadline: the user picks one before accepting. */
   dueDate: string;
   origin: ProposalOrigin;
   /** ISO timestamp the proposal was made. */
@@ -37,6 +38,11 @@ export interface ProposalRepository {
   list(): Promise<TaskProposal[]>;
   /** Removes one proposal (accepted or rejected). Throws a TaskSourceError if the id is unknown. */
   remove(id: string): Promise<void>;
+  /**
+   * Adds new proposals (US-7.2), already checked by buildProposalsFromMails. A proposal whose id is already
+   * waiting is skipped. Returns how many were added. Throws a TaskSourceError where proposals cannot be saved (demo).
+   */
+  add(proposals: TaskProposal[]): Promise<number>;
 }
 
 /** Bump this number when the format changes in a way old files must be migrated. */
@@ -72,11 +78,16 @@ function validateProposal(raw: unknown, index: number, seenIds: Set<string>): st
   else seenIds.add(raw.id);
 
   const label = isText(raw.id) ? `${where} (${raw.id})` : where;
-  for (const field of ["title", "description"]) {
-    if (!isText(raw[field])) errors.push(`${label} : « ${field} » est obligatoire.`);
+  for (const field of ["title", "description"] as const) {
+    const value = raw[field];
+    if (!isText(value)) errors.push(`${label} : « ${field} » est obligatoire.`);
+    else if (value.length > MAX_FIELD_LENGTH[field]) {
+      errors.push(`${label} : « ${field} » dépasse ${MAX_FIELD_LENGTH[field]} caractères.`);
+    }
   }
-  if (typeof raw.dueDate !== "string" || !isIsoDate(raw.dueDate)) {
-    errors.push(`${label} : « dueDate » doit être une date AAAA-MM-JJ.`);
+  // Empty when the email gives no deadline (US-7.2).
+  if (typeof raw.dueDate !== "string" || (raw.dueDate !== "" && !isIsoDate(raw.dueDate))) {
+    errors.push(`${label} : « dueDate » doit être une date AAAA-MM-JJ (ou vide).`);
   }
   if (!isTimestamp(raw.proposedAt)) errors.push(`${label} : « proposedAt » doit être une date ISO.`);
 
@@ -124,6 +135,13 @@ export function removeProposal(file: ProposalFile, id: string): RemoveProposalRe
     return { ok: false, errors: [`Aucune proposition avec l'id « ${id} ».`] };
   }
   return { ok: true, file: { ...file, proposals: file.proposals.filter((proposal) => proposal.id !== id) } };
+}
+
+/** Adds proposals whose id is not already waiting, without mutating the file. */
+export function addProposals(file: ProposalFile, proposals: TaskProposal[]): { file: ProposalFile; added: number } {
+  const known = new Set(file.proposals.map((proposal) => proposal.id));
+  const fresh = proposals.filter((proposal) => !known.has(proposal.id) && known.add(proposal.id));
+  return { file: { ...file, proposals: [...file.proposals, ...fresh] }, added: fresh.length };
 }
 
 /** Oldest email first: what has waited longest comes first in the inbox. */

@@ -42,6 +42,11 @@ describe("validateProposalFile", () => {
     }
   });
 
+  it("accepts a proposal without due date, but not a title that is too long (US-7.2)", () => {
+    expect(validateProposalFile({ schemaVersion: 1, proposals: [proposal({ dueDate: "" })] }).ok).toBe(true);
+    expect(validateProposalFile({ schemaVersion: 1, proposals: [proposal({ title: "x".repeat(201) })] }).ok).toBe(false);
+  });
+
   it("refuses duplicate ids and a wrong version", () => {
     expect(validateProposalFile({ schemaVersion: 1, proposals: [proposal(), proposal()] }).ok).toBe(false);
     expect(validateProposalFile({ schemaVersion: 2, proposals: [] }).ok).toBe(false);

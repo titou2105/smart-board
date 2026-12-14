@@ -4,7 +4,7 @@ import type { DemoCookieJar } from "@/lib/tasks/demo-repository";
 
 /**
  * Online demo inbox (DATA_PROVIDER=mock): the sample proposals are rebuilt on each visit, so the cookie only
- * keeps the ids the visitor has already accepted or rejected ("p1,p3"). Same legal basis as the demo tasks
+ * keeps the ids the visitor has already accepted or rejected ("mail-m01,mail-m04"). Same legal basis as the demo tasks
  * cookie: first-party, strictly needed for the demo the visitor uses, never for tracking.
  */
 export const DEMO_INBOX_COOKIE = "smart-board-demo-inbox";
@@ -42,6 +42,10 @@ export function createDemoProposalRepository(jar: DemoCookieJar, samples: () => 
       }
       handled.add(id);
       await jar.write(encodeHandledIds(handled));
+    },
+    async add() {
+      // The demo inbox is the sample detector's answer, rebuilt on each visit: there is nothing to scan.
+      throw new TaskSourceError("La démo ne relève pas de mails.");
     },
   };
 }

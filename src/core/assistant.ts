@@ -35,7 +35,7 @@ export function buildTurn(draft: TaskDraft, questions: AssistantQuestions): Assi
 }
 
 /** Longest text kept per field: an AI answer must not fill the card with a whole essay. */
-const MAX_FIELD_LENGTH = { title: 200, description: 2000, dueDate: 10 } as const;
+export const MAX_FIELD_LENGTH = { title: 200, description: 2000, dueDate: 10 } as const;
 
 /**
  * Why the assistant could not prepare a card (US-6.6), so the user gets a clear message instead of "it failed":

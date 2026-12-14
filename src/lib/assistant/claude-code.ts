@@ -34,7 +34,7 @@ const CARD_SCHEMA = {
 const TIMEOUT_MS = 60_000;
 
 /** "samedi 12 décembre 2026 (2026-12-12)": the weekday helps Claude resolve "avant vendredi". */
-function describeToday(today: string): string {
+export function describeToday(today: string): string {
   const weekday = new Intl.DateTimeFormat("en-GB", { weekday: "long", timeZone: "UTC" }).format(new Date(today + "T12:00:00Z"));
   return `${weekday} ${today}`;
 }
@@ -50,18 +50,21 @@ export function buildSystemPrompt(today: string): string {
   ].join("\n");
 }
 
-/** Arguments of `claude -p`: one answer, no tools, no session kept, no project or user settings (so no hooks). */
-export function buildClaudeArgs(today: string): string[] {
+/**
+ * Arguments of `claude -p`: one answer shaped by `schema`, no tools, no session kept, no project or user settings
+ * (so no hooks). Shared with the email detector (US-7.2).
+ */
+export function buildClaudeCodeArgs(schema: object, systemPrompt: string, model = "haiku"): string[] {
   return [
     "-p",
     "--output-format",
     "json",
     "--json-schema",
-    JSON.stringify(CARD_SCHEMA),
+    JSON.stringify(schema),
     "--system-prompt",
-    buildSystemPrompt(today),
+    systemPrompt,
     "--model",
-    "haiku",
+    model,
     "--tools",
     "",
     "--setting-sources",
@@ -69,6 +72,11 @@ export function buildClaudeArgs(today: string): string[] {
     "--strict-mcp-config",
     "--no-session-persistence",
   ];
+}
+
+/** Arguments of `claude -p` for one card. */
+export function buildClaudeArgs(today: string): string[] {
+  return buildClaudeCodeArgs(CARD_SCHEMA, buildSystemPrompt(today));
 }
 
 /**

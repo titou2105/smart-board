@@ -11,7 +11,7 @@ export interface ProposalView {
   title: string;
   description: string;
   dueDate: string;
-  /** "jeudi 17 décembre". */
+  /** "jeudi 17 décembre"; empty when the email gave no deadline. */
   dueLong: string;
   /** "Mail de Cabinet dentaire du Parc". */
   fromLabel: string;
@@ -21,6 +21,8 @@ export interface ProposalView {
 
 export interface ProposalInboxLabels {
   due: string;
+  /** Shown instead of the date when the email gave none: "Accepter" then opens the form to pick one. */
+  noDue: string;
   openMail: string;
   accept: string;
   accepting: string;
@@ -105,9 +107,7 @@ function ProposalCard({
               {proposal.title}
             </h3>
             <p className="mt-1 text-sm text-muted-foreground">{proposal.description}</p>
-            <p className="mt-1 text-sm">
-              {labels.due} {proposal.dueLong}
-            </p>
+            <p className="mt-1 text-sm">{proposal.dueDate ? `${labels.due} ${proposal.dueLong}` : labels.noDue}</p>
           </div>
           {error && (
             <p role="alert" className="text-sm text-destructive">
@@ -115,7 +115,7 @@ function ProposalCard({
             </p>
           )}
           <div className="flex flex-wrap gap-2">
-            <button type="button" disabled={pending} onClick={() => run("accept")} className={cn(BUTTON, "bg-accent-soft text-primary")}>
+            <button type="button" disabled={pending} onClick={() => (proposal.dueDate ? run("accept") : onEdit(true))} className={cn(BUTTON, "bg-accent-soft text-primary")}>
               {pending && action === "accept" ? labels.accepting : labels.accept}
             </button>
             <button type="button" disabled={pending} onClick={() => onEdit(true)} className={cn(BUTTON, "bg-secondary")}>
