@@ -6,12 +6,14 @@ import { redirect } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { classifyAssistantError, type AssistantFailure, type AssistantTurn } from "@/core/assistant";
 import { addDays, APP_TIME_ZONE, todayIn } from "@/core/due-groups";
-import { isTaskCategory, TASK_STATUSES, type TaskSource, type TaskStatus } from "@/core/task";
+import { proposalToTask } from "@/core/proposal";
+import { isTaskCategory, TASK_STATUSES, type TaskDraft, type TaskSource, type TaskStatus } from "@/core/task";
 import type { TaskChanges } from "@/core/task-file";
 import { hasFieldErrors, validateTaskFields, type TaskFieldErrors } from "@/core/task-validation";
 import { getTaskAssistant, isAssistantAvailable, isRealAssistant } from "@/lib/assistant";
 import { clearSession, getAuthClient, readAccessToken } from "@/lib/auth";
 import { authRequired } from "@/lib/auth/session";
+import { getProposalRepository } from "@/lib/proposals";
 import { getTaskRepository, isDemoMode, resetDemoTasks } from "@/lib/tasks";
 import { DemoFullError } from "@/lib/tasks/demo-repository";
 
@@ -166,6 +168,64 @@ export async function deleteTask(id: string): Promise<{ ok: boolean }> {
   if (typeof id !== "string" || !id.trim()) return { ok: false };
   try {
     await getTaskRepository().delete(id);
+  } catch {
+    return { ok: false };
+  }
+  refresh();
+  return { ok: true };
+}
+
+/**
+ * Accepts a proposal from the inbox (US-7.1): adds the task (source "mail"), then removes the proposal.
+ * The proposal is read again here, by its id: the browser never sends the proposed values themselves.
+ */
+async function acceptWith(id: string, edits: TaskDraft): Promise<{ ok: boolean; demoFull?: boolean }> {
+  if (typeof id !== "string" || !id.trim()) return { ok: false };
+  const proposals = getProposalRepository();
+  try {
+    const proposal = (await proposals.list()).find((candidate) => candidate.id === id);
+    const input = proposal && proposalToTask(proposal, edits);
+    if (!input) return { ok: false };
+    await getTaskRepository().add(input);
+  } catch (error) {
+    return { ok: false, demoFull: error instanceof DemoFullError };
+  }
+  try {
+    await proposals.remove(id);
+  } catch (error) {
+    // The task is saved: only the proposal stays in the inbox, and the user can reject it.
+    console.error("[inbox]", error instanceof Error ? error.message : error);
+  }
+  refresh();
+  return { ok: true };
+}
+
+/** "Accepter" on a proposal, as proposed (US-7.1). */
+export async function acceptProposal(id: string): Promise<{ ok: boolean; demoFull?: boolean }> {
+  return acceptWith(id, {});
+}
+
+/** "Modifier" then "Accepter" (US-7.1): the edited fields are checked like any task form. */
+export async function acceptEditedProposal(id: string, _previous: TaskFormState, formData: FormData): Promise<TaskFormState> {
+  const values = {
+    title: String(formData.get("title") ?? "").trim(),
+    description: String(formData.get("description") ?? "").trim(),
+    dueDate: String(formData.get("dueDate") ?? "").trim(),
+  };
+  const errors = validateTaskFields(values);
+  if (hasFieldErrors(errors)) return { status: "error", errors, values };
+
+  const result = await acceptWith(id, values);
+  return result.ok ? { status: "saved", savedAt: Date.now() } : { status: "error", values, demoFull: result.demoFull };
+}
+
+/** "Rejeter" (US-7.1): the proposal leaves the inbox, nothing enters the list. */
+export async function rejectProposal(id: string): Promise<{ ok: boolean }> {
+  if (typeof id !== "string" || !id.trim()) return { ok: false };
+  // Accepting is guarded by the tasks' own login (US-5.2); rejecting touches no task, so it checks the session itself.
+  if (authRequired(process.env.DATA_PROVIDER) && !(await readAccessToken())) return { ok: false };
+  try {
+    await getProposalRepository().remove(id);
   } catch {
     return { ok: false };
   }

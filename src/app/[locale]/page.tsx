@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { Inbox } from "@/components/inbox";
 import { TaskList } from "@/components/task-list";
 import { authRequired } from "@/lib/auth/session";
 import { signOut } from "./actions";
@@ -27,6 +28,10 @@ export default async function HomePage({ params, searchParams }: PageProps<"/[lo
           </form>
         )}
       </header>
+      {/* Tasks proposed from emails, waiting for approval (US-7.1). Nothing shows while it loads. */}
+      <Suspense fallback={null}>
+        <Inbox />
+      </Suspense>
       {/* The header is static; the list (which reads the URL filter) streams in at request time. */}
       <Suspense fallback={<p className="text-muted-foreground">{t("loading")}</p>}>
         <TaskList searchParams={searchParams} />

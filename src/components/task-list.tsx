@@ -344,7 +344,7 @@ async function AddTask({ closeHref }: { closeHref: ReturnType<typeof listHref> }
   return <AddTaskDialog heading={t("add.heading")} close={f("close")} closeHref={hrefString(closeHref)} labels={labels} assistant={assistant} />;
 }
 
-function formLabels(f: Awaited<ReturnType<typeof getTranslations<"Form">>>): TaskFormLabels {
+export function formLabels(f:Awaited<ReturnType<typeof getTranslations<"Form">>>): TaskFormLabels {
   return {
     title: f("title"),
     description: f("description"),

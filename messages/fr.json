@@ -129,5 +129,19 @@
       "description": "Peux-tu préciser un peu (contexte, détails utiles) ?",
       "dueDate": "Pour quand ?"
     }
+  },
+  "Inbox": {
+    "heading": "Boîte de réception",
+    "intro": "Tâches repérées dans tes mails. Rien n'entre dans ta liste sans ton accord.",
+    "from": "Mail de {sender}",
+    "openMail": "Voir le mail",
+    "due": "Échéance :",
+    "accept": "Accepter",
+    "accepting": "Ajout…",
+    "edit": "Modifier",
+    "reject": "Rejeter",
+    "rejecting": "Retrait…",
+    "failed": "Ça n'a pas marché. Réessaie.",
+    "error": "Impossible de lire la boîte de réception."
   }
 }

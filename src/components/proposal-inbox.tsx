@@ -1,0 +1,132 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { acceptEditedProposal, acceptProposal, rejectProposal } from "@/app/[locale]/actions";
+import { TaskForm, type TaskFormLabels } from "@/components/task-form";
+import { cn } from "@/lib/utils";
+
+/** One proposal, already formatted and translated on the server. */
+export interface ProposalView {
+  id: string;
+  title: string;
+  description: string;
+  dueDate: string;
+  /** "jeudi 17 décembre". */
+  dueLong: string;
+  /** "Mail de Cabinet dentaire du Parc". */
+  fromLabel: string;
+  subject: string;
+  url: string;
+}
+
+export interface ProposalInboxLabels {
+  due: string;
+  openMail: string;
+  accept: string;
+  accepting: string;
+  edit: string;
+  reject: string;
+  rejecting: string;
+  failed: string;
+  demoFull: string;
+  /** The edit form: its "save" button reads "Accepter". */
+  form: TaskFormLabels;
+}
+
+const BUTTON = "inline-flex min-h-11 flex-1 items-center justify-center rounded-md px-4 font-semibold disabled:opacity-60 sm:flex-none";
+
+/**
+ * The proposals waiting in the inbox (US-7.1): accept as is, edit then accept, or reject.
+ * One card at a time is edited, so the form's field ids stay unique on the page.
+ */
+export function ProposalInbox({ proposals, labels }: { proposals: ProposalView[]; labels: ProposalInboxLabels }) {
+  const [editingId, setEditingId] = useState<string | null>(null);
+  return (
+    <ul className="flex flex-col gap-3">
+      {proposals.map((proposal) => (
+        <ProposalCard
+          key={proposal.id}
+          proposal={proposal}
+          labels={labels}
+          editing={editingId === proposal.id}
+          onEdit={(editing) => setEditingId(editing ? proposal.id : null)}
+        />
+      ))}
+    </ul>
+  );
+}
+
+function ProposalCard({
+  proposal,
+  labels,
+  editing,
+  onEdit,
+}: {
+  proposal: ProposalView;
+  labels: ProposalInboxLabels;
+  editing: boolean;
+  onEdit: (editing: boolean) => void;
+}) {
+  const [pending, startTransition] = useTransition();
+  const [action, setAction] = useState<"accept" | "reject" | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  function run(kind: "accept" | "reject") {
+    setError(null);
+    setAction(kind);
+    startTransition(async () => {
+      const result = kind === "accept" ? await acceptProposal(proposal.id) : await rejectProposal(proposal.id);
+      // On success the page refreshes without this card; on failure the card stays with a message.
+      if (!result.ok) setError("demoFull" in result && result.demoFull ? labels.demoFull : labels.failed);
+    });
+  }
+
+  return (
+    <li className="flex flex-col gap-3 rounded-lg border bg-card p-4 shadow-card">
+      <p className="text-sm text-muted-foreground">
+        {proposal.fromLabel} ·{" "}
+        <a href={proposal.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
+          {labels.openMail}
+          <span className="sr-only"> : {proposal.subject}</span>
+        </a>
+      </p>
+      {editing ? (
+        <TaskForm
+          action={acceptEditedProposal.bind(null, proposal.id)}
+          initial={{ title: proposal.title, description: proposal.description, dueDate: proposal.dueDate }}
+          labels={labels.form}
+          onCancel={() => onEdit(false)}
+          onSaved={() => onEdit(false)}
+        />
+      ) : (
+        <>
+          <div>
+            <h3 className="font-medium">
+              {proposal.title}
+            </h3>
+            <p className="mt-1 text-sm text-muted-foreground">{proposal.description}</p>
+            <p className="mt-1 text-sm">
+              {labels.due} {proposal.dueLong}
+            </p>
+          </div>
+          {error && (
+            <p role="alert" className="text-sm text-destructive">
+              {error}
+            </p>
+          )}
+          <div className="flex flex-wrap gap-2">
+            <button type="button" disabled={pending} onClick={() => run("accept")} className={cn(BUTTON, "bg-accent-soft text-primary")}>
+              {pending && action === "accept" ? labels.accepting : labels.accept}
+            </button>
+            <button type="button" disabled={pending} onClick={() => onEdit(true)} className={cn(BUTTON, "bg-secondary")}>
+              {labels.edit}
+            </button>
+            <button type="button" disabled={pending} onClick={() => run("reject")} className={cn(BUTTON, "text-muted-foreground hover:bg-secondary")}>
+              {pending && action === "reject" ? labels.rejecting : labels.reject}
+            </button>
+          </div>
+        </>
+      )}
+    </li>
+  );
+}

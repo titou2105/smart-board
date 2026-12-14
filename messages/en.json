@@ -129,5 +129,19 @@
       "description": "Can you add a little detail (context, useful notes)?",
       "dueDate": "When is it due?"
     }
+  },
+  "Inbox": {
+    "heading": "Inbox",
+    "intro": "Tasks spotted in your emails. Nothing enters your list without your approval.",
+    "from": "Email from {sender}",
+    "openMail": "Open the email",
+    "due": "Due:",
+    "accept": "Accept",
+    "accepting": "Adding…",
+    "edit": "Edit",
+    "reject": "Reject",
+    "rejecting": "Removing…",
+    "failed": "That did not work. Try again.",
+    "error": "Could not read the inbox."
   }
 }
