@@ -26,6 +26,9 @@ export interface MailTaskDetector {
   detect(mails: Mail[]): Promise<DetectedTask[]>;
 }
 
+/** Longest sender or subject kept on a proposal. */
+const MAX_ORIGIN_LENGTH = 300;
+
 /** One email gives at most one proposal, always with the same id: scanning twice never adds it twice. */
 export function proposalIdForMail(mailId: string): string {
   // Kept short and simple: the demo cookie only stores ids made of letters, digits, "_" and "-".
@@ -78,7 +81,13 @@ export function buildProposalsFromMails(mails: Mail[], detected: DetectedTask[],
       title: task.title,
       description: task.description,
       dueDate: task.dueDate ?? "",
-      origin: { from: mail.from, subject: mail.subject, url: mail.url, receivedAt: mail.receivedAt },
+      // Cut like the task's own words: these come from outside too, and a huge subject must not swell the inbox.
+      origin: {
+        from: mail.from.slice(0, MAX_ORIGIN_LENGTH),
+        subject: mail.subject.slice(0, MAX_ORIGIN_LENGTH),
+        url: mail.url,
+        receivedAt: mail.receivedAt,
+      },
       proposedAt: now.toISOString(),
     };
   });

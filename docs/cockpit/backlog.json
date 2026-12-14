@@ -619,7 +619,7 @@
         "Un mail déjà analysé n'est pas reproposé au relevé suivant.",
         "Si la connexion Gmail a expiré (mode Test, 7 jours), un message dit de relancer npm run mail:connect."
       ],
-      "note": "Créée le 2026-12-13 (D29), découpée de l'US-7.2. Dépend de US-7.2 et de US-8.2 (faite). Local seulement, comme Claude Code (D25).",
+      "note": "Créée le 2026-12-13 (D29), découpée de l'US-7.2. Dépend de US-7.2 et de US-8.2 (faite). Local seulement, comme Claude Code (D25). Le non-retour d'un mail déjà proposé (en attente, accepté ou rejeté) existe depuis l'US-7.2 (handledIds) : reste à le vérifier avec les ids Gmail.",
       "issue": "https://github.com/titou2105/smart-board/issues/84"
     },
     {

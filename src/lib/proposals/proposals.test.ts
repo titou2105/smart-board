@@ -59,9 +59,14 @@ describe("createFileProposalRepository", () => {
     expect(await repository.add(samples())).toBe(0); // scanning twice adds nothing
     expect(await repository.list()).toHaveLength(5);
 
+    // An accepted or rejected proposal does not come back at the next scan.
+    await repository.remove("mail-m01");
+    expect(await repository.add(samples())).toBe(0);
+    expect(await repository.list()).toHaveLength(4);
+
     const broken = { ...samples()[0], id: "mail-x", title: "x".repeat(201) };
     await expect(repository.add([broken])).rejects.toBeInstanceOf(TaskSourceError);
-    expect(await repository.list()).toHaveLength(5);
+    expect(await repository.list()).toHaveLength(4);
   });
 
   it("explains why a file is invalid", async () => {
