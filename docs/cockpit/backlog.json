@@ -596,7 +596,7 @@
       "epic": "E7",
       "title": "Repérer les actions dans les mails fictifs",
       "size": "M",
-      "status": "todo",
+      "status": "in_progress",
       "story": "En tant qu'utilisateur, je veux que l'assistant propose une tâche quand un mail demande une action, afin de ne plus rien laisser dormir dans ma boîte.",
       "criteria": [
         "Avec LLM_PROVIDER=claude-code, les mails fictifs (src/mocks/mails.ts) qui demandent une action donnent chacun une proposition dans la boîte de réception ; les autres n'en donnent aucune.",
