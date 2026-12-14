@@ -43,7 +43,8 @@ cette application » : c'est normal en mode Test, clique sur **Continuer**. Le j
 
 Avec `DATA_PROVIDER=file` (ou `supabase`), `MAIL_PROVIDER=gmail` et `LLM_PROVIDER=claude-code`, le bouton
 « Relever mes mails » de la boîte de réception lit tes 20 derniers mails et y dépose les tâches repérées.
-Un mail déjà analysé n'est jamais renvoyé à Claude (`scannedMailIds` dans `data/proposals.json`).
+Un mail déjà analysé n'est jamais renvoyé à Claude (`scannedMailIds` dans `data/proposals.json`) ;
+pour tout faire relire, supprime la ligne `scannedMailIds` de ce fichier.
 Si la connexion a expiré, l'écran le dit : relance `npm run mail:connect`, puis réessaie.
 
 ## Couper l'accès (US-8.3)
