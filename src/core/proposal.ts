@@ -1,0 +1,152 @@
+/**
+ * Proposed tasks (US-7.1): tasks suggested from an email, waiting in the inbox for the user's approval.
+ * Nothing enters the task list without it: the user accepts (as is or edited) or rejects each one.
+ * Pure TypeScript (no Node or React import), so the mobile app can reuse it.
+ */
+import { findMissingFields, isIsoDate, type TaskDraft } from "./task";
+import type { NewTaskInput } from "./task-file";
+
+/** The email a proposal comes from, so the user can check it before accepting. */
+export interface ProposalOrigin {
+  /** "Name <address>" or just the address, as in the mailbox. */
+  from: string;
+  subject: string;
+  /** Link that opens the original email. */
+  url: string;
+  /** ISO 8601 date-time the email arrived. */
+  receivedAt: string;
+}
+
+export interface TaskProposal {
+  id: string;
+  title: string;
+  description: string;
+  /** ISO date (YYYY-MM-DD). */
+  dueDate: string;
+  origin: ProposalOrigin;
+  /** ISO timestamp the proposal was made. */
+  proposedAt: string;
+}
+
+/**
+ * Where proposals wait (D30): a local file for Thomas, the visitor's cookie for the demo.
+ * Accepting is "add the task, then remove the proposal"; rejecting is only "remove the proposal".
+ */
+export interface ProposalRepository {
+  /** Proposals still waiting, oldest email first. Throws a TaskSourceError if the source is broken. */
+  list(): Promise<TaskProposal[]>;
+  /** Removes one proposal (accepted or rejected). Throws a TaskSourceError if the id is unknown. */
+  remove(id: string): Promise<void>;
+}
+
+/** Bump this number when the format changes in a way old files must be migrated. */
+export const CURRENT_PROPOSAL_SCHEMA_VERSION = 1;
+
+export interface ProposalFile {
+  schemaVersion: number;
+  proposals: TaskProposal[];
+}
+
+export type ProposalFileResult = { ok: true; file: ProposalFile } | { ok: false; errors: string[] };
+
+function isObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function isText(value: unknown): value is string {
+  return typeof value === "string" && value.trim() !== "";
+}
+
+function isTimestamp(value: unknown): boolean {
+  return typeof value === "string" && !Number.isNaN(Date.parse(value));
+}
+
+/** Lists what is wrong with one proposal, prefixed by its position so the error is easy to find. */
+function validateProposal(raw: unknown, index: number, seenIds: Set<string>): string[] {
+  const where = `proposition n°${index + 1}`;
+  if (!isObject(raw)) return [`${where} : ce n'est pas un objet.`];
+
+  const errors: string[] = [];
+  if (!isText(raw.id)) errors.push(`${where} : « id » manquant.`);
+  else if (seenIds.has(raw.id)) errors.push(`${where} : l'id « ${raw.id} » existe déjà.`);
+  else seenIds.add(raw.id);
+
+  const label = isText(raw.id) ? `${where} (${raw.id})` : where;
+  for (const field of ["title", "description"]) {
+    if (!isText(raw[field])) errors.push(`${label} : « ${field} » est obligatoire.`);
+  }
+  if (typeof raw.dueDate !== "string" || !isIsoDate(raw.dueDate)) {
+    errors.push(`${label} : « dueDate » doit être une date AAAA-MM-JJ.`);
+  }
+  if (!isTimestamp(raw.proposedAt)) errors.push(`${label} : « proposedAt » doit être une date ISO.`);
+
+  const origin = raw.origin;
+  if (!isObject(origin)) {
+    errors.push(`${label} : « origin » manquant.`);
+  } else {
+    for (const field of ["from", "subject", "url"]) {
+      if (!isText(origin[field])) errors.push(`${label} : « origin.${field} » est obligatoire.`);
+    }
+    // Only web links: the screen turns this into a clickable link.
+    if (isText(origin.url) && !/^https?:\/\//.test(origin.url)) {
+      errors.push(`${label} : « origin.url » doit commencer par http:// ou https://.`);
+    }
+    if (!isTimestamp(origin.receivedAt)) errors.push(`${label} : « origin.receivedAt » doit être une date ISO.`);
+  }
+  return errors;
+}
+
+/** Checks parsed JSON against the proposal file format (data/proposals.json). */
+export function validateProposalFile(data: unknown): ProposalFileResult {
+  if (!isObject(data)) return { ok: false, errors: ["Le fichier doit contenir un objet JSON."] };
+  if (data.schemaVersion !== CURRENT_PROPOSAL_SCHEMA_VERSION) {
+    return {
+      ok: false,
+      errors: [`« schemaVersion » doit valoir ${CURRENT_PROPOSAL_SCHEMA_VERSION} (reçu ${String(data.schemaVersion)}).`],
+    };
+  }
+  if (!Array.isArray(data.proposals)) return { ok: false, errors: ["« proposals » doit être une liste."] };
+
+  const seenIds = new Set<string>();
+  const errors = data.proposals.flatMap((proposal, index) => validateProposal(proposal, index, seenIds));
+  return errors.length > 0 ? { ok: false, errors } : { ok: true, file: data as unknown as ProposalFile };
+}
+
+export function emptyProposalFile(): ProposalFile {
+  return { schemaVersion: CURRENT_PROPOSAL_SCHEMA_VERSION, proposals: [] };
+}
+
+export type RemoveProposalResult = { ok: true; file: ProposalFile } | { ok: false; errors: string[] };
+
+/** Removes one proposal, without mutating the file. */
+export function removeProposal(file: ProposalFile, id: string): RemoveProposalResult {
+  if (!file.proposals.some((proposal) => proposal.id === id)) {
+    return { ok: false, errors: [`Aucune proposition avec l'id « ${id} ».`] };
+  }
+  return { ok: true, file: { ...file, proposals: file.proposals.filter((proposal) => proposal.id !== id) } };
+}
+
+/** Oldest email first: what has waited longest comes first in the inbox. */
+export function sortProposals(proposals: TaskProposal[]): TaskProposal[] {
+  return [...proposals].sort((a, b) => a.origin.receivedAt.localeCompare(b.origin.receivedAt));
+}
+
+/**
+ * The task created when a proposal is accepted: the user's edits (if any) win over what was proposed,
+ * and its source is always "mail". Returns null if the result would be incomplete: nothing is saved then.
+ */
+export function proposalToTask(proposal: TaskProposal, edits: TaskDraft = {}): NewTaskInput | null {
+  const draft = {
+    title: (edits.title ?? proposal.title).trim(),
+    description: (edits.description ?? proposal.description).trim(),
+    dueDate: (edits.dueDate ?? proposal.dueDate).trim(),
+  };
+  if (findMissingFields(draft).length > 0) return null;
+  return { ...draft, source: "mail" };
+}
+
+/** "Cabinet dentaire du Parc <rdv@…>" → "Cabinet dentaire du Parc"; a bare address stays as is. */
+export function senderName(from: string): string {
+  const name = from.replace(/<[^>]*>/, "").trim().replace(/^"(.*)"$/, "$1");
+  return name || from.trim();
+}
