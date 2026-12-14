@@ -580,7 +580,8 @@
       "epic": "E7",
       "title": "Valider les tâches proposées",
       "size": "M",
-      "status": "in_progress",
+      "status": "done",
+      "doneAt": "2026-12-14",
       "story": "En tant qu'utilisateur, je veux voir les tâches proposées et les accepter, modifier ou rejeter, afin que rien n'entre dans ma liste sans mon accord.",
       "criteria": [
         "Une tâche acceptée passe dans la liste avec sa source ; une tâche rejetée disparaît.",
