@@ -612,7 +612,7 @@
       "epic": "E7",
       "title": "Relever mes vrais mails Gmail",
       "size": "M",
-      "status": "todo",
+      "status": "in_progress",
       "story": "En tant qu'utilisateur sur mon ordinateur, je veux que l'assistant lise mes vrais mails récents, afin que mes tâches arrivent toutes seules dans la boîte de réception.",
       "criteria": [
         "En local, avec MAIL_PROVIDER=gmail et LLM_PROVIDER=claude-code, « Relever mes mails » analyse mes mails récents et dépose les propositions dans la boîte de réception.",
