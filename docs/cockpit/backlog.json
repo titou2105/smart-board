@@ -643,7 +643,7 @@
       "epic": "E6",
       "title": "Passer à l'API Claude",
       "size": "M",
-      "status": "todo",
+      "status": "in_progress",
       "story": "En tant qu'utilisateur sur mon téléphone (et visiteur de la démo), je veux le vrai assistant en ligne, afin de dicter une tâche sans mon PC.",
       "criteria": [
         "LLM_PROVIDER=claude utilise l'API côté serveur ; la clé n'est jamais envoyée au navigateur.",
