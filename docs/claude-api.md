@@ -18,7 +18,8 @@ Pour Haiku : `$env:ASSISTANT_MODEL="claude-haiku-5-5"; npm run assistant:eval --
 3. **Plafond dans l'app** : `ASSISTANT_DAILY_LIMIT` cartes par jour (30 par défaut ; par compte en ligne, dans Supabase ;
    dans `data/assistant-usage.json` sur le PC). Au-delà, l'app le dit et on continue à la main.
 4. **Jamais sur la démo publique** : en ligne, `claude` exige `DATA_PROVIDER=supabase` (comptes connectés). Une réponse
-   coûte au plus 2 000 tokens (environ 4 centimes avec Opus 5.5).
+   coûte au plus 2 000 tokens (environ 4 centimes avec Opus 5.5). Si Opus refuse une phrase, l'API la repasse sur un
+   autre modèle (« fallback »), facturé à son propre prix : cas rare pour une phrase de to-do.
 
 La clé `ANTHROPIC_API_KEY` n'est lue que par le serveur, au moment de l'appel. Jamais de préfixe `NEXT_PUBLIC_`.
 

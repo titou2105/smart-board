@@ -1,4 +1,4 @@
-import { readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { AssistantUsageCounter } from "@/core/assistant-limit";
 import { readSupabaseUserConfig, type SupabaseConfig } from "@/lib/tasks/supabase-table";
@@ -35,6 +35,7 @@ export function createFileUsageCounter(file: string, day: () => string = () => t
       const saved = await read();
       const calls = saved.day === today ? saved.calls : 0;
       if (calls >= max) return false;
+      await mkdir(path.dirname(file), { recursive: true });
       await writeFile(file, JSON.stringify({ day: today, calls: calls + 1 }) + "\n");
       return true;
     },

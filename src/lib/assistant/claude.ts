@@ -87,8 +87,8 @@ function createApiCaller(env: Record<string, string | undefined>): ClaudeCaller 
   return async (request) => {
     const apiKey = env.ANTHROPIC_API_KEY?.trim();
     if (!apiKey) throw new AssistantError("apiKey", "ANTHROPIC_API_KEY est vide (.env.local, ou les variables de Vercel).");
-    // One retry at most: the daily cap counts the call once, the user should not wait for several attempts.
-    const client = new Anthropic({ apiKey, timeout: TIMEOUT_MS, maxRetries: 1 });
+    // No automatic retry: the daily cap counts one call, so the API must not bill several behind it.
+    const client = new Anthropic({ apiKey, timeout: TIMEOUT_MS, maxRetries: 0 });
     return client.beta.messages.create(request);
   };
 }
