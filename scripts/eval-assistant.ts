@@ -1,0 +1,71 @@
+/**
+ * Measures the assistant on 20 sentences whose expected card is known (US-6.4):
+ * prints, per sentence, which fields are right, then the rate of correct fields.
+ * Run: npm run assistant:eval                              (mock: free, instant, to check the script itself)
+ *      npm run assistant:eval -- --provider claude-code    (the real local Claude Code: free, about a minute)
+ * Not part of `npm run check`: the score is a measure to compare after each change, not a pass/fail test.
+ */
+import { formatRate, runEval, summarize, type CaseResult } from "../src/core/assistant-eval";
+import type { AssistantQuestions, TaskAssistant } from "../src/core/assistant";
+import { REQUIRED_FIELDS } from "../src/core/task";
+import { createClaudeCodeAssistant } from "../src/lib/assistant/claude-code";
+import { createMockAssistant } from "../src/lib/assistant/mock";
+import { ASSISTANT_EVAL_SET } from "../src/mocks/assistant-eval-cases";
+
+const PROVIDERS = ["mock", "claude-code"] as const;
+type EvalProvider = (typeof PROVIDERS)[number];
+
+/** The questions do not count in the score: any text will do. */
+const QUESTIONS: AssistantQuestions = { title: "Quoi ?", description: "Détails ?", dueDate: "Pour quand ?" };
+
+/** Claude Code calls run 4 at a time: about a minute for the 20 sentences. */
+const CLAUDE_CODE_CONCURRENCY = 4;
+
+function readProvider(args: string[]): EvalProvider {
+  const index = args.indexOf("--provider");
+  const value = index === -1 ? "mock" : args[index + 1];
+  if (!(PROVIDERS as readonly string[]).includes(value)) {
+    // "claude" (the paid API) is left out on purpose until US-6.3.
+    console.error(`❌ --provider inconnu : "${value}". Valeurs possibles : ${PROVIDERS.join(", ")}.`);
+    process.exit(1);
+  }
+  return value as EvalProvider;
+}
+
+function buildAssistant(provider: EvalProvider): TaskAssistant {
+  if (provider === "mock") return createMockAssistant(QUESTIONS);
+  // The reference day is given as "now", so "demain" has one right answer whatever the day the script runs.
+  const referenceNoon = new Date(`${ASSISTANT_EVAL_SET.today}T12:00:00Z`);
+  return createClaudeCodeAssistant(QUESTIONS, undefined, () => referenceNoon);
+}
+
+function printCase(result: CaseResult, index: number) {
+  const marks = REQUIRED_FIELDS.map((field) => `${result.scores[field] ? "✓" : "✗"} ${field}`).join("  ");
+  console.log(`${String(index + 1).padStart(2)}. ${marks}  « ${result.sentence} »`);
+  if (result.error) {
+    console.log(`    ⚠️  ${result.error}`);
+    return;
+  }
+  for (const field of REQUIRED_FIELDS) {
+    if (!result.scores[field]) console.log(`    ${field} obtenu : ${JSON.stringify(result.draft[field] ?? "")}`);
+  }
+}
+
+async function main() {
+  const provider = readProvider(process.argv.slice(2));
+  const { cases, today } = ASSISTANT_EVAL_SET;
+  console.log(`Évaluation de l'assistant « ${provider} » sur ${cases.length} phrases (jour de référence : ${today})\n`);
+
+  const concurrency = provider === "claude-code" ? CLAUDE_CODE_CONCURRENCY : 1;
+  const results = await runEval(buildAssistant(provider), ASSISTANT_EVAL_SET, concurrency);
+  results.forEach(printCase);
+
+  const summary = summarize(results.map((result) => result.scores));
+  console.log("\nChamps correctement extraits :");
+  for (const field of REQUIRED_FIELDS) console.log(`  ${field.padEnd(12)} ${formatRate(summary.byField[field])}`);
+  console.log(`  ${"total".padEnd(12)} ${formatRate(summary.overall)}`);
+  const failures = results.filter((result) => result.error).length;
+  if (failures) console.log(`\n⚠️  ${failures} appel(s) en échec, comptés comme faux.`);
+}
+
+main();
