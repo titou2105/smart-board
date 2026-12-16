@@ -51,9 +51,11 @@ export const MAX_FIELD_LENGTH = { title: 200, description: 2000, dueDate: 10 } a
  * - absent: the assistant cannot be reached (e.g. the `claude` program is not installed);
  * - timeout: it took too long and was stopped;
  * - invalid: it answered, but the answer cannot be read as a card;
- * - auth: its sign-in has expired.
+ * - auth: its sign-in has expired (Claude Code);
+ * - apiKey: the Claude API key is missing or refused (US-6.3);
+ * - limit: the daily cap on the paid assistant is reached (US-6.3).
  */
-export const ASSISTANT_FAILURES = ["absent", "timeout", "invalid", "auth"] as const;
+export const ASSISTANT_FAILURES = ["absent", "timeout", "invalid", "auth", "apiKey", "limit"] as const;
 export type AssistantFailure = (typeof ASSISTANT_FAILURES)[number];
 
 /** An assistant failure whose cause is known. The message stays in the server log; the user sees the kind. */

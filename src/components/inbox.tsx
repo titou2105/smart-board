@@ -78,6 +78,8 @@ export async function Inbox() {
       timeout: t("scanErrors.timeout"),
       invalid: t("scanErrors.invalid"),
       auth: t("scanErrors.auth"),
+      apiKey: t("scanErrors.apiKey"),
+      limit: t("scanErrors.limit"),
       mailDisconnected: t("scanErrors.mailDisconnected"),
     },
   };

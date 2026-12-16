@@ -120,6 +120,8 @@
     "timeout": "L'assistant a mis trop de temps à répondre (plus de 60 secondes). Réessaie, ou continue à la main.",
     "invalid": "L'assistant a renvoyé une réponse illisible : aucune carte n'a été créée. Réessaie, ou continue à la main.",
     "auth": "La connexion de Claude Code a expiré. Tape « claude auth login » dans un terminal, ou continue à la main.",
+    "apiKey": "La clé de l'API Claude est absente ou refusée (ANTHROPIC_API_KEY). Continue à la main.",
+    "limit": "Tu as atteint le plafond d'aujourd'hui pour l'assistant. Il revient demain : continue à la main.",
     "continueManually": "Continuer à la main",
     "editSentence": "Modifier ma phrase",
     "understoodDate": "Échéance comprise : {date}",
@@ -158,6 +160,8 @@
       "timeout": "L'assistant a mis trop de temps à lire les mails (plus de 2 minutes). Réessaie.",
       "invalid": "L'assistant a renvoyé une réponse illisible : aucune tâche n'a été proposée. Réessaie.",
       "auth": "La connexion de Claude Code a expiré. Tape « claude auth login » dans un terminal, puis réessaie.",
+      "apiKey": "La clé de l'API Claude est absente ou refusée (ANTHROPIC_API_KEY).",
+      "limit": "Tu as atteint le plafond d'aujourd'hui pour l'assistant. Réessaie demain.",
       "mailDisconnected": "Ta connexion Gmail a expiré (ou n'est pas faite). Tape « npm run mail:connect » dans un terminal, puis réessaie."
     }
   }
