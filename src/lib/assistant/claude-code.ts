@@ -18,8 +18,8 @@ import type { TaskDraft } from "@/core/task";
  */
 export type ClaudeCodeRunner = (args: string[], input: string) => Promise<string>;
 
-/** What Claude must return: the JSON Schema given to `claude -p --json-schema`. */
-const CARD_SCHEMA = {
+/** What Claude must return: the JSON Schema given to `claude -p --json-schema`, and to the API (US-6.3). */
+export const CARD_SCHEMA = {
   type: "object",
   properties: {
     title: { type: "string" },

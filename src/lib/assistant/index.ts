@@ -1,10 +1,13 @@
 import type { AssistantQuestions, TaskAssistant } from "@/core/assistant";
+import { readDailyLimit, withDailyLimit } from "@/core/assistant-limit";
+import { createClaudeAssistant } from "./claude";
 import { createClaudeCodeAssistant } from "./claude-code";
 import { createMockAssistant } from "./mock";
+import { getUsageCounter } from "./usage";
 
 export type { AssistantQuestions } from "@/core/assistant";
 
-/** "claude-code": the local Claude Code (US-6.5). "claude": the Claude API, planned with US-6.3. */
+/** "claude-code": the local Claude Code (US-6.5). "claude": the Claude API, paid, behind a daily cap (US-6.3). */
 export const ASSISTANT_PROVIDERS = ["none", "mock", "claude-code", "claude"] as const;
 export type AssistantProvider = (typeof ASSISTANT_PROVIDERS)[number];
 
@@ -19,7 +22,7 @@ function isOnline(env: Record<string, string | undefined>): boolean {
 
 /**
  * Which assistant the app uses (D25). LLM_PROVIDER wins when it is set; otherwise:
- * - the real online tasks (DATA_PROVIDER=supabase): none, no assistant before the Claude API (US-6.3);
+ * - the real online tasks (DATA_PROVIDER=supabase): none, the paid Claude API is only used when asked for (US-6.3);
  * - everywhere else (demo, local file): the free mock.
  */
 export function resolveAssistantProvider(env: Record<string, string | undefined>): AssistantProvider {
@@ -30,6 +33,10 @@ export function resolveAssistantProvider(env: Record<string, string | undefined>
     }
     if (provider === "claude-code" && isOnline(env)) {
       throw new Error("LLM_PROVIDER=claude-code ne marche qu'avec l'app lancée sur l'ordinateur, jamais en ligne (D25).");
+    }
+    // Online, the paid API only serves signed-in accounts: never the public demo, where any visitor could spend.
+    if (provider === "claude" && isOnline(env) && env.DATA_PROVIDER !== "supabase") {
+      throw new Error("LLM_PROVIDER=claude en ligne demande DATA_PROVIDER=supabase (comptes connectés) : jamais sur la démo.");
     }
     return provider as AssistantProvider;
   }
@@ -48,7 +55,8 @@ export function isAssistantAvailable(): boolean {
 /** True when the cards prepared by the assistant really come from an AI: they are saved with the "Assistant" origin. */
 export function isRealAssistant(): boolean {
   try {
-    return resolveAssistantProvider(process.env) === "claude-code";
+    const provider = resolveAssistantProvider(process.env);
+    return provider === "claude-code" || provider === "claude";
   } catch {
     return false;
   }
@@ -56,7 +64,7 @@ export function isRealAssistant(): boolean {
 
 /**
  * Builds the assistant picked by resolveAssistantProvider, speaking the interface language (D27).
- * Server-side only: Claude Code runs on the computer, the Claude API will need a secret key.
+ * Server-side only: Claude Code runs on the computer, the Claude API needs a secret key.
  */
 export function getTaskAssistant(questions: AssistantQuestions): TaskAssistant {
   const provider = resolveAssistantProvider(process.env);
@@ -68,7 +76,7 @@ export function getTaskAssistant(questions: AssistantQuestions): TaskAssistant {
     case "none":
       throw new Error("Aucun assistant n'est disponible (LLM_PROVIDER=none).");
     case "claude":
-      // Planned with US-6.3 (Claude API). A clear error beats a silent fallback to mock.
-      throw new Error("LLM_PROVIDER=claude (API Claude) n'est pas encore implémenté (voir US-6.3). Utilise claude-code en local.");
+      // Paid per call: behind the daily cap (ASSISTANT_DAILY_LIMIT, 30 by default).
+      return withDailyLimit(createClaudeAssistant(questions), getUsageCounter(), readDailyLimit(process.env));
   }
 }

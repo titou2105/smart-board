@@ -120,6 +120,8 @@
     "timeout": "The assistant took too long to answer (over 60 seconds). Try again, or go on by hand.",
     "invalid": "The assistant sent back an unreadable answer: no card was created. Try again, or go on by hand.",
     "auth": "Claude Code's sign-in has expired. Type “claude auth login” in a terminal, or go on by hand.",
+    "apiKey": "The Claude API key is missing or refused (ANTHROPIC_API_KEY). Go on by hand.",
+    "limit": "You have reached today's cap for the assistant. It will be back tomorrow: go on by hand.",
     "continueManually": "Go on by hand",
     "editSentence": "Edit my sentence",
     "understoodDate": "Due date understood: {date}",
@@ -158,6 +160,8 @@
       "timeout": "The assistant took too long to read the emails (over 2 minutes). Try again.",
       "invalid": "The assistant sent back an unreadable answer: no task was proposed. Try again.",
       "auth": "Claude Code's sign-in has expired. Type \"claude auth login\" in a terminal, then try again.",
+      "apiKey": "The Claude API key is missing or refused (ANTHROPIC_API_KEY).",
+      "limit": "You have reached today's cap for the assistant. Try again tomorrow.",
       "mailDisconnected": "Your Gmail connection has expired (or was never made). Type \"npm run mail:connect\" in a terminal, then try again."
     }
   }

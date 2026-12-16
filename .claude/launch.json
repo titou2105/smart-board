@@ -92,6 +92,25 @@
       "port": 3400
     },
     {
+      "name": "assistant-api-plafond",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "3500"
+      ],
+      "env": {
+        "DATA_PROVIDER": "mock",
+        "LLM_PROVIDER": "claude",
+        "ANTHROPIC_API_KEY": "",
+        "ASSISTANT_DAILY_LIMIT": "2",
+        "ASSISTANT_USAGE_FILE": ".tmp-verif/us63-usage.json"
+      },
+      "port": 3500
+    },
+    {
       "name": "mails-claude-code",
       "runtimeExecutable": "npm",
       "runtimeArgs": [

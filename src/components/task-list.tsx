@@ -345,6 +345,8 @@ async function AddTask({ closeHref }: { closeHref: ReturnType<typeof listHref> }
           timeout: a("timeout"),
           invalid: a("invalid"),
           auth: a("auth"),
+          apiKey: a("apiKey"),
+          limit: a("limit"),
           failed: a("failed"),
         },
       }

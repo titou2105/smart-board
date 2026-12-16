@@ -32,3 +32,5 @@ create policy "tasks: delete own" on public.tasks for delete to authenticated us
 
 revoke all on public.tasks from anon, authenticated;
 grant select, insert, update, delete on public.tasks to authenticated, service_role;
+
+-- Daily cap on the paid assistant (US-6.3): see supabase/migrations/003-assistant-usage.sql, to run as well.
