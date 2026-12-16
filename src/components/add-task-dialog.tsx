@@ -16,7 +16,8 @@ export interface AssistantLabels {
   manual: string;
   /** "Continuer à la main" after a failure: the empty form, with the sentence as title (US-6.6). */
   continueManually: string;
-  says: string;
+  /** Back from the pre-filled card to the sentence, kept as typed (US-6.2). */
+  editSentence: string;
   errors: Record<Extract<AskAssistantResult, { ok: false }>["error"], string>;
 }
 
@@ -29,7 +30,8 @@ const SENTENCE_ERRORS: ReadonlySet<string> = new Set(["required", "tooLong"]);
 /**
  * "Add a task" (US-2.2): same sheet and same form as the detail, with the category in addition.
  * With an assistant (US-6.1, D26): first one sentence, then the same form pre-filled with what the assistant
- * understood, its question above and the missing fields highlighted. Nothing is saved before "Enregistrer".
+ * understood, the missing fields highlighted with its question under each, and its guesses tagged so they can be
+ * corrected (US-6.2). Nothing is saved before "Enregistrer": closing at any step creates no card.
  * Opened by ?new=1 in the URL, like the detail, so the phone's Back button closes it.
  */
 export function AddTaskDialog({
@@ -51,6 +53,8 @@ export function AddTaskDialog({
   const [card, setCard] = useState<PreparedCard | "manual" | null>(assistant ? null : "manual");
   // After an assistant failure, the sentence becomes the title of the form typed by hand (US-6.6).
   const [manualTitle, setManualTitle] = useState("");
+  // Kept here, not in the sentence step: "Modifier ma phrase" brings it back as typed (US-6.2).
+  const [sentence, setSentence] = useState("");
 
   // Layout effect: the sheet opens before the children's effects run. showModal() puts the focus on the
   // first button (✕); opened later, it would take the focus away from the sentence field, and Enter would close.
@@ -85,6 +89,8 @@ export function AddTaskDialog({
         {card === null ? (
           assistant && (
             <SentenceStep
+              sentence={sentence}
+              onSentenceChange={setSentence}
               labels={assistant}
               cancel={labels.cancel}
               onCard={setCard}
@@ -99,17 +105,23 @@ export function AddTaskDialog({
           <TaskForm action={createTask} initial={{ ...EMPTY_CARD, title: manualTitle }} labels={labels} onCancel={closeDialog} onSaved={closeDialog} />
         ) : (
           <>
-            {(card.question || card.dueLabel) && assistant && (
-              <p role="status" className="rounded-lg bg-accent-soft p-3 text-sm">
-                <span className="block text-xs font-semibold tracking-[.06em] text-primary uppercase">{assistant.says}</span>
-                {card.dueLabel && <span className="block">{card.dueLabel}</span>}
-                {card.question}
+            {assistant && (
+              <p className="flex flex-wrap items-center gap-x-3 text-sm text-muted-foreground">
+                <span className="min-w-0 break-words italic">« {sentence.trim()} »</span>
+                <button
+                  type="button"
+                  onClick={() => setCard(null)}
+                  className="min-h-11 font-semibold text-foreground underline underline-offset-4"
+                >
+                  {assistant.editSentence}
+                </button>
               </p>
             )}
             <TaskForm
               action={createAssistantTask}
               initial={{ ...EMPTY_CARD, ...card.draft }}
               highlight={card.missingFields}
+              assistant={card}
               labels={labels}
               onCancel={closeDialog}
               onSaved={closeDialog}
@@ -123,12 +135,16 @@ export function AddTaskDialog({
 
 /** "Dis ta tâche en une phrase" (US-6.1): sends the sentence to the assistant, never saves anything. */
 function SentenceStep({
+  sentence,
+  onSentenceChange,
   labels,
   cancel,
   onCard,
   onManual,
   onCancel,
 }: {
+  sentence: string;
+  onSentenceChange: (sentence: string) => void;
   labels: AssistantLabels;
   cancel: string;
   onCard: (card: PreparedCard) => void;
@@ -140,8 +156,6 @@ function SentenceStep({
   const [error, setError] = useState<string | null>(null);
   // The assistant failed: the sentence is offered as the title of the form typed by hand (US-6.6).
   const [assistantFailed, setAssistantFailed] = useState(false);
-  // Controlled field: a form action empties the form once sent, and the sentence must stay there to try again.
-  const [sentence, setSentence] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => inputRef.current?.focus(), []);
@@ -165,12 +179,13 @@ function SentenceStep({
           {labels.sentenceLabel}
         </label>
         {/* text-lg on phones: iPhone Safari zooms into any field under 16px (US-5.3). */}
+        {/* Controlled field: a form action empties the form once sent, and the sentence must stay there to try again. */}
         <input
           ref={inputRef}
           id="task-sentence"
           name="sentence"
           value={sentence}
-          onChange={(event) => setSentence(event.target.value)}
+          onChange={(event) => onSentenceChange(event.target.value)}
           maxLength={500}
           enterKeyHint="send"
           autoComplete="off"

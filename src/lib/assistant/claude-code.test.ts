@@ -34,7 +34,8 @@ describe("createClaudeCodeAssistant", () => {
     expect(turn).toEqual({
       draft: { title: "Appeler le plombier", dueDate: "2026-12-18" },
       missingFields: ["description"],
-      question: fr.Assistant.questions.description,
+      questions: { description: fr.Assistant.questions.description },
+      deducedFields: ["title", "dueDate"],
     });
     expect(calls[0].input).toContain("Appeler le plombier avant vendredi");
     expect(calls[0].args.join(" ")).toContain("Saturday 2026-12-12");

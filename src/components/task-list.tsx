@@ -318,6 +318,7 @@ async function AddTask({ closeHref }: { closeHref: ReturnType<typeof listHref> }
       options: { perso: t("filters.perso"), pro: t("filters.pro") },
     },
     toComplete: a("toComplete"),
+    deduced: a("deduced"),
   };
   // No assistant (the real online tasks before US-6.3, D25): no sentence step, the form opens directly.
   const assistant: AssistantLabels | undefined = isAssistantAvailable()
@@ -327,7 +328,7 @@ async function AddTask({ closeHref }: { closeHref: ReturnType<typeof listHref> }
         prepare: a("prepare"),
         preparing: a("preparing"),
         manual: a("manual"),
-        says: a("says"),
+        editSentence: a("editSentence"),
         continueManually: a("continueManually"),
         errors: {
           required: a("sentenceRequired"),

@@ -21,6 +21,18 @@ export interface TaskFormLabels {
   category?: { label: string; none: string; options: Record<TaskCategory, string> };
   /** Tag on the fields the assistant could not fill (US-6.1). Only needed with `highlight`. */
   toComplete?: string;
+  /** Tag on the fields the assistant filled itself, until the user changes them (US-6.2). Only needed with `assistant`. */
+  deduced?: string;
+}
+
+/** What the assistant brought to the card (US-6.1, US-6.2, D26). */
+export interface AssistantCardHints {
+  /** One question per field it could not fill, shown under that field. */
+  questions: Partial<Record<RequiredField, string>>;
+  /** Fields it filled itself: tagged so the user checks them before saving. */
+  deducedFields: RequiredField[];
+  /** The due date it understood, written out ("Échéance comprise : vendredi 18 décembre"). */
+  dueLabel: string | null;
 }
 
 export interface TaskFormValues {
@@ -54,6 +66,7 @@ export function TaskForm({
   onCancel,
   onSaved,
   highlight = [],
+  assistant,
 }: {
   action: FormAction;
   initial: TaskFormValues;
@@ -62,12 +75,16 @@ export function TaskForm({
   onSaved: () => void;
   /** Fields the assistant left empty (US-6.1, D26): shown until the user fills them. */
   highlight?: RequiredField[];
+  /** What the assistant understood and asks (US-6.2): its questions under the fields, its guesses tagged. */
+  assistant?: AssistantCardHints;
 }) {
   const [state, formAction, pending] = useActionState(action, { status: "idle" });
   const formRef = useRef<HTMLFormElement>(null);
   const values = state.values ?? initial;
   // Fields still to complete: a field leaves the list as soon as the user types in it.
   const [toComplete, setToComplete] = useState<ReadonlySet<RequiredField>>(() => new Set(highlight));
+  // Fields the user has changed: an assistant guess the user corrected is no longer the assistant's (US-6.2).
+  const [changed, setChanged] = useState<ReadonlySet<RequiredField>>(() => new Set());
 
   // Focus where the user has something to do: the first field to complete, otherwise the title.
   useEffect(() => {
@@ -86,26 +103,34 @@ export function TaskForm({
     return code ? labels.errors[code] : null;
   }
 
-  const describedBy = (name: keyof TaskFormValues) => (errorOf(name) ? `task-${name}-error` : undefined);
-
   /** True while an assistant-highlighted field is still empty (and has no error, which wins). */
   const pendingField = (name: RequiredField) => toComplete.has(name) && !errorOf(name);
-  const tagOf = (name: RequiredField) => (pendingField(name) ? labels.toComplete : undefined);
+  /** True while a field filled by the assistant still holds its guess (US-6.2). */
+  const deducedField = (name: RequiredField) => !!assistant?.deducedFields.includes(name) && !changed.has(name);
+  const tagOf = (name: RequiredField) =>
+    pendingField(name) ? labels.toComplete : deducedField(name) && !errorOf(name) ? labels.deduced : undefined;
+  /** The assistant's question under a field it could not fill, until the user fills it (D26, US-6.2). */
+  const hintOf = (name: RequiredField) => (pendingField(name) ? (assistant?.questions[name] ?? null) : null);
+  // The understood date stays under the field only while the date is the assistant's: once corrected, it would be wrong.
+  const dueLabel = deducedField("dueDate") ? (assistant?.dueLabel ?? null) : null;
+
+  const describedBy = (name: keyof TaskFormValues) => {
+    const ids = [];
+    if (name !== "category" && (hintOf(name) || (name === "dueDate" && dueLabel))) ids.push(`task-${name}-hint`);
+    if (errorOf(name)) ids.push(`task-${name}-error`);
+    return ids.length > 0 ? ids.join(" ") : undefined;
+  };
+
   const trackInput = (name: RequiredField) => (event: React.FormEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    if (!highlight.includes(name)) return;
-    const filled = event.currentTarget.value.trim() !== "";
-    setToComplete((current) => {
-      const next = new Set(current);
-      if (filled) next.delete(name);
-      else next.add(name);
-      return next;
-    });
+    const value = event.currentTarget.value;
+    setChanged((current) => toggle(current, name, value !== (initial[name] ?? "")));
+    if (highlight.includes(name)) setToComplete((current) => toggle(current, name, value.trim() === ""));
   };
 
   return (
     // key: when the server sends values back after a refused save, the fields show them.
     <form ref={formRef} action={formAction} noValidate className="flex flex-col gap-4" key={state.savedAt ?? JSON.stringify(values)}>
-      <Field name="title" label={labels.title} error={errorOf("title")} tag={tagOf("title")}>
+      <Field name="title" label={labels.title} error={errorOf("title")} tag={tagOf("title")} hint={hintOf("title")}>
         <input
           id="task-title"
           name="title"
@@ -116,7 +141,7 @@ export function TaskForm({
           className={cn(FIELD, pendingField("title") && TO_COMPLETE, errorOf("title") && "border-destructive")}
         />
       </Field>
-      <Field name="description" label={labels.description} error={errorOf("description")} tag={tagOf("description")}>
+      <Field name="description" label={labels.description} error={errorOf("description")} tag={tagOf("description")} hint={hintOf("description")}>
         <textarea
           id="task-description"
           name="description"
@@ -128,7 +153,7 @@ export function TaskForm({
           className={cn(FIELD, pendingField("description") && TO_COMPLETE, errorOf("description") && "border-destructive")}
         />
       </Field>
-      <Field name="dueDate" label={labels.dueDate} error={errorOf("dueDate")} tag={tagOf("dueDate")}>
+      <Field name="dueDate" label={labels.dueDate} error={errorOf("dueDate")} tag={tagOf("dueDate")} hint={hintOf("dueDate") ?? dueLabel}>
         <input
           id="task-dueDate"
           name="dueDate"
@@ -171,12 +196,22 @@ export function TaskForm({
   );
 }
 
+/** Adds `name` to the set when `present`, removes it otherwise; same set when nothing changes (no re-render). */
+function toggle<T>(set: ReadonlySet<T>, name: T, present: boolean): ReadonlySet<T> {
+  if (set.has(name) === present) return set;
+  const next = new Set(set);
+  if (present) next.add(name);
+  else next.delete(name);
+  return next;
+}
+
 /** A labelled field with its error message under it (design system: label visible, error in red under the field). */
 function Field({
   name,
   label,
   error,
   tag,
+  hint,
   children,
 }: {
   name: keyof TaskFormValues;
@@ -184,6 +219,8 @@ function Field({
   error: string | null;
   /** Short tag after the label, e.g. "À compléter" (US-6.1). */
   tag?: string;
+  /** A line under the field, e.g. the assistant's question (US-6.2). */
+  hint?: string | null;
   children: React.ReactNode;
 }) {
   return (
@@ -193,6 +230,11 @@ function Field({
         {tag && <span className="rounded-sm bg-accent-soft px-1.5 py-0.5 text-[0.7rem] tracking-normal text-primary normal-case">{tag}</span>}
       </label>
       {children}
+      {hint && (
+        <p id={`task-${name}-hint`} className="text-sm text-primary">
+          {hint}
+        </p>
+      )}
       {error && (
         <p id={`task-${name}-error`} className="text-sm text-destructive">
           {error}

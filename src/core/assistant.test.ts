@@ -36,16 +36,25 @@ describe("parseAssistantDraft", () => {
 });
 
 describe("buildTurn", () => {
-  it("asks for the first missing field", () => {
+  it("asks for the missing field and lists what the assistant filled", () => {
     expect(buildTurn({ title: "a", dueDate: "2026-12-18" }, questions)).toEqual({
       draft: { title: "a", dueDate: "2026-12-18" },
       missingFields: ["description"],
-      question: "Détails ?",
+      questions: { description: "Détails ?" },
+      deducedFields: ["title", "dueDate"],
     });
   });
 
+  it("asks every missing question at once, on the card (D26, US-6.2)", () => {
+    const turn = buildTurn({ title: "a" }, questions);
+    expect(turn.questions).toEqual({ description: questions.description, dueDate: questions.dueDate });
+    expect(turn.deducedFields).toEqual(["title"]);
+  });
+
   it("asks nothing when the card is complete", () => {
-    expect(buildTurn({ title: "a", description: "b", dueDate: "2026-12-18" }, questions).question).toBeNull();
+    const turn = buildTurn({ title: "a", description: "b", dueDate: "2026-12-18" }, questions);
+    expect(turn.questions).toEqual({});
+    expect(turn.deducedFields).toEqual(["title", "description", "dueDate"]);
   });
 });
 

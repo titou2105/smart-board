@@ -121,9 +121,10 @@
     "invalid": "The assistant sent back an unreadable answer: no card was created. Try again, or go on by hand.",
     "auth": "Claude Code's sign-in has expired. Type “claude auth login” in a terminal, or go on by hand.",
     "continueManually": "Go on by hand",
-    "says": "Assistant",
+    "editSentence": "Edit my sentence",
     "understoodDate": "Due date understood: {date}",
     "toComplete": "To complete",
+    "deduced": "Inferred, please check",
     "questions": {
       "title": "What do you need to do, in a few words?",
       "description": "Can you add a little detail (context, useful notes)?",
