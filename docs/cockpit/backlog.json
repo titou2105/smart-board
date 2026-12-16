@@ -657,7 +657,7 @@
       "epic": "E6",
       "title": "Évaluer l'assistant",
       "size": "M",
-      "status": "todo",
+      "status": "in_progress",
       "story": "En tant que porteur du projet, je veux un jeu de 20 phrases avec le résultat attendu, afin de mesurer la qualité de l'assistant à chaque changement.",
       "criteria": [
         "Un script affiche le taux de champs correctement extraits."
