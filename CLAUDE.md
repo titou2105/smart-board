@@ -47,7 +47,7 @@ l'assistant pose les questions qui manquent (titre, description, échéance) et 
 ## Variables d'environnement
 Voir `.env.example`. Copier en `.env.local`. Ne jamais commiter `.env.local`.
 `DATA_PROVIDER=mock|file|supabase` : `mock` (défaut) affiche les tâches fictives, `file` les vraies tâches de `data/tasks.json`, `supabase` les mêmes en ligne (`SUPABASE_URL`/`SUPABASE_SECRET_KEY`, côté serveur, voir docs/supabase.md).
-`LLM_PROVIDER=none|mock|claude-code|claude` : l'assistant de « Ajouter une tâche » ; vide = `mock`, sauf avec `DATA_PROVIDER=supabase` où c'est `none` (D25). `claude-code` appelle `claude -p` en local (refusé en ligne) ; `claude` = API, US-6.3.
+`LLM_PROVIDER=none|mock|claude-code|claude` : l'assistant de « Ajouter une tâche » ; vide = `mock`, sauf avec `DATA_PROVIDER=supabase` où c'est `none` (D25). `claude-code` appelle `claude -p` en local (refusé en ligne) ; `claude` = API payante (`ASSISTANT_MODEL`, plafond `ASSISTANT_DAILY_LIMIT`, jamais sur la démo, voir docs/claude-api.md).
 `MAIL_PROVIDER=mock|gmail|yahoo` : `mock` (défaut, et forcé en démo) lit des mails fictifs ; `gmail` lit ta boîte (`GOOGLE_CLIENT_ID`/`SECRET`, voir docs/gmail.md) ; `yahoo` arrive avec US-8.4.
 `ANTHROPIC_API_KEY` reste côté serveur : jamais de préfixe `NEXT_PUBLIC_`.
 
@@ -61,8 +61,8 @@ Voir `.env.example`. Copier en `.env.local`. Ne jamais commiter `.env.local`.
   puis vérifier avec `npm run lock:check`.
 
 ## Où on en est
-2026-12-16 — M3 en cours (33/35 US). US-6.4 livrée : `npm run assistant:eval` mesure l'assistant sur 20 phrases (Claude Code : 98 % des champs justes, mock : 58 %).
-Prochaine étape : US-6.3 (API Claude, payante : à cadrer), à comparer avec `assistant:eval`. À confirmer : test de l'install + connexion sur ton téléphone Android. Si `claude -p` dit « Failed to authenticate » : `claude auth login`.
+2026-12-16 — M3 en cours (34/35 US). US-6.3 livrée : `LLM_PROVIDER=claude` (API, Opus 5.5 par défaut, 30 cartes/jour max), testée sans vraie clé.
+Prochaine étape : mettre la clé dans `.env.local`, lancer `npm run assistant:eval -- --provider claude` (Opus puis Haiku) et choisir le modèle, puis la mise en ligne (`docs/claude-api.md` : SQL Supabase + Vercel). Reste US-8.4 (Yahoo).
 Blocages : SMTP gratuit Supabase = environ 2 mails par heure. Supabase gratuit se met en pause après 7 jours sans usage. Gmail en mode Test : `mail:connect` tous les 7 jours (reconnecté le 14/12).
 
 ## Décisions
