@@ -121,9 +121,10 @@
     "invalid": "L'assistant a renvoyé une réponse illisible : aucune carte n'a été créée. Réessaie, ou continue à la main.",
     "auth": "La connexion de Claude Code a expiré. Tape « claude auth login » dans un terminal, ou continue à la main.",
     "continueManually": "Continuer à la main",
-    "says": "L'assistant",
+    "editSentence": "Modifier ma phrase",
     "understoodDate": "Échéance comprise : {date}",
     "toComplete": "À compléter",
+    "deduced": "Déduit, à vérifier",
     "questions": {
       "title": "Que dois-tu faire, en quelques mots ?",
       "description": "Peux-tu préciser un peu (contexte, détails utiles) ?",

@@ -197,14 +197,19 @@ export async function TaskList({ searchParams }: { searchParams: Promise<Record<
     );
   }
 
+  // The add sheet sits at the same place whether the list is empty or not: when the first task is saved,
+  // the list appears and React keeps the same sheet, which then closes. Inside each branch, it was re-created
+  // and opened again, empty (found in US-6.2).
   if (allTasks.length === 0) {
     return (
-      <div className="flex flex-col gap-4">
-        <AddTaskLink filter={filter} t={t} />
-        <p className="rounded-lg border border-dashed p-6 text-center text-muted-foreground">{t("empty")}</p>
-        <Demo />
+      <>
+        <div className="flex flex-col gap-4">
+          <AddTaskLink filter={filter} t={t} />
+          <p className="rounded-lg border border-dashed p-6 text-center text-muted-foreground">{t("empty")}</p>
+          <Demo />
+        </div>
         {addTask}
-      </div>
+      </>
     );
   }
 
@@ -216,45 +221,47 @@ export async function TaskList({ searchParams }: { searchParams: Promise<Record<
   const openTask = openTaskId ? allTasks.find((task) => task.id === openTaskId) : undefined;
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-3">
-        <AddTaskLink filter={filter} t={t} />
-        <WeekSummaryCard summary={summarizeWeek(tasks, today)} t={t} />
-        <CategoryFilters active={filter} t={t} />
+    <>
+      <div className="flex flex-col gap-6">
+        <div className="flex flex-col gap-3">
+          <AddTaskLink filter={filter} t={t} />
+          <WeekSummaryCard summary={summarizeWeek(tasks, today)} t={t} />
+          <CategoryFilters active={filter} t={t} />
+        </div>
+
+        {openGroups.length === 0 && <p className="text-muted-foreground">{t("emptyFilter")}</p>}
+
+        {openGroups.map((group) => (
+          <section key={group} aria-labelledby={`group-${group}`}>
+            <h2 id={`group-${group}`} className={cn(SECTION_LABEL, GROUP_COLOR[group])}>
+              {t(`groups.${group}`)} · {groups[group].length}
+            </h2>
+            <ul className="divide-y overflow-hidden rounded-lg border bg-card shadow-card">
+              {groups[group].map((task) => (
+                <TaskRow key={task.id} task={task} today={today} showDate={group !== "today"} openHref={listHref(filter, task.id)} t={t} />
+              ))}
+            </ul>
+          </section>
+        ))}
+
+        {groups.done.length > 0 && (
+          <details>
+            <summary className="flex min-h-11 cursor-pointer items-center text-sm text-muted-foreground">
+              {t("done", { count: groups.done.length })}
+            </summary>
+            <ul className="mt-2 divide-y overflow-hidden rounded-lg border bg-card">
+              {groups.done.map((task) => (
+                <TaskRow key={task.id} task={task} today={today} showDate openHref={listHref(filter, task.id)} t={t} />
+              ))}
+            </ul>
+          </details>
+        )}
+
+        <Demo />
+        {openTask && <TaskDetail task={openTask} today={today} closeHref={listHref(filter)} />}
       </div>
-
-      {openGroups.length === 0 && <p className="text-muted-foreground">{t("emptyFilter")}</p>}
-
-      {openGroups.map((group) => (
-        <section key={group} aria-labelledby={`group-${group}`}>
-          <h2 id={`group-${group}`} className={cn(SECTION_LABEL, GROUP_COLOR[group])}>
-            {t(`groups.${group}`)} · {groups[group].length}
-          </h2>
-          <ul className="divide-y overflow-hidden rounded-lg border bg-card shadow-card">
-            {groups[group].map((task) => (
-              <TaskRow key={task.id} task={task} today={today} showDate={group !== "today"} openHref={listHref(filter, task.id)} t={t} />
-            ))}
-          </ul>
-        </section>
-      ))}
-
-      {groups.done.length > 0 && (
-        <details>
-          <summary className="flex min-h-11 cursor-pointer items-center text-sm text-muted-foreground">
-            {t("done", { count: groups.done.length })}
-          </summary>
-          <ul className="mt-2 divide-y overflow-hidden rounded-lg border bg-card">
-            {groups.done.map((task) => (
-              <TaskRow key={task.id} task={task} today={today} showDate openHref={listHref(filter, task.id)} t={t} />
-            ))}
-          </ul>
-        </details>
-      )}
-
-      <Demo />
-      {openTask && <TaskDetail task={openTask} today={today} closeHref={listHref(filter)} />}
       {addTask}
-    </div>
+    </>
   );
 }
 
@@ -318,6 +325,7 @@ async function AddTask({ closeHref }: { closeHref: ReturnType<typeof listHref> }
       options: { perso: t("filters.perso"), pro: t("filters.pro") },
     },
     toComplete: a("toComplete"),
+    deduced: a("deduced"),
   };
   // No assistant (the real online tasks before US-6.3, D25): no sentence step, the form opens directly.
   const assistant: AssistantLabels | undefined = isAssistantAvailable()
@@ -327,7 +335,7 @@ async function AddTask({ closeHref }: { closeHref: ReturnType<typeof listHref> }
         prepare: a("prepare"),
         preparing: a("preparing"),
         manual: a("manual"),
-        says: a("says"),
+        editSentence: a("editSentence"),
         continueManually: a("continueManually"),
         errors: {
           required: a("sentenceRequired"),

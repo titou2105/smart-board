@@ -10,8 +10,13 @@ export interface AssistantTurn {
   draft: TaskDraft;
   /** Required fields still missing after this turn. */
   missingFields: RequiredField[];
-  /** The next question to ask the user, or null when the draft is complete. */
-  question: string | null;
+  /**
+   * One question per missing field, shown under that field on the card (D26, US-6.2):
+   * all the questions at once, not one after the other. Empty when the draft is complete.
+   */
+  questions: Partial<Record<RequiredField, string>>;
+  /** Fields the assistant filled itself: the user checks them, and can correct them, before saving (US-6.2). */
+  deducedFields: RequiredField[];
 }
 
 export interface TaskAssistant {
@@ -26,12 +31,16 @@ export interface TaskAssistant {
 export type AssistantQuestions = Record<RequiredField, string>;
 
 /**
- * Builds the turn shown to the user from a draft: what is still missing and the question for the first gap.
- * The questions come from messages/, never from the AI, so they are always in the interface language (D27).
+ * Builds the turn shown to the user from a draft: what is still missing, the question for each gap,
+ * and what the assistant filled itself. The questions come from messages/, never from the AI,
+ * so they are always in the interface language (D27).
  */
 export function buildTurn(draft: TaskDraft, questions: AssistantQuestions): AssistantTurn {
   const missingFields = findMissingFields(draft);
-  return { draft, missingFields, question: missingFields.length > 0 ? questions[missingFields[0]] : null };
+  const asked: Partial<Record<RequiredField, string>> = {};
+  for (const field of missingFields) asked[field] = questions[field];
+  const deducedFields = REQUIRED_FIELDS.filter((field) => !missingFields.includes(field));
+  return { draft, missingFields, questions: asked, deducedFields };
 }
 
 /** Longest text kept per field: an AI answer must not fill the card with a whole essay. */

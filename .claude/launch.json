@@ -75,6 +75,23 @@
       "port": 3201
     },
     {
+      "name": "assistant-fichier",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "3400"
+      ],
+      "env": {
+        "DATA_PROVIDER": "file",
+        "TASKS_FILE": ".tmp-verif/us62-tasks.json",
+        "LLM_PROVIDER": "claude-code"
+      },
+      "port": 3400
+    },
+    {
       "name": "mails-claude-code",
       "runtimeExecutable": "npm",
       "runtimeArgs": [
