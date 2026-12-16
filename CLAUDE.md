@@ -25,6 +25,7 @@ l'assistant pose les questions qui manquent (titre, description, échéance) et 
 - Ajouter des tâches : skill `/tache` (`.claude/skills/tache/`), qui appelle `npm run --silent tasks:list` puis `tasks:add` (JSON sur l'entrée standard)
 - Remplir la boîte de réception avec les propositions fictives : `npm run proposals:seed` (`PROPOSALS_FILE` pour un autre fichier)
 - Copier une fois `data/tasks.json` dans Supabase : `npm run tasks:import` (guide : `docs/supabase.md`)
+- Évaluer l'assistant sur 20 phrases (`src/mocks/assistant-eval-cases.ts`) : `npm run assistant:eval` (mock) ou `-- --provider claude-code` (vrai, gratuit)
 
 ## Structure
 - `src/core/` — logique métier **pure** (aucun import React/Next) : type `Task`, champs obligatoires,
@@ -60,8 +61,8 @@ Voir `.env.example`. Copier en `.env.local`. Ne jamais commiter `.env.local`.
   puis vérifier avec `npm run lock:check`.
 
 ## Où on en est
-2026-12-16 — M3 en cours (32/35 US). US-6.2 livrée : la carte de l'assistant pose toutes ses questions sous les champs, signale les champs déduits (corrigeables), et « Modifier ma phrase » revient à la phrase.
-Prochaine étape : US-6.3 (API Claude, payante : à cadrer) ou US-6.4 (évaluer l'assistant). À confirmer : test de l'install + connexion sur ton téléphone Android. Si `claude -p` dit « Failed to authenticate » : `claude auth login`.
+2026-12-16 — M3 en cours (33/35 US). US-6.4 livrée : `npm run assistant:eval` mesure l'assistant sur 20 phrases (Claude Code : 98 % des champs justes, mock : 58 %).
+Prochaine étape : US-6.3 (API Claude, payante : à cadrer), à comparer avec `assistant:eval`. À confirmer : test de l'install + connexion sur ton téléphone Android. Si `claude -p` dit « Failed to authenticate » : `claude auth login`.
 Blocages : SMTP gratuit Supabase = environ 2 mails par heure. Supabase gratuit se met en pause après 7 jours sans usage. Gmail en mode Test : `mail:connect` tous les 7 jours (reconnecté le 14/12).
 
 ## Décisions
