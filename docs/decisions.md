@@ -121,3 +121,7 @@
   Gmail absente, expirée (`invalid_grant`) ou refusée (401) lève une `MailAccessError` : l'écran dit de relancer
   `npm run mail:connect`. Pourquoi : `handledIds` ne couvrait que les mails qui avaient donné une proposition ; une
   newsletter était renvoyée à Claude à chaque relevé (plus lent, et risque d'une tâche inventée à une relecture).
+- 2026-12-16 — La carte de l'assistant porte tout le contrat de l'US-6.2 : `AssistantTurn` renvoie `questions` (une par champ
+  manquant, affichée sous le champ) et `deducedFields` (champs remplis par l'assistant, étiquetés « Déduit, à vérifier »
+  tant qu'on ne les a pas modifiés) au lieu d'une seule `question`. L'« Échéance comprise » disparaît dès que la date est
+  corrigée. Pourquoi : D26 regroupe les questions sur la carte ; un libellé resté sur l'ancienne date serait faux.

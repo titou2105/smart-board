@@ -628,14 +628,15 @@
       "epic": "E6",
       "title": "Questions de relance et validation",
       "size": "M",
-      "status": "in_progress",
+      "status": "done",
       "story": "En tant qu'utilisateur, je veux que l'assistant me demande ce qui manque puis me montre la tâche, afin de ne rien enregistrer d'incomplet ou de faux.",
       "criteria": [
         "Je peux abandonner à tout moment, sans qu'aucune carte ne soit créée.",
         "Je peux corriger un champ déduit par l'assistant (ex. la date) avant de valider."
       ],
       "issue": "https://github.com/titou2105/smart-board/issues/51",
-      "note": "Critères revus le 2026-12-06 : avec la carte pré-remplie (D26), les questions sont regroupées sur la carte, plus une par une."
+      "note": "Critères revus le 2026-12-06 : avec la carte pré-remplie (D26), les questions sont regroupées sur la carte, plus une par une.",
+      "doneAt": "2026-12-16"
     },
     {
       "id": "US-6.3",
