@@ -125,3 +125,8 @@
   manquant, affichée sous le champ) et `deducedFields` (champs remplis par l'assistant, étiquetés « Déduit, à vérifier »
   tant qu'on ne les a pas modifiés) au lieu d'une seule `question`. L'« Échéance comprise » disparaît dès que la date est
   corrigée. Pourquoi : D26 regroupe les questions sur la carte ; un libellé resté sur l'ancienne date serait faux.
+- 2026-12-16 — L'évaluation de l'assistant (US-6.4) note chaque champ à part : titre = mots-clés attendus (sans accents
+  ni majuscules, alternatives séparées par « | »), description = mots-clés ou vide si la phrase n'a pas de détail, échéance
+  = date exacte, lue depuis un jour de référence figé (mercredi 16/12/2026). Hors `npm run check` et de la CI. Pourquoi : un
+  titre est du texte libre (l'égalité exacte serait trop sévère), « demain » n'a qu'une bonne réponse un jour donné, et
+  `claude -p` ne tourne pas sur la CI.

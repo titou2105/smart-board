@@ -657,12 +657,13 @@
       "epic": "E6",
       "title": "Évaluer l'assistant",
       "size": "M",
-      "status": "in_progress",
+      "status": "done",
       "story": "En tant que porteur du projet, je veux un jeu de 20 phrases avec le résultat attendu, afin de mesurer la qualité de l'assistant à chaque changement.",
       "criteria": [
         "Un script affiche le taux de champs correctement extraits."
       ],
-      "issue": "https://github.com/titou2105/smart-board/issues/53"
+      "issue": "https://github.com/titou2105/smart-board/issues/53",
+      "doneAt": "2026-12-16"
     },
     {
       "id": "US-8.4",
