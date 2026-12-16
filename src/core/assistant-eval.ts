@@ -38,7 +38,7 @@ export type FieldScores = Record<RequiredField, boolean>;
 export function normalize(text: string): string {
   return text
     .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
+    .replace(/[\u0300-\u036f]/g, "") // the accents NFD split off the letters
     .toLowerCase()
     .replace(/\s+/g, " ")
     .trim();

@@ -65,7 +65,13 @@ async function main() {
   for (const field of REQUIRED_FIELDS) console.log(`  ${field.padEnd(12)} ${formatRate(summary.byField[field])}`);
   console.log(`  ${"total".padEnd(12)} ${formatRate(summary.overall)}`);
   const failures = results.filter((result) => result.error).length;
-  if (failures) console.log(`\n⚠️  ${failures} appel(s) en échec, comptés comme faux.`);
+  if (failures) {
+    console.log(`\n⚠️  ${failures} appel(s) en échec, comptés comme faux.`);
+    process.exitCode = 1; // a failed call usually means Claude Code is not usable: worth noticing in a terminal
+  }
 }
 
-main();
+main().catch((error) => {
+  console.error(error);
+  process.exit(1);
+});
