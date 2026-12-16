@@ -3,7 +3,7 @@
   "project": {
     "name": "Smart Board",
     "tagline": "« Dis-le, c'est rangé. » Une to-do où l'assistant te pose les questions qui manquent.",
-    "updatedAt": "2026-12-14"
+    "updatedAt": "2026-12-16"
   },
   "milestones": [
     {
@@ -628,7 +628,7 @@
       "epic": "E6",
       "title": "Questions de relance et validation",
       "size": "M",
-      "status": "todo",
+      "status": "in_progress",
       "story": "En tant qu'utilisateur, je veux que l'assistant me demande ce qui manque puis me montre la tâche, afin de ne rien enregistrer d'incomplet ou de faux.",
       "criteria": [
         "Je peux abandonner à tout moment, sans qu'aucune carte ne soit créée.",
