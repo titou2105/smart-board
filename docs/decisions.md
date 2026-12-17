@@ -131,9 +131,13 @@
   titre est du texte libre (l'égalité exacte serait trop sévère), « demain » n'a qu'une bonne réponse un jour donné, et
   `claude -p` ne tourne pas sur la CI.
 - 2026-12-16 — Assistant sur l'API Claude (US-6.3) : SDK officiel `@anthropic-ai/sdk`, endpoint bêta pour les « fallbacks »
-  (si Opus refuse une phrase, l'API la repasse sur un autre modèle). Modèle `ASSISTANT_MODEL`, Opus 5.5 par défaut (Haiku 5.5
+  (si Opus refuse une phrase, l'API la repasse sur un autre modèle). Modèle `ASSISTANT_MODEL`, Opus 5.5 par défaut (remplacé par Haiku 5.5 le 18/12 ; Haiku 5.5
   environ 40 fois moins cher, à départager avec `assistant:eval`). Réponse JSON imposée, effort « low », 2 000 tokens au plus,
   aucun nouvel essai automatique. Plafond `ASSISTANT_DAILY_LIMIT` (30/jour) compté avant l'appel : fonction Supabase
   `take_assistant_call` par compte en ligne (comptage et contrôle en une instruction), fichier `data/assistant-usage.json`
   sur le PC. En ligne, `claude` exige `DATA_PROVIDER=supabase` : jamais sur la démo publique. Clé exigée explicitement (pas de
   repli sur une connexion `ant auth login`). Pourquoi : borner la facture, garder la clé côté serveur, mesurer avant de choisir le modèle.
+- 2026-12-18 — Modèle de l'assistant en ligne : **Haiku 5.5** par défaut (`DEFAULT_CLAUDE_MODEL`), au lieu d'Opus 5.5.
+  Éval réelle sur les 20 phrases : Haiku 97 % et Opus 97 % (titre et échéance 100 %, description 90 % chacun ;
+  Claude Code 98 %), pour 0,009 centime par carte contre 0,29. Pourquoi : qualité égale, coût environ 30 fois plus bas,
+  et les questions de relance rattrapent une description vide. Repasser à Opus = `ASSISTANT_MODEL=claude-opus-5-5`.

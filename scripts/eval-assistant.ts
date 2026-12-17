@@ -4,7 +4,7 @@
  * Run: npm run assistant:eval                              (mock: free, instant, to check the script itself)
  *      npm run assistant:eval -- --provider claude-code    (the real local Claude Code: free, about a minute)
  *      npm run assistant:eval -- --provider claude         (the Claude API: paid, a few cents; prints the cost.
- *                                                           ASSISTANT_MODEL picks the model, Opus 5.5 by default)
+ *                                                           ASSISTANT_MODEL picks the model, Haiku 5.5 by default)
  * Not part of `npm run check`: the score is a measure to compare after each change, not a pass/fail test.
  */
 import { existsSync } from "node:fs";

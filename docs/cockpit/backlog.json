@@ -649,7 +649,7 @@
         "LLM_PROVIDER=claude utilise l'API côté serveur ; la clé n'est jamais envoyée au navigateur.",
         "Un plafond d'appels par jour évite toute mauvaise surprise sur la facture."
       ],
-      "note": "Livrée sans appel réel à l'API (clé pas encore prête) : critères vérifiés avec une fausse clé et un plafond de 2. À faire dès que la clé est dans .env.local : npm run assistant:eval -- --provider claude (Opus 5.5 puis Haiku 5.5), puis la mise en ligne (docs/claude-api.md).",
+      "note": "Livrée sans appel réel à l'API (clé pas encore prête) : critères vérifiés avec une fausse clé et un plafond de 2. Éval réelle faite le 18/12 : Opus 5.5 et Haiku 5.5 à 97 %, Haiku retenu (environ 30 fois moins cher). Reste la mise en ligne (docs/claude-api.md).",
       "issue": "https://github.com/titou2105/smart-board/issues/52",
       "doneAt": "2026-12-16"
     },

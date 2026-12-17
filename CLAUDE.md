@@ -61,8 +61,8 @@ Voir `.env.example`. Copier en `.env.local`. Ne jamais commiter `.env.local`.
   puis vérifier avec `npm run lock:check`.
 
 ## Où on en est
-2026-12-16 — M3 en cours (34/35 US). US-6.3 livrée : `LLM_PROVIDER=claude` (API, Opus 5.5 par défaut, 30 cartes/jour max), testée sans vraie clé.
-Prochaine étape : mettre la clé dans `.env.local`, lancer `npm run assistant:eval -- --provider claude` (Opus puis Haiku) et choisir le modèle, puis la mise en ligne (`docs/claude-api.md` : SQL Supabase + Vercel). Reste US-8.4 (Yahoo).
+2026-12-18 — M3 en cours (34/35 US). Assistant API (`LLM_PROVIDER=claude`) : éval réelle faite, Haiku 5.5 choisi (97 %, 0,009 centime/carte), 30 cartes/jour max.
+Prochaine étape : finir la mise en ligne (`docs/claude-api.md` : SQL Supabase + variables Vercel) et tester une vraie carte. Reste US-8.4 (Yahoo).
 Blocages : SMTP gratuit Supabase = environ 2 mails par heure. Supabase gratuit se met en pause après 7 jours sans usage. Gmail en mode Test : `mail:connect` tous les 7 jours (reconnecté le 14/12).
 
 ## Décisions
