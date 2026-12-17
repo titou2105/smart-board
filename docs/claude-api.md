@@ -6,11 +6,13 @@ C'est le seul assistant qui marche dans l'app en ligne. Il est **payant à chaqu
 ## Ce que ça coûte
 | Modèle (`ASSISTANT_MODEL`) | Par carte (estimé) | 10 cartes/jour |
 |---|---|---|
-| `claude-opus-5-5` (par défaut) | ≈ 0,7 centime | ≈ 2 $/mois |
-| `claude-haiku-5-5` | ≈ 0,02 centime | ≈ 0,06 $/mois |
+| `claude-haiku-5-5` (par défaut) | 0,009 centime (mesuré) | ≈ 0,03 $/mois |
+| `claude-opus-5-5` | 0,29 centime (mesuré) | ≈ 0,90 $/mois |
+
+Mesure du 18/12/2026 sur les 20 phrases de l'éval : 97 % de champs justes pour les deux (Claude Code : 98 %).
 
 `npm run assistant:eval -- --provider claude` mesure le vrai coût et la qualité sur 20 phrases (quelques centimes).
-Pour Haiku : `$env:ASSISTANT_MODEL="claude-haiku-5-5"; npm run assistant:eval -- --provider claude` (PowerShell).
+Pour Opus : `$env:ASSISTANT_MODEL="claude-opus-5-5"; npm run assistant:eval -- --provider claude` (PowerShell).
 
 ## Les garde-fous
 1. **Crédits prépayés, sans recharge automatique** (console Anthropic → Billing) : crédit épuisé = l'API refuse, rien n'est débité de plus.
@@ -18,8 +20,8 @@ Pour Haiku : `$env:ASSISTANT_MODEL="claude-haiku-5-5"; npm run assistant:eval --
 3. **Plafond dans l'app** : `ASSISTANT_DAILY_LIMIT` cartes par jour (30 par défaut ; par compte en ligne, dans Supabase ;
    dans `data/assistant-usage.json` sur le PC). Au-delà, l'app le dit et on continue à la main.
 4. **Jamais sur la démo publique** : en ligne, `claude` exige `DATA_PROVIDER=supabase` (comptes connectés). Une réponse
-   coûte au plus 2 000 tokens (environ 4 centimes avec Opus 5.5). Si Opus refuse une phrase, l'API la repasse sur un
-   autre modèle (« fallback »), facturé à son propre prix : cas rare pour une phrase de to-do.
+   coûte au plus 2 000 tokens (moins de 1 centime avec Haiku 5.5, environ 4 avec Opus 5.5). Avec Opus seulement, si le
+   modèle refuse une phrase, l'API la repasse sur un autre modèle (« fallback »), facturé à son propre prix : cas rare.
 
 La clé `ANTHROPIC_API_KEY` n'est lue que par le serveur, au moment de l'appel. Jamais de préfixe `NEXT_PUBLIC_`.
 

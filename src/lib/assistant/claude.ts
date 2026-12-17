@@ -17,12 +17,15 @@ import { buildSystemPrompt, CARD_SCHEMA } from "./claude-code";
  * Server-side only: ANTHROPIC_API_KEY is read here, at call time, and never leaves the server.
  */
 
-/** The model used when ASSISTANT_MODEL is not set (the one Anthropic recommends by default). */
-export const DEFAULT_CLAUDE_MODEL = "claude-opus-5-5";
+/**
+ * The model used when ASSISTANT_MODEL is not set. Haiku 5.5: same score as Opus 5.5 on the 20-sentence
+ * evaluation (97 %), about 30 times cheaper per card (decision of 2026-12-18).
+ */
+export const DEFAULT_CLAUDE_MODEL = "claude-haiku-5-5";
 
 /**
  * Longest answer, thinking included. A card is about 100 tokens: this leaves room to think,
- * and caps what one call can cost (about 4 cents with Opus 5.5).
+ * and caps what one call can cost (about 4 cents with Opus 5.5, far less with Haiku).
  */
 const MAX_TOKENS = 2000;
 

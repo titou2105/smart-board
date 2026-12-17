@@ -107,9 +107,9 @@ describe("buildClaudeRequest", () => {
 });
 
 describe("readClaudeModel", () => {
-  it("uses ASSISTANT_MODEL, or Opus 5.5 by default", () => {
-    expect(readClaudeModel({})).toBe(DEFAULT_CLAUDE_MODEL);
-    expect(readClaudeModel({ ASSISTANT_MODEL: " claude-haiku-5-5 " })).toBe("claude-haiku-5-5");
+  it("uses ASSISTANT_MODEL, or Haiku 5.5 by default", () => {
+    expect(readClaudeModel({})).toBe("claude-haiku-5-5");
+    expect(readClaudeModel({ ASSISTANT_MODEL: " claude-opus-5-5 " })).toBe("claude-opus-5-5");
   });
 });
 
