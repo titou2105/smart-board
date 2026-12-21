@@ -19,10 +19,11 @@ import { buildDetectionPrompt, describeMails, DETECTION_SCHEMA, DETECTION_TIMEOU
  */
 
 /**
- * Longest answer, thinking included. Twenty emails can give twenty tasks of about 80 tokens each:
- * twice the card's room, which still caps what one scan can cost.
+ * Longest answer, thinking included. A scan reads at most 20 emails (about 1 700 tokens measured for 11 tasks):
+ * a wide margin, so a busy inbox is not cut (it would be retried, and billed, at each click),
+ * while one scan still costs under half a cent with Haiku 5.5.
  */
-const MAX_TOKENS = 4000;
+const MAX_TOKENS = 8000;
 
 /** Everything the scan sends in one request, kept apart so the tests can check it without calling the API. */
 export function buildDetectionRequest(model: string, today: string, mailsText: string): ClaudeRequest {

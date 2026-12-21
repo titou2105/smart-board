@@ -74,14 +74,14 @@ export function buildClaudeRequest(model: string, today: string, message: string
 
 /** The card in the answer, or an error that says why there is none. */
 export function readClaudeAnswer(message: Anthropic.Beta.BetaMessage): unknown {
-  if (message.stop_reason === "refusal") throw new InvalidAssistantReplyError("Claude a refusé la phrase");
+  if (message.stop_reason === "refusal") throw new InvalidAssistantReplyError("Claude a refusé de répondre");
   if (message.stop_reason === "max_tokens") throw new InvalidAssistantReplyError("réponse coupée (trop longue)");
   const text = message.content.find((block) => block.type === "text");
-  if (!text || text.type !== "text") throw new InvalidAssistantReplyError("aucune carte dans la réponse");
+  if (!text || text.type !== "text") throw new InvalidAssistantReplyError("aucun texte dans la réponse");
   try {
     return JSON.parse(text.text);
   } catch {
-    throw new InvalidAssistantReplyError("la carte n'est pas du JSON");
+    throw new InvalidAssistantReplyError("la réponse n'est pas du JSON");
   }
 }
 
