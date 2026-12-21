@@ -145,7 +145,8 @@
       "id": "E16",
       "milestone": "LATER",
       "title": "Agir sur mes mails depuis la to-do",
-      "description": "Depuis une tâche venue d'un mail : répondre, archiver ou supprimer le mail. Demande des droits d'écriture Gmail (gmail.modify, gmail.send), eux aussi restreints."
+      "description": "Depuis une tâche venue d'un mail : répondre, archiver ou supprimer le mail. Demande des droits d'écriture Gmail (gmail.modify, gmail.send), eux aussi restreints.",
+      "issue": "https://github.com/titou2105/smart-board/issues/99"
     }
   ],
   "stories": [
@@ -642,7 +643,8 @@
         "Le coût d'un relevé de 20 mails est mesuré et noté dans docs/claude-api.md."
       ],
       "note": "Créée le 2026-12-21. Prérequis des US-7.5 à 7.7 (en ligne, Claude Code n'existe pas). ⚠️ Payant à chaque relevé (Haiku 5.5 par défaut). Livrée : 20/20 sur les mails fictifs, 0,12 centime par relevé avec Haiku 5.5 (npm run detection:eval).",
-      "doneAt": "2026-12-21"
+      "doneAt": "2026-12-21",
+      "issue": "https://github.com/titou2105/smart-board/issues/94"
     },
     {
       "id": "US-7.5",
@@ -656,7 +658,8 @@
         "Dans l'app en ligne, la boîte de réception montre mes propositions ; accepter, modifier, rejeter marche comme en local.",
         "La démo garde ses propositions fictives (cookie)."
       ],
-      "note": "Revoit D30 (fichier local) maintenant que la détection peut passer en ligne (US-7.4). Dépend de US-7.4."
+      "note": "Revoit D30 (fichier local) maintenant que la détection peut passer en ligne (US-7.4). Dépend de US-7.4.",
+      "issue": "https://github.com/titou2105/smart-board/issues/95"
     },
     {
       "id": "US-7.6",
@@ -670,7 +673,8 @@
         "Je peux (re)connecter Gmail depuis l'app en ligne, sans terminal (mode Test : tous les 7 jours).",
         "En ligne, avec LLM_PROVIDER=claude et MAIL_PROVIDER=gmail, le bouton relève mes mails et dépose les propositions ; jamais sur la démo."
       ],
-      "note": "Dépend de US-7.4 et US-7.5. Gmail reste en mode Test (voir R6)."
+      "note": "Dépend de US-7.4 et US-7.5. Gmail reste en mode Test (voir R6).",
+      "issue": "https://github.com/titou2105/smart-board/issues/96"
     },
     {
       "id": "US-7.7",
@@ -684,7 +688,8 @@
         "Seuls les mails non lus sont analysés, et un mail déjà analysé ne l'est jamais deux fois.",
         "Si Gmail est déconnecté (7 jours), l'app l'affiche à ma prochaine visite au lieu d'échouer en silence."
       ],
-      "note": "Demandée le 2026-12-21. Dépend de US-7.6. Un mail lu sur le téléphone avant le relevé ne sera pas analysé (choix « non lus »)."
+      "note": "Demandée le 2026-12-21. Dépend de US-7.6. Un mail lu sur le téléphone avant le relevé ne sera pas analysé (choix « non lus »).",
+      "issue": "https://github.com/titou2105/smart-board/issues/97"
     },
     {
       "id": "US-6.2",
@@ -754,7 +759,8 @@
       "criteria": [
         "Connexion OAuth Yahoo avec le seul droit de lecture (mail-r) ; le mot de passe d'application de l'US-8.4 est supprimé."
       ],
-      "note": "Bloquée tant que Yahoo n'a pas accordé l'accès (D31, option b : formulaire et revue chez Yahoo)."
+      "note": "Bloquée tant que Yahoo n'a pas accordé l'accès (D31, option b : formulaire et revue chez Yahoo).",
+      "issue": "https://github.com/titou2105/smart-board/issues/98"
     }
   ],
   "decisions": [
