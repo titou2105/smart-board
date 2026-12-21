@@ -1,7 +1,10 @@
 import type { MailTaskDetector } from "@/core/mail-detection";
 import type { Locale } from "@/i18n/routing";
+import { readDailyLimit } from "@/core/assistant-limit";
 import { resolveAssistantProvider } from "@/lib/assistant";
+import { getUsageCounter } from "@/lib/assistant/usage";
 import { detectSampleTasks } from "@/mocks/proposals";
+import { createClaudeDetector } from "./claude";
 import { createClaudeCodeDetector } from "./claude-code";
 
 /** The environment variables this module reads (a parameter, so tests can pass their own). */
@@ -11,13 +14,13 @@ type DetectionEnv = Record<string, string | undefined>;
  * True when "Relever mes mails" may be shown (US-7.2):
  * - not on the demo (DATA_PROVIDER=mock): its inbox already is the sample detector's answer;
  * - not online (Vercel): proposals live in a local file (D30), and Claude Code only runs on the computer (D25);
- * - an assistant is set: the sample one (mock) or Claude Code. Without one (none, or the API not built yet), no button.
+ * - an assistant is set: the sample one (mock), Claude Code or the Claude API (US-7.4). Without one (none), no button.
  */
 export function isMailScanAvailable(env: DetectionEnv = process.env): boolean {
   if ((env.DATA_PROVIDER ?? "mock") === "mock" || env.VERCEL) return false;
   try {
     const provider = resolveAssistantProvider(env);
-    return provider === "mock" || provider === "claude-code";
+    return provider !== "none";
   } catch {
     return false; // a wrong LLM_PROVIDER hides the button instead of breaking the inbox
   }
@@ -31,8 +34,10 @@ export function getMailTaskDetector(today: string, locale: Locale, env: Detectio
       return { detect: async (mails) => detectSampleTasks(mails, today, locale) };
     case "claude-code":
       return createClaudeCodeDetector();
-    case "none":
     case "claude":
-      throw new Error(`Aucun détecteur de tâches pour LLM_PROVIDER=${provider} (claude-code ou mock en local).`);
+      // Paid per scan: one call, counted in the same daily cap as the cards (ASSISTANT_DAILY_LIMIT).
+      return createClaudeDetector({ counter: getUsageCounter(env), max: readDailyLimit(env) });
+    case "none":
+      throw new Error("Aucun détecteur de tâches pour LLM_PROVIDER=none (claude, claude-code ou mock).");
   }
 }

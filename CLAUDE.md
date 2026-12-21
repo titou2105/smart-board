@@ -26,6 +26,7 @@ l'assistant pose les questions qui manquent (titre, description, échéance) et 
 - Remplir la boîte de réception avec les propositions fictives : `npm run proposals:seed` (`PROPOSALS_FILE` pour un autre fichier)
 - Copier une fois `data/tasks.json` dans Supabase : `npm run tasks:import` (guide : `docs/supabase.md`)
 - Évaluer l'assistant sur 20 phrases (`src/mocks/assistant-eval-cases.ts`) : `npm run assistant:eval` (mock) ou `-- --provider claude-code` (vrai, gratuit)
+- Évaluer le relevé des mails sur les 20 mails fictifs : `npm run detection:eval` (`-- --provider claude` : 0,12 centime)
 
 ## Structure
 - `src/core/` — logique métier **pure** (aucun import React/Next) : type `Task`, champs obligatoires,
@@ -47,7 +48,7 @@ l'assistant pose les questions qui manquent (titre, description, échéance) et 
 ## Variables d'environnement
 Voir `.env.example`. Copier en `.env.local`. Ne jamais commiter `.env.local`.
 `DATA_PROVIDER=mock|file|supabase` : `mock` (défaut) affiche les tâches fictives, `file` les vraies tâches de `data/tasks.json`, `supabase` les mêmes en ligne (`SUPABASE_URL`/`SUPABASE_SECRET_KEY`, côté serveur, voir docs/supabase.md).
-`LLM_PROVIDER=none|mock|claude-code|claude` : l'assistant de « Ajouter une tâche » ; vide = `mock`, sauf avec `DATA_PROVIDER=supabase` où c'est `none` (D25). `claude-code` appelle `claude -p` en local (refusé en ligne) ; `claude` = API payante (`ASSISTANT_MODEL`, plafond `ASSISTANT_DAILY_LIMIT`, jamais sur la démo, voir docs/claude-api.md).
+`LLM_PROVIDER=none|mock|claude-code|claude` : l'assistant de « Ajouter une tâche » et du relevé des mails ; vide = `mock`, sauf avec `DATA_PROVIDER=supabase` où c'est `none` (D25). `claude-code` appelle `claude -p` en local (refusé en ligne) ; `claude` = API payante (`ASSISTANT_MODEL`, plafond `ASSISTANT_DAILY_LIMIT`, jamais sur la démo, voir docs/claude-api.md).
 `MAIL_PROVIDER=mock|gmail|yahoo` : `mock` (défaut, et forcé en démo) lit des mails fictifs ; `gmail` lit ta boîte (`GOOGLE_CLIENT_ID`/`SECRET`, voir docs/gmail.md) ; `yahoo` arrive avec US-8.4.
 `ANTHROPIC_API_KEY` reste côté serveur : jamais de préfixe `NEXT_PUBLIC_`.
 

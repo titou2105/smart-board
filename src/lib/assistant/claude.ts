@@ -52,7 +52,7 @@ export function readClaudeModel(env: Record<string, string | undefined>): string
 }
 
 /** Haiku has no server-side fallback model; the larger models do. */
-function supportsFallbacks(model: string): boolean {
+export function supportsFallbacks(model: string): boolean {
   return !model.includes("haiku");
 }
 
@@ -85,13 +85,16 @@ export function readClaudeAnswer(message: Anthropic.Beta.BetaMessage): unknown {
   }
 }
 
-/** The real API. The key is required on purpose: no silent fallback to another sign-in on the computer. */
-function createApiCaller(env: Record<string, string | undefined>): ClaudeCaller {
+/**
+ * The real API. The key is required on purpose: no silent fallback to another sign-in on the computer.
+ * `timeoutMs`: one sentence gets the card's wait; a mail scan (US-7.4) gets longer.
+ */
+export function createApiCaller(env: Record<string, string | undefined>, timeoutMs: number = TIMEOUT_MS): ClaudeCaller {
   return async (request) => {
     const apiKey = env.ANTHROPIC_API_KEY?.trim();
     if (!apiKey) throw new AssistantError("apiKey", "ANTHROPIC_API_KEY est vide (.env.local, ou les variables de Vercel).");
     // No automatic retry: the daily cap counts one call, so the API must not bill several behind it.
-    const client = new Anthropic({ apiKey, timeout: TIMEOUT_MS, maxRetries: 0 });
+    const client = new Anthropic({ apiKey, timeout: timeoutMs, maxRetries: 0 });
     return client.beta.messages.create(request);
   };
 }
@@ -102,7 +105,7 @@ export function classifyApiError(error: unknown): unknown {
     return new AssistantError("apiKey", `Clé de l'API Claude refusée : ${error.message}`);
   }
   if (error instanceof Anthropic.APIConnectionTimeoutError) {
-    return new AssistantError("timeout", `API Claude arrêtée après ${TIMEOUT_MS / 1000} s.`);
+    return new AssistantError("timeout", "API Claude arrêtée : pas de réponse dans le temps imparti.");
   }
   return error;
 }
