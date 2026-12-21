@@ -131,7 +131,7 @@ export async function Inbox({ searchParams }: { searchParams: Promise<Record<str
  */
 async function gmailState(searchParams: Promise<Record<string, string | string[] | undefined>>) {
   const value = (await searchParams).gmail;
-  const outcome = typeof value === "string" && value in GMAIL_OUTCOMES ? (value as keyof typeof GMAIL_OUTCOMES) : null;
+  const outcome = typeof value === "string" && Object.hasOwn(GMAIL_OUTCOMES, value) ? (value as keyof typeof GMAIL_OUTCOMES) : null;
   let connected = false;
   try {
     connected = (await getGmailTokenStore().load()) !== null;

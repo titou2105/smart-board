@@ -14,6 +14,7 @@ import { getTaskAssistant, isAssistantAvailable, isRealAssistant } from "@/lib/a
 import { clearSession, getAuthClient, readAccessToken } from "@/lib/auth";
 import { authRequired } from "@/lib/auth/session";
 import { MailAccessError } from "@/core/mail";
+import { AuthRequiredError } from "@/core/task-repository";
 import { buildProposalsFromMails, selectUnscannedMails } from "@/core/mail-detection";
 import { getMailTaskDetector, isMailScanAvailable } from "@/lib/detection";
 import { getMailReader } from "@/lib/mail";
@@ -268,6 +269,8 @@ export async function scanMails(): Promise<ScanMailsResult> {
     // The details stay in the server log; the user gets the kind of failure, shown as a clear message (US-6.6).
     console.error("[scan]", error instanceof Error ? error.message : error);
     if (error instanceof MailAccessError) return { ok: false, error: "mailDisconnected" };
+    // The online session expired during the scan: not the assistant's fault (reload the page to refresh it).
+    if (error instanceof AuthRequiredError) return { ok: false, error: "unavailable" };
     return { ok: false, error: classifyAssistantError(error) };
   }
 }

@@ -64,6 +64,8 @@ une ligne par compte, lue seulement par le serveur). Il ne passe jamais par le n
 Le bouton n'apparaît en ligne qu'avec `LLM_PROVIDER=claude` et `MAIL_PROVIDER=gmail`, jamais sur la démo.
 Tous les 7 jours (mode Test), Google coupe la connexion : le relevé le dit, clique sur **Reconnecter Gmail**.
 Pour couper l'accès en ligne : https://myaccount.google.com/permissions.
+Avec `DATA_PROVIDER=supabase`, l'app lit le jeton dans Supabase, même en local : `npm run mail:connect` et
+`npm run mail:disconnect` ne touchent que `data/gmail-token.json` (mode `file`).
 
 ## Couper l'accès (US-8.3)
 

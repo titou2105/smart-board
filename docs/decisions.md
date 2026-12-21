@@ -154,3 +154,5 @@
   celui de type « Application de bureau » reste pour `npm run mail:connect` en local. En ligne, « Relever mes mails »
   n'apparaît qu'avec `LLM_PROVIDER=claude` et `MAIL_PROVIDER=gmail`. Pourquoi : un client « bureau » ne renvoie que
   vers 127.0.0.1, et une table RLS réutilise le modèle des propositions (D32) sans clé secrète sur Vercel.
+  Risque accepté : les jetons sont en clair dans la table ; qui a la clé secrète Supabase les lit tous. Ils ne donnent
+  que la lecture des mails et se révoquent chez Google.
