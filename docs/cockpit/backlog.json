@@ -651,14 +651,15 @@
       "epic": "E7",
       "title": "Valider les propositions depuis l'app en ligne",
       "size": "M",
-      "status": "in_progress",
+      "status": "done",
+      "doneAt": "2026-12-21",
       "story": "En tant qu'utilisateur sur mon téléphone, je veux voir et valider les tâches proposées dans l'app en ligne, afin de trier mes mails sans être sur mon PC.",
       "criteria": [
         "Les propositions et la liste des mails déjà analysés sont gardées dans Supabase (table protégée par compte), et dans le fichier local en local.",
         "Dans l'app en ligne, la boîte de réception montre mes propositions ; accepter, modifier, rejeter marche comme en local.",
         "La démo garde ses propositions fictives (cookie)."
       ],
-      "note": "Revoit D30 (fichier local) maintenant que la détection peut passer en ligne (US-7.4). Dépend de US-7.4.",
+      "note": "Revoit D30 (fichier local) maintenant que la détection peut passer en ligne (US-7.4). Dépend de US-7.4. Livrée (D32) : tables proposals et scanned_mails (migration 004), vérifiées contre le vrai Supabase ; en ligne, la boîte se remplira avec le relevé en ligne (US-7.6).",
       "issue": "https://github.com/titou2105/smart-board/issues/95"
     },
     {
