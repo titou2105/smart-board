@@ -34,3 +34,4 @@ revoke all on public.tasks from anon, authenticated;
 grant select, insert, update, delete on public.tasks to authenticated, service_role;
 
 -- Daily cap on the paid assistant (US-6.3): see supabase/migrations/003-assistant-usage.sql, to run as well.
+-- Tasks proposed from emails (US-7.5): see supabase/migrations/004-proposals.sql, to run as well.
