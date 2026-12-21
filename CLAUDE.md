@@ -26,6 +26,7 @@ l'assistant pose les questions qui manquent (titre, description, échéance) et 
 - Remplir la boîte de réception avec les propositions fictives : `npm run proposals:seed` (`PROPOSALS_FILE` pour un autre fichier)
 - Copier une fois `data/tasks.json` dans Supabase : `npm run tasks:import` (guide : `docs/supabase.md`)
 - Évaluer l'assistant sur 20 phrases (`src/mocks/assistant-eval-cases.ts`) : `npm run assistant:eval` (mock) ou `-- --provider claude-code` (vrai, gratuit)
+- Évaluer le relevé des mails sur les 20 mails fictifs : `npm run detection:eval` (`-- --provider claude` : 0,12 centime)
 
 ## Structure
 - `src/core/` — logique métier **pure** (aucun import React/Next) : type `Task`, champs obligatoires,
@@ -47,7 +48,7 @@ l'assistant pose les questions qui manquent (titre, description, échéance) et 
 ## Variables d'environnement
 Voir `.env.example`. Copier en `.env.local`. Ne jamais commiter `.env.local`.
 `DATA_PROVIDER=mock|file|supabase` : `mock` (défaut) affiche les tâches fictives, `file` les vraies tâches de `data/tasks.json`, `supabase` les mêmes en ligne (`SUPABASE_URL`/`SUPABASE_SECRET_KEY`, côté serveur, voir docs/supabase.md).
-`LLM_PROVIDER=none|mock|claude-code|claude` : l'assistant de « Ajouter une tâche » ; vide = `mock`, sauf avec `DATA_PROVIDER=supabase` où c'est `none` (D25). `claude-code` appelle `claude -p` en local (refusé en ligne) ; `claude` = API payante (`ASSISTANT_MODEL`, plafond `ASSISTANT_DAILY_LIMIT`, jamais sur la démo, voir docs/claude-api.md).
+`LLM_PROVIDER=none|mock|claude-code|claude` : l'assistant de « Ajouter une tâche » et du relevé des mails ; vide = `mock`, sauf avec `DATA_PROVIDER=supabase` où c'est `none` (D25). `claude-code` appelle `claude -p` en local (refusé en ligne) ; `claude` = API payante (`ASSISTANT_MODEL`, plafond `ASSISTANT_DAILY_LIMIT`, jamais sur la démo, voir docs/claude-api.md).
 `MAIL_PROVIDER=mock|gmail|yahoo` : `mock` (défaut, et forcé en démo) lit des mails fictifs ; `gmail` lit ta boîte (`GOOGLE_CLIENT_ID`/`SECRET`, voir docs/gmail.md) ; `yahoo` arrive avec US-8.4.
 `ANTHROPIC_API_KEY` reste côté serveur : jamais de préfixe `NEXT_PUBLIC_`.
 
@@ -61,8 +62,8 @@ Voir `.env.example`. Copier en `.env.local`. Ne jamais commiter `.env.local`.
   puis vérifier avec `npm run lock:check`.
 
 ## Où on en est
-2026-12-18 — M3 en cours (34/35 US). Assistant API (`LLM_PROVIDER=claude`) : éval réelle faite, Haiku 5.5 choisi (97 %, 0,009 centime/carte), 30 cartes/jour max.
-Prochaine étape : finir la mise en ligne (`docs/claude-api.md` : SQL Supabase + variables Vercel) et tester une vraie carte. Reste US-8.4 (Yahoo).
+2026-12-21 — M3 en cours (35/40 US). US-7.4 livrée : le relevé des mails passe aussi par l'API Claude (20/20, 0,12 centime le relevé). Yahoo : D31 (demande OAuth chez Yahoo + mot de passe d'application en attendant).
+Prochaine étape : US-7.5 (valider les propositions en ligne), puis 7.6 (relever en ligne) et 7.7 (relevé quotidien des non lus). Avant : finir la mise en ligne de l'API (`docs/claude-api.md`).
 Blocages : SMTP gratuit Supabase = environ 2 mails par heure. Supabase gratuit se met en pause après 7 jours sans usage. Gmail en mode Test : `mail:connect` tous les 7 jours (reconnecté le 14/12).
 
 ## Décisions

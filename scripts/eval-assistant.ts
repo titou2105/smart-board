@@ -15,6 +15,7 @@ import { createClaudeAssistant, readClaudeModel } from "../src/lib/assistant/cla
 import { createClaudeCodeAssistant } from "../src/lib/assistant/claude-code";
 import { createMockAssistant } from "../src/lib/assistant/mock";
 import { ASSISTANT_EVAL_SET } from "../src/mocks/assistant-eval-cases";
+import { apiCost } from "./lib/api-prices";
 
 // ANTHROPIC_API_KEY and ASSISTANT_MODEL, for --provider claude.
 if (existsSync(".env.local")) process.loadEnvFile(".env.local");
@@ -27,13 +28,6 @@ const QUESTIONS: AssistantQuestions = { title: "Quoi ?", description: "Détails 
 
 /** Claude Code and API calls run 4 at a time: about a minute for the 20 sentences. */
 const CLAUDE_CONCURRENCY = 4;
-
-/** Price in dollars per million tokens (input, output), to print what an API run cost. Thinking counts as output. */
-const PRICES: Record<string, { input: number; output: number }> = {
-  "claude-opus-5-5": { input: 4, output: 20 },
-  "claude-sonnet-5-5": { input: 2, output: 10 },
-  "claude-haiku-5-5": { input: 0.1, output: 0.5 },
-};
 
 /** Tokens used by the API run, added up answer after answer. */
 const usage = { input: 0, output: 0, answers: 0 };
@@ -66,10 +60,9 @@ function buildAssistant(provider: EvalProvider): TaskAssistant {
 
 /** What the API run cost, from the tokens it used. */
 function printCost(model: string) {
-  const price = PRICES[model];
   console.log(`\nTokens : ${usage.input} en entrée, ${usage.output} en sortie (réflexion comprise), ${usage.answers} réponses.`);
-  if (!price) return console.log(`Prix inconnu pour ${model} : ajoute-le dans PRICES.`);
-  const dollars = (usage.input * price.input + usage.output * price.output) / 1_000_000;
+  const dollars = apiCost(model, usage.input, usage.output);
+  if (dollars === null) return console.log(`Prix inconnu pour ${model} : ajoute-le dans scripts/lib/api-prices.ts.`);
   const perCard = usage.answers ? dollars / usage.answers : 0;
   console.log(`Coût (${model}) : ${dollars.toFixed(4)} $ en tout, soit ${(perCard * 100).toFixed(3)} centime par carte.`);
 }

@@ -63,6 +63,8 @@ describe("getMailTaskDetector (mock)", () => {
 describe("isMailScanAvailable", () => {
   it("shows the button only on the computer, with real tasks and an assistant", () => {
     expect(isMailScanAvailable({ DATA_PROVIDER: "file", LLM_PROVIDER: "claude-code" })).toBe(true);
+    expect(isMailScanAvailable({ DATA_PROVIDER: "file", LLM_PROVIDER: "claude" })).toBe(true); // US-7.4
+    expect(isMailScanAvailable({ DATA_PROVIDER: "supabase", LLM_PROVIDER: "claude", VERCEL: "1" })).toBe(false); // US-7.6
     expect(isMailScanAvailable({ DATA_PROVIDER: "file" })).toBe(true); // mock assistant by default
     expect(isMailScanAvailable({})).toBe(false); // demo
     expect(isMailScanAvailable({ DATA_PROVIDER: "supabase" })).toBe(false); // no assistant (D25)

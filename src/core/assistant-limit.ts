@@ -26,12 +26,20 @@ export function readDailyLimit(env: Record<string, string | undefined>): number 
 export function withDailyLimit(assistant: TaskAssistant, counter: AssistantUsageCounter, max: number): TaskAssistant {
   return {
     async reply(message, draft) {
-      if (!(await counter.take(max))) {
-        throw new AssistantError("limit", `Plafond de ${max} appels à l'assistant atteint pour aujourd'hui.`);
-      }
+      await takeDailyCall(counter, max);
       return assistant.reply(message, draft);
     },
   };
+}
+
+/**
+ * Counts one paid call, or throws the "limit" error once the cap is reached. Shared by the card assistant and
+ * the mail scan (US-7.4): both spend the same budget.
+ */
+export async function takeDailyCall(counter: AssistantUsageCounter, max: number): Promise<void> {
+  if (!(await counter.take(max))) {
+    throw new AssistantError("limit", `Plafond de ${max} appels à l'assistant atteint pour aujourd'hui.`);
+  }
 }
 
 /** A counter kept in memory: for the tests. `day()` tells when the count starts again. */

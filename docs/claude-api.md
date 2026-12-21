@@ -14,6 +14,14 @@ Mesure du 18/12/2026 sur les 20 phrases de l'éval : 97 % de champs justes pour 
 `npm run assistant:eval -- --provider claude` mesure le vrai coût et la qualité sur 20 phrases (quelques centimes).
 Pour Opus : `$env:ASSISTANT_MODEL="claude-opus-5-5"; npm run assistant:eval -- --provider claude` (PowerShell).
 
+## Le relevé des mails (US-7.4)
+Avec `LLM_PROVIDER=claude`, « Relever mes mails » passe aussi par l'API : **un seul appel par relevé**, pour tous les
+mails pas encore analysés (20 au plus). Il compte pour 1 dans le plafond du jour (`ASSISTANT_DAILY_LIMIT`), comme une carte.
+
+Mesure du 21/12/2026 sur les 20 mails fictifs (`npm run detection:eval -- --provider claude`) : 20/20 mails bien
+classés, **0,12 centime par relevé** avec Haiku 5.5 (3 600 tokens en entrée, 1 700 en sortie). Un relevé par jour ≈ 0,04 $/mois.
+Le relevé reste sur l'ordinateur pour l'instant : en ligne, il arrive avec l'US-7.6.
+
 ## Les garde-fous
 1. **Crédits prépayés, sans recharge automatique** (console Anthropic → Billing) : crédit épuisé = l'API refuse, rien n'est débité de plus.
 2. **Limite de dépense mensuelle** (console → Settings → Limits).

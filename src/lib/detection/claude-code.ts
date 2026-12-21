@@ -10,7 +10,7 @@ import {
 } from "@/lib/assistant/claude-code";
 
 /** What Claude must return: one entry per email that asks for an action, none for the others. */
-const DETECTION_SCHEMA = {
+export const DETECTION_SCHEMA = {
   type: "object",
   properties: {
     tasks: {

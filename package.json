@@ -22,7 +22,8 @@
     "mail:list": "tsx scripts/mail-list.ts",
     "mail:disconnect": "tsx scripts/mail-disconnect.ts",
     "setup": "node scripts/setup.mjs",
-    "assistant:eval": "tsx scripts/eval-assistant.ts"
+    "assistant:eval": "tsx scripts/eval-assistant.ts",
+    "detection:eval": "tsx scripts/eval-detection.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.22.0",
