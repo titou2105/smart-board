@@ -169,6 +169,27 @@
       "port": 3302
     },
     {
+      "name": "mails-api",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "3303"
+      ],
+      "env": {
+        "DATA_PROVIDER": "file",
+        "MAIL_PROVIDER": "mock",
+        "TASKS_FILE": ".tmp-verif/us74-tasks.json",
+        "PROPOSALS_FILE": ".tmp-verif/us74-proposals.json",
+        "LLM_PROVIDER": "claude",
+        "ASSISTANT_DAILY_LIMIT": "1",
+        "ASSISTANT_USAGE_FILE": ".tmp-verif/us74-usage.json"
+      },
+      "port": 3303
+    },
+    {
       "name": "cockpit",
       "runtimeExecutable": "npm",
       "runtimeArgs": [

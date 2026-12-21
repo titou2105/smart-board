@@ -634,14 +634,15 @@
       "epic": "E7",
       "title": "Repérer les tâches avec l'API Claude",
       "size": "S",
-      "status": "in_progress",
+      "status": "done",
       "story": "En tant qu'utilisateur, je veux que le relevé de mes mails marche avec l'API Claude, afin de ne plus dépendre de Claude Code sur mon PC et de préparer le relevé en ligne.",
       "criteria": [
         "En local, avec LLM_PROVIDER=claude, « Relever mes mails » dépose une proposition par mail qui demande une action, aucune pour les autres (mêmes règles que Claude Code, jamais le contenu du mail stocké).",
         "Un relevé = un seul appel à l'API, compté dans le plafond ASSISTANT_DAILY_LIMIT ; plafond atteint, clé absente ou refusée : message clair.",
         "Le coût d'un relevé de 20 mails est mesuré et noté dans docs/claude-api.md."
       ],
-      "note": "Créée le 2026-12-21. Prérequis des US-7.5 à 7.7 (en ligne, Claude Code n'existe pas). ⚠️ Payant à chaque relevé (Haiku 5.5 par défaut)."
+      "note": "Créée le 2026-12-21. Prérequis des US-7.5 à 7.7 (en ligne, Claude Code n'existe pas). ⚠️ Payant à chaque relevé (Haiku 5.5 par défaut). Livrée : 20/20 sur les mails fictifs, 0,12 centime par relevé avec Haiku 5.5 (npm run detection:eval).",
+      "doneAt": "2026-12-21"
     },
     {
       "id": "US-7.5",

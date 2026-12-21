@@ -62,8 +62,8 @@ Voir `.env.example`. Copier en `.env.local`. Ne jamais commiter `.env.local`.
   puis vérifier avec `npm run lock:check`.
 
 ## Où on en est
-2026-12-18 — M3 en cours (34/35 US). Assistant API (`LLM_PROVIDER=claude`) : éval réelle faite, Haiku 5.5 choisi (97 %, 0,009 centime/carte), 30 cartes/jour max.
-Prochaine étape : finir la mise en ligne (`docs/claude-api.md` : SQL Supabase + variables Vercel) et tester une vraie carte. Reste US-8.4 (Yahoo).
+2026-12-21 — M3 en cours (35/40 US). US-7.4 livrée : le relevé des mails passe aussi par l'API Claude (20/20, 0,12 centime le relevé). Yahoo : D31 (demande OAuth chez Yahoo + mot de passe d'application en attendant).
+Prochaine étape : US-7.5 (valider les propositions en ligne), puis 7.6 (relever en ligne) et 7.7 (relevé quotidien des non lus). Avant : finir la mise en ligne de l'API (`docs/claude-api.md`).
 Blocages : SMTP gratuit Supabase = environ 2 mails par heure. Supabase gratuit se met en pause après 7 jours sans usage. Gmail en mode Test : `mail:connect` tous les 7 jours (reconnecté le 14/12).
 
 ## Décisions
