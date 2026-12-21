@@ -47,6 +47,24 @@ Un mail déjà analysé n'est jamais renvoyé à Claude (`scannedMailIds` dans `
 pour tout faire relire, supprime la ligne `scannedMailIds` de ce fichier.
 Si la connexion a expiré, l'écran le dit : relance `npm run mail:connect`, puis réessaie.
 
+## Relever ses mails depuis l'app en ligne (US-7.6)
+
+En ligne, pas de terminal : on connecte Gmail depuis l'app, et le jeton est gardé dans Supabase (table `gmail_tokens`,
+une ligne par compte, lue seulement par le serveur). Il ne passe jamais par le navigateur.
+
+1. **Un 2ᵉ identifiant Google, de type « Application Web »** (l'identifiant « bureau » ne renvoie que vers ton PC) :
+   console Google Cloud → **Clients** → **Créer un client** → type **Application Web** → **URI de redirection autorisés** :
+   - `https://smart-board-nq4f.vercel.app/api/gmail/callback`
+   - `http://localhost:3000/api/gmail/callback` (pour essayer en local)
+2. **Supabase** : lance [`supabase/migrations/005-gmail-tokens.sql`](../supabase/migrations/005-gmail-tokens.sql) (voir docs/supabase.md).
+3. **Vercel** (projet de l'app, environnement **Production**) : `GOOGLE_CLIENT_ID` et `GOOGLE_CLIENT_SECRET` du client Web,
+   `MAIL_PROVIDER=gmail`, `LLM_PROVIDER=claude` et `ANTHROPIC_API_KEY` (payant, voir docs/claude-api.md), puis redéploie.
+4. Dans l'app : **Connecter Gmail** (à côté de « Relever mes mails »), accepte sur la page Google, puis **Relever mes mails**.
+
+Le bouton n'apparaît en ligne qu'avec `LLM_PROVIDER=claude` et `MAIL_PROVIDER=gmail`, jamais sur la démo.
+Tous les 7 jours (mode Test), Google coupe la connexion : le relevé le dit, clique sur **Reconnecter Gmail**.
+Pour couper l'accès en ligne : https://myaccount.google.com/permissions.
+
 ## Couper l'accès (US-8.3)
 
 ```

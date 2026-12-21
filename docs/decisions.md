@@ -147,3 +147,10 @@
   renvoie que les nouveaux, qu'on compte. Le code d'appel REST (clés, jeton, erreurs) est partagé avec `tasks`
   (`createSupabaseRest`). Pourquoi : pas d'aller-retour « lire puis écrire » (deux relevés simultanés ne créent rien en
   double), et pas de liste `handledIds` à tronquer : une proposition traitée ne revient jamais.
+- 2026-12-21 — Gmail en ligne (US-7.6) : le jeton Gmail est dans la table RLS `gmail_tokens` (une ligne par compte),
+  lue et écrite par le serveur avec la session de l'utilisateur (cookie httpOnly), jamais envoyée au navigateur. La
+  connexion se fait depuis l'app (`/api/gmail/connect` puis `/api/gmail/callback`, PKCE + `state` dans un cookie
+  httpOnly de 10 minutes). Il faut un 2ᵉ identifiant Google de type « Application Web » (adresses de retour déclarées) ;
+  celui de type « Application de bureau » reste pour `npm run mail:connect` en local. En ligne, « Relever mes mails »
+  n'apparaît qu'avec `LLM_PROVIDER=claude` et `MAIL_PROVIDER=gmail`. Pourquoi : un client « bureau » ne renvoie que
+  vers 127.0.0.1, et une table RLS réutilise le modèle des propositions (D32) sans clé secrète sur Vercel.
