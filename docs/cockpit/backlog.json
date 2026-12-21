@@ -651,14 +651,15 @@
       "epic": "E7",
       "title": "Valider les propositions depuis l'app en ligne",
       "size": "M",
-      "status": "todo",
+      "status": "done",
+      "doneAt": "2026-12-21",
       "story": "En tant qu'utilisateur sur mon téléphone, je veux voir et valider les tâches proposées dans l'app en ligne, afin de trier mes mails sans être sur mon PC.",
       "criteria": [
         "Les propositions et la liste des mails déjà analysés sont gardées dans Supabase (table protégée par compte), et dans le fichier local en local.",
         "Dans l'app en ligne, la boîte de réception montre mes propositions ; accepter, modifier, rejeter marche comme en local.",
         "La démo garde ses propositions fictives (cookie)."
       ],
-      "note": "Revoit D30 (fichier local) maintenant que la détection peut passer en ligne (US-7.4). Dépend de US-7.4.",
+      "note": "Revoit D30 (fichier local) maintenant que la détection peut passer en ligne (US-7.4). Dépend de US-7.4. Livrée (D32) : tables proposals et scanned_mails (migration 004), vérifiées contre le vrai Supabase ; en ligne, la boîte se remplira avec le relevé en ligne (US-7.6).",
       "issue": "https://github.com/titou2105/smart-board/issues/95"
     },
     {
@@ -1111,6 +1112,21 @@
         "E8",
         "US-8.4",
         "US-8.5"
+      ]
+    },
+    {
+      "id": "D32",
+      "status": "decided",
+      "date": "2026-12-21",
+      "question": "Où garder les propositions maintenant que la détection peut tourner en ligne (US-7.4) ? Revoit D30.",
+      "options": [
+        "a) Comme les tâches : fichier local avec DATA_PROVIDER=file, Supabase avec DATA_PROVIDER=supabase, cookie pour la démo",
+        "b) Garder le fichier local pour tout le monde (D30)"
+      ],
+      "decision": "a) Comme les tâches. Deux tables protégées par compte (proposals, scanned_mails), migration 004. Une proposition acceptée ou rejetée est marquée, pas effacée, pour ne jamais revenir. Le fichier data/proposals.json n'est pas recopié dans Supabase : au premier relevé, les mails récents sont analysés une fois de plus.",
+      "related": [
+        "US-7.5",
+        "US-7.6"
       ]
     }
   ],

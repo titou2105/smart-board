@@ -110,8 +110,20 @@ export function fromRow(row: TaskRow): Task {
   return task;
 }
 
-export function createSupabaseTable(config: SupabaseConfig, fetchFn: typeof fetch = fetch): TaskTable {
-  const endpoint = `${config.url}/rest/v1/tasks`;
+/** What a table's code needs to talk to Supabase: one call, and the owner filter for the secret key. */
+export interface SupabaseRest {
+  /** Calls the table's REST endpoint; `prefer` replaces the default "return=minimal" (e.g. to get rows back). */
+  call(query: string, init?: RequestInit, prefer?: string): Promise<Response>;
+  /** "&user_id=eq.…" with the secret key (RLS bypassed), "" with a user's token (RLS already filters). */
+  ownerFilter: string;
+}
+
+/**
+ * The shared plumbing of every table (tasks, proposals, scanned_mails): who is asking, the call itself,
+ * and the errors turned into messages (or back to the login page when the user's token is expired).
+ */
+export function createSupabaseRest(config: SupabaseConfig, table: string, fetchFn: typeof fetch = fetch): SupabaseRest {
+  const endpoint = `${config.url}/rest/v1/${table}`;
   const { access } = config;
 
   /** Keys sent with every call: who is asking, so Postgres knows which rows they may reach. */
@@ -127,11 +139,12 @@ export function createSupabaseTable(config: SupabaseConfig, fetchFn: typeof fetc
       : { apikey: access.secretKey };
   }
 
-  async function call(query: string, init: RequestInit = {}): Promise<Response> {
+  // By default, we already know what we wrote: no need to get it back.
+  async function call(query: string, init: RequestInit = {}, prefer = "return=minimal"): Promise<Response> {
     const headers: Record<string, string> = {
       ...(await authHeaders()),
       "Content-Type": "application/json",
-      Prefer: "return=minimal", // we already know what we wrote: no need to get it back
+      Prefer: prefer,
     };
 
     let response: Response;
@@ -153,6 +166,12 @@ export function createSupabaseTable(config: SupabaseConfig, fetchFn: typeof fetc
   // With the secret key, RLS is bypassed: every call is pinned to the owner by hand.
   // With a user's token, RLS already keeps them to their own rows.
   const ownerFilter = access.kind === "owner" ? `&user_id=eq.${encodeURIComponent(access.ownerId)}` : "";
+  return { call, ownerFilter };
+}
+
+export function createSupabaseTable(config: SupabaseConfig, fetchFn: typeof fetch = fetch): TaskTable {
+  const { access } = config;
+  const { call, ownerFilter } = createSupabaseRest(config, "tasks", fetchFn);
   const byId = (id: string) => `?id=eq.${encodeURIComponent(id)}${ownerFilter}`;
   // A user's new rows get their id from the column default (auth.uid()); the owner's are set explicitly.
   const toInsertedRow = (task: Task) => (access.kind === "owner" ? { ...toRow(task), user_id: access.ownerId } : toRow(task));

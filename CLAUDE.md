@@ -35,7 +35,7 @@ l'assistant pose les questions qui manquent (titre, description, échéance) et 
   choisit selon `DATA_PROVIDER` (`storage.ts` : même choix pour les scripts). Table : `supabase/schema.sql`. `src/components/task-list.tsx` — vue par échéance (provisoire).
 - `src/lib/assistant/` — implémentations de l'assistant (`mock`, `claude-code`, plus tard `claude`) ; `getTaskAssistant()`
   choisit selon `LLM_PROVIDER`. Côté serveur uniquement.
-- `src/lib/proposals/` — tâches proposées en attente (`file` : `data/proposals.json`, `demo` : cookie) ; `getProposalRepository()` (D30).
+- `src/lib/proposals/` — tâches proposées en attente (`file` : `data/proposals.json`, `supabase` : tables `proposals` et `scanned_mails`, `demo` : cookie) ; `getProposalRepository()` (D32).
 - `src/lib/detection/` — repérage des tâches dans les mails (`mock`, `claude-code`) ; `getMailTaskDetector()` suit `LLM_PROVIDER`.
 - `src/lib/mail/` — lecture des mails (`mock`, plus tard `gmail`, `yahoo`) ; `getMailReader()` choisit selon `MAIL_PROVIDER`, toujours `mock` en démo.
 - `src/mocks/` — données fictives réalistes (`tasks.ts` : tableau d'exemple, `mails.ts` : boîte mail fictive).
@@ -62,8 +62,8 @@ Voir `.env.example`. Copier en `.env.local`. Ne jamais commiter `.env.local`.
   puis vérifier avec `npm run lock:check`.
 
 ## Où on en est
-2026-12-21 — M3 en cours (35/40 US). US-7.4 livrée : le relevé des mails passe aussi par l'API Claude (20/20, 0,12 centime le relevé). Yahoo : D31 (demande OAuth chez Yahoo + mot de passe d'application en attendant).
-Prochaine étape : US-7.5 (valider les propositions en ligne), puis 7.6 (relever en ligne) et 7.7 (relevé quotidien des non lus). Avant : finir la mise en ligne de l'API (`docs/claude-api.md`).
+2026-12-21 — M3 en cours (36/40 US). US-7.5 livrée : avec DATA_PROVIDER=supabase, les propositions et les mails analysés sont dans Supabase (migration 004 lancée, D32). Yahoo : D31 (demande OAuth + mot de passe d'application en attendant).
+Prochaine étape : US-7.6 (relever en ligne, jeton Gmail dans Supabase), puis 7.7 (relevé quotidien des non lus). Avant : finir la mise en ligne de l'API (`docs/claude-api.md`).
 Blocages : SMTP gratuit Supabase = environ 2 mails par heure. Supabase gratuit se met en pause après 7 jours sans usage. Gmail en mode Test : `mail:connect` tous les 7 jours (reconnecté le 14/12).
 
 ## Décisions

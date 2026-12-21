@@ -4,6 +4,9 @@ import { buildSampleProposals } from "@/mocks/proposals";
 import { browserCookieJar, visitorLocale } from "@/lib/tasks";
 import { createDemoProposalRepository, DEMO_INBOX_COOKIE } from "./demo-repository";
 import { createFileProposalRepository } from "./file-repository";
+import { createSupabaseProposalRepository } from "./supabase-repository";
+import { readAccessToken } from "@/lib/auth";
+import { readSupabaseUserConfig } from "@/lib/tasks/supabase-table";
 
 /** Where the real proposals wait (D30). PROPOSALS_FILE picks another path, like TASKS_FILE. */
 export function proposalsFilePath(env: Record<string, string | undefined> = process.env): string {
@@ -11,17 +14,20 @@ export function proposalsFilePath(env: Record<string, string | undefined> = proc
 }
 
 /**
- * Picks where the proposals wait, with DATA_PROVIDER (D30):
+ * Picks where the proposals wait, with DATA_PROVIDER, like the tasks (D32, revisits D30):
  * - mock: the sample inbox, the visitor's choices kept in their own browser (online demo);
- * - file and supabase: the local file data/proposals.json. Detection runs locally with Claude Code (D29),
- *   so Thomas validates where it runs; accepted tasks still go where the tasks are (file or Supabase).
- *   Online, the file does not exist: the inbox stays empty until proposals move to Supabase (US-6.3).
+ * - file: the local file data/proposals.json;
+ * - supabase: the signed-in user's own rows (US-7.5), so the inbox works online, on the phone.
  */
 export function getProposalRepository(): ProposalRepository {
-  if ((process.env.DATA_PROVIDER ?? "mock") === "mock") {
+  const provider = process.env.DATA_PROVIDER ?? "mock";
+  if (provider === "mock") {
     return createDemoProposalRepository(browserCookieJar(DEMO_INBOX_COOKIE), async () =>
       buildSampleProposals(todayIn(APP_TIME_ZONE), await visitorLocale(), new Date()),
     );
+  }
+  if (provider === "supabase") {
+    return createSupabaseProposalRepository(readSupabaseUserConfig(process.env, readAccessToken));
   }
   return createFileProposalRepository(proposalsFilePath());
 }

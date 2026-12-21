@@ -190,6 +190,38 @@
       "port": 3303
     },
     {
+      "name": "propositions-supabase",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "3600"
+      ],
+      "env": {
+        "DATA_PROVIDER": "supabase",
+        "MAIL_PROVIDER": "mock",
+        "LLM_PROVIDER": "mock"
+      },
+      "port": 3600
+    },
+    {
+      "name": "propositions-demo",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "3601"
+      ],
+      "env": {
+        "DATA_PROVIDER": "mock"
+      },
+      "port": 3601
+    },
+    {
       "name": "cockpit",
       "runtimeExecutable": "npm",
       "runtimeArgs": [

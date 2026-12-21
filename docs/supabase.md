@@ -20,6 +20,11 @@ et `/tache` lisent et écrivent tes tâches dans Supabase au lieu de `data/tasks
 > Projet créé avec l'ancien schéma (US-5.1, sans colonne `user_id`) ? Fais d'abord l'étape 6 (ton compte),
 > puis lance [`supabase/migrations/002-owner.sql`](../supabase/migrations/002-owner.sql) en remplaçant l'UUID.
 
+Lance ensuite, de la même façon, les autres fichiers de `supabase/migrations/` (on peut les relancer sans risque) :
+- [`003-assistant-usage.sql`](../supabase/migrations/003-assistant-usage.sql) : le plafond quotidien de l'assistant payant (US-6.3) ;
+- [`004-proposals.sql`](../supabase/migrations/004-proposals.sql) : les tâches proposées depuis tes mails et les mails
+  déjà analysés (US-7.5). Vérifie dans **Table Editor** : `proposals` et `scanned_mails` existent, avec « RLS enabled ».
+
 ## 3. Copier l'adresse et les clés dans `.env.local`
 1. **Project Settings** → **Data API** (ou le bouton **Connect**) : copie l'**URL** du projet (`https://….supabase.co`).
 2. **Project Settings** → **API Keys** : copie la **publishable key** (`sb_publishable_…`), utilisée par l'app
