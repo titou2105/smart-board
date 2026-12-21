@@ -9,8 +9,8 @@ begin;
 create table if not exists public.proposals (
   user_id          uuid not null default auth.uid() references auth.users (id) on delete cascade,
   id               text not null,                    -- e.g. mail-18c2f…, one per email
-  title            text not null check (length(trim(title)) > 0),
-  description      text not null check (length(trim(description)) > 0),
+  title            text not null check (length(trim(title)) > 0 and length(title) <= 200),
+  description      text not null check (length(trim(description)) > 0 and length(description) <= 2000),
   due_date         text not null default '',         -- YYYY-MM-DD, or '' when the email gives no deadline
   origin_from      text not null,
   origin_subject   text not null,
@@ -48,7 +48,9 @@ create policy "scanned_mails: add own" on public.scanned_mails for insert to aut
 
 -- The app never deletes: a proposal is marked as handled, an analysed email stays analysed.
 revoke all on public.proposals, public.scanned_mails from anon, authenticated;
-grant select, insert, update on public.proposals to authenticated;
+grant select, insert on public.proposals to authenticated;
+-- Handling a proposal only fills handled_at: nothing else in the row can change.
+grant update (handled_at) on public.proposals to authenticated;
 grant select, insert on public.scanned_mails to authenticated;
 grant select, insert, update, delete on public.proposals, public.scanned_mails to service_role;
 
