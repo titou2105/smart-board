@@ -3,7 +3,7 @@
   "project": {
     "name": "Smart Board",
     "tagline": "« Dis-le, c'est rangé. » Une to-do où l'assistant te pose les questions qui manquent.",
-    "updatedAt": "2026-12-16"
+    "updatedAt": "2026-12-21"
   },
   "milestones": [
     {
@@ -140,6 +140,12 @@
       "title": "Partage vers Smart Board",
       "description": "Créer une tâche depuis n'importe quelle app du téléphone.",
       "issue": "https://github.com/titou2105/smart-board/issues/68"
+    },
+    {
+      "id": "E16",
+      "milestone": "LATER",
+      "title": "Agir sur mes mails depuis la to-do",
+      "description": "Depuis une tâche venue d'un mail : répondre, archiver ou supprimer le mail. Demande des droits d'écriture Gmail (gmail.modify, gmail.send), eux aussi restreints."
     }
   ],
   "stories": [
@@ -624,6 +630,62 @@
       "issue": "https://github.com/titou2105/smart-board/issues/84"
     },
     {
+      "id": "US-7.4",
+      "epic": "E7",
+      "title": "Repérer les tâches avec l'API Claude",
+      "size": "S",
+      "status": "in_progress",
+      "story": "En tant qu'utilisateur, je veux que le relevé de mes mails marche avec l'API Claude, afin de ne plus dépendre de Claude Code sur mon PC et de préparer le relevé en ligne.",
+      "criteria": [
+        "En local, avec LLM_PROVIDER=claude, « Relever mes mails » dépose une proposition par mail qui demande une action, aucune pour les autres (mêmes règles que Claude Code, jamais le contenu du mail stocké).",
+        "Un relevé = un seul appel à l'API, compté dans le plafond ASSISTANT_DAILY_LIMIT ; plafond atteint, clé absente ou refusée : message clair.",
+        "Le coût d'un relevé de 20 mails est mesuré et noté dans docs/claude-api.md."
+      ],
+      "note": "Créée le 2026-12-21. Prérequis des US-7.5 à 7.7 (en ligne, Claude Code n'existe pas). ⚠️ Payant à chaque relevé (Haiku 5.5 par défaut)."
+    },
+    {
+      "id": "US-7.5",
+      "epic": "E7",
+      "title": "Valider les propositions depuis l'app en ligne",
+      "size": "M",
+      "status": "todo",
+      "story": "En tant qu'utilisateur sur mon téléphone, je veux voir et valider les tâches proposées dans l'app en ligne, afin de trier mes mails sans être sur mon PC.",
+      "criteria": [
+        "Les propositions et la liste des mails déjà analysés sont gardées dans Supabase (table protégée par compte), et dans le fichier local en local.",
+        "Dans l'app en ligne, la boîte de réception montre mes propositions ; accepter, modifier, rejeter marche comme en local.",
+        "La démo garde ses propositions fictives (cookie)."
+      ],
+      "note": "Revoit D30 (fichier local) maintenant que la détection peut passer en ligne (US-7.4). Dépend de US-7.4."
+    },
+    {
+      "id": "US-7.6",
+      "epic": "E7",
+      "title": "Relever mes mails depuis l'app en ligne",
+      "size": "M",
+      "status": "todo",
+      "story": "En tant qu'utilisateur sur mon téléphone, je veux lancer « Relever mes mails » dans l'app en ligne, afin que mes mails deviennent des tâches où que je sois.",
+      "criteria": [
+        "Le jeton Gmail est gardé dans Supabase, côté serveur, jamais envoyé au navigateur.",
+        "Je peux (re)connecter Gmail depuis l'app en ligne, sans terminal (mode Test : tous les 7 jours).",
+        "En ligne, avec LLM_PROVIDER=claude et MAIL_PROVIDER=gmail, le bouton relève mes mails et dépose les propositions ; jamais sur la démo."
+      ],
+      "note": "Dépend de US-7.4 et US-7.5. Gmail reste en mode Test (voir R6)."
+    },
+    {
+      "id": "US-7.7",
+      "epic": "E7",
+      "title": "Relevé automatique chaque jour",
+      "size": "S",
+      "status": "todo",
+      "story": "En tant qu'utilisateur débordé, je veux que mes mails non lus soient relevés tout seuls chaque jour, afin de trouver mes tâches proposées sans rien lancer.",
+      "criteria": [
+        "Une fois par jour, le serveur relève mes mails non lus et dépose les propositions, sans que j'ouvre l'app (tâche planifiée Vercel, gratuite une fois par jour).",
+        "Seuls les mails non lus sont analysés, et un mail déjà analysé ne l'est jamais deux fois.",
+        "Si Gmail est déconnecté (7 jours), l'app l'affiche à ma prochaine visite au lieu d'échouer en silence."
+      ],
+      "note": "Demandée le 2026-12-21. Dépend de US-7.6. Un mail lu sur le téléphone avant le relevé ne sera pas analysé (choix « non lus »)."
+    },
+    {
       "id": "US-6.2",
       "epic": "E6",
       "title": "Questions de relance et validation",
@@ -669,15 +731,29 @@
     {
       "id": "US-8.4",
       "epic": "E8",
-      "title": "Connecter Yahoo en lecture seule",
+      "title": "Connecter Yahoo en lecture (mot de passe d'application)",
       "size": "M",
       "status": "todo",
-      "story": "En tant qu'utilisateur, je veux connecter aussi ma boîte Yahoo en lecture seule, afin que l'assistant y repère des tâches comme dans Gmail.",
+      "story": "En tant qu'utilisateur, je veux relever aussi ma boîte Yahoo, afin que l'assistant y repère des tâches comme dans Gmail.",
       "criteria": [
-        "Implémentation yahoo de MailReader, mêmes garanties que Gmail : lecture seule, OAuth, aucun mot de passe stocké."
+        "Implémentation yahoo de MailReader en IMAP avec un mot de passe d'application Yahoo, lu dans .env.local, jamais dans le code ni en ligne.",
+        "Le code ne fait que lire (aucune écriture, aucun envoi) ; le mot de passe se révoque dans Yahoo, ce que la doc explique.",
+        "En local, avec MAIL_PROVIDER=yahoo, « Relever mes mails » marche comme avec Gmail."
       ],
-      "note": "⚠️ À vérifier avant de commencer : Yahoo ouvre-t-il encore la lecture des mails en OAuth aux petits développeurs ? Sinon, revoir D16 (le mot de passe d'application contredit le critère « aucun mot de passe stocké »).",
+      "note": "Revue le 2026-12-21 (D31, option a). Tester d'abord que le compte peut créer un mot de passe d'application et que l'IMAP l'accepte. Local seulement.",
       "issue": "https://github.com/titou2105/smart-board/issues/61"
+    },
+    {
+      "id": "US-8.5",
+      "epic": "E8",
+      "title": "Passer Yahoo en OAuth",
+      "size": "M",
+      "status": "todo",
+      "story": "En tant qu'utilisateur, je veux connecter Yahoo en OAuth lecture seule, afin de ne garder aucun mot de passe et de relever Yahoo en ligne.",
+      "criteria": [
+        "Connexion OAuth Yahoo avec le seul droit de lecture (mail-r) ; le mot de passe d'application de l'US-8.4 est supprimé."
+      ],
+      "note": "Bloquée tant que Yahoo n'a pas accordé l'accès (D31, option b : formulaire et revue chez Yahoo)."
     }
   ],
   "decisions": [
@@ -826,7 +902,8 @@
       "related": [
         "US-8.1",
         "US-8.2",
-        "US-8.4"
+        "US-8.4",
+        "US-8.5"
       ]
     },
     {
@@ -1010,6 +1087,24 @@
         "US-7.2",
         "US-6.3"
       ]
+    },
+    {
+      "id": "D31",
+      "status": "decided",
+      "date": "2026-12-21",
+      "question": "Comment lire Yahoo ? Yahoo n'ouvre la lecture des mails en OAuth (mail-r) que sur demande, avec revue, pour des services commerciaux ; le transfert automatique vers Gmail est payant et Gmail ne relève plus les autres boîtes (POP) pour les nouvelles configurations.",
+      "options": [
+        "a) Mot de passe d'application + IMAP, en local seulement (contredit « aucun mot de passe stocké » ; donne aussi l'écriture)",
+        "b) Demander l'accès OAuth à Yahoo (refus probable, délai inconnu, politique de confidentialité exigée)",
+        "c) Transférer Yahoo vers Gmail (payant)",
+        "d) Abandonner Yahoo pour M3"
+      ],
+      "decision": "b et a en parallèle : Thomas demande l'accès OAuth à Yahoo ; en attendant, l'US-8.4 passe par un mot de passe d'application en local. Si l'accès est accordé, US-8.5 remplace le mot de passe par OAuth. Révise D16 (Yahoo en OAuth) le temps de la demande.",
+      "related": [
+        "E8",
+        "US-8.4",
+        "US-8.5"
+      ]
     }
   ],
   "risks": [
@@ -1030,6 +1125,12 @@
       "risk": "Les API mail diffèrent selon le fournisseur et touchent à des données perso.",
       "impact": "high",
       "mitigation": "Lecture seule via OAuth, minimum de données conservées, déconnexion en un clic ; choisir le fournisseur tôt (D16)."
+    },
+    {
+      "id": "R6",
+      "risk": "Gmail reste en mode Test : sortir de ce mode pour gmail.readonly (droit « restreint ») demande un audit de sécurité payant.",
+      "impact": "medium",
+      "mitigation": "Rester en mode Test (gratuit) et se reconnecter tous les 7 jours, depuis l'app en ligne (US-7.6) ; l'app signale la déconnexion (US-7.7)."
     }
   ]
 }
