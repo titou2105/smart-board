@@ -141,3 +141,9 @@
   Éval réelle sur les 20 phrases : Haiku 97 % et Opus 97 % (titre et échéance 100 %, description 90 % chacun ;
   Claude Code 98 %), pour 0,009 centime par carte contre 0,29. Pourquoi : qualité égale, coût environ 30 fois plus bas,
   et les questions de relance rattrapent une description vide. Repasser à Opus = `ASSISTANT_MODEL=claude-opus-5-5`.
+- 2026-12-21 — Propositions dans Supabase (US-7.5, D32) : deux tables RLS, `proposals` (une ligne par proposition,
+  `handled_at` rempli à l'acceptation ou au rejet au lieu d'effacer) et `scanned_mails`. L'ajout passe par
+  `on_conflict` + `resolution=ignore-duplicates` : la base ignore les ids déjà présents (en attente ou traités) et ne
+  renvoie que les nouveaux, qu'on compte. Le code d'appel REST (clés, jeton, erreurs) est partagé avec `tasks`
+  (`createSupabaseRest`). Pourquoi : pas d'aller-retour « lire puis écrire » (deux relevés simultanés ne créent rien en
+  double), et pas de liste `handledIds` à tronquer : une proposition traitée ne revient jamais.

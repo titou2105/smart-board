@@ -35,7 +35,7 @@ l'assistant pose les questions qui manquent (titre, description, échéance) et 
   choisit selon `DATA_PROVIDER` (`storage.ts` : même choix pour les scripts). Table : `supabase/schema.sql`. `src/components/task-list.tsx` — vue par échéance (provisoire).
 - `src/lib/assistant/` — implémentations de l'assistant (`mock`, `claude-code`, plus tard `claude`) ; `getTaskAssistant()`
   choisit selon `LLM_PROVIDER`. Côté serveur uniquement.
-- `src/lib/proposals/` — tâches proposées en attente (`file` : `data/proposals.json`, `demo` : cookie) ; `getProposalRepository()` (D30).
+- `src/lib/proposals/` — tâches proposées en attente (`file` : `data/proposals.json`, `supabase` : tables `proposals` et `scanned_mails`, `demo` : cookie) ; `getProposalRepository()` (D32).
 - `src/lib/detection/` — repérage des tâches dans les mails (`mock`, `claude-code`) ; `getMailTaskDetector()` suit `LLM_PROVIDER`.
 - `src/lib/mail/` — lecture des mails (`mock`, plus tard `gmail`, `yahoo`) ; `getMailReader()` choisit selon `MAIL_PROVIDER`, toujours `mock` en démo.
 - `src/mocks/` — données fictives réalistes (`tasks.ts` : tableau d'exemple, `mails.ts` : boîte mail fictive).
