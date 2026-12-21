@@ -162,7 +162,13 @@
       "auth": "La connexion de Claude Code a expiré. Tape « claude auth login » dans un terminal, puis réessaie.",
       "apiKey": "La clé de l'API Claude est absente ou refusée (ANTHROPIC_API_KEY).",
       "limit": "Tu as atteint le plafond d'aujourd'hui pour l'assistant. Réessaie demain.",
-      "mailDisconnected": "Ta connexion Gmail a expiré (ou n'est pas faite). Tape « npm run mail:connect » dans un terminal, puis réessaie."
-    }
+      "mailDisconnected": "Ta connexion Gmail a expiré (ou n'est pas faite). Tape « npm run mail:connect » dans un terminal, puis réessaie.",
+      "mailReconnect": "Ta connexion Gmail a expiré (ou n'est pas faite). Clique sur « Reconnecter Gmail », puis réessaie."
+    },
+    "gmailConnect": "Connecter Gmail",
+    "gmailReconnect": "Reconnecter Gmail",
+    "gmailConnected": "Gmail est connecté, en lecture seule. Tu peux relever tes mails.",
+    "gmailCancelled": "Connexion à Gmail annulée : rien n'a été enregistré.",
+    "gmailFailed": "La connexion à Gmail a échoué. Réessaie."
   }
 }

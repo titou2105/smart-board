@@ -23,7 +23,9 @@ et `/tache` lisent et écrivent tes tâches dans Supabase au lieu de `data/tasks
 Lance ensuite, de la même façon, les autres fichiers de `supabase/migrations/` (on peut les relancer sans risque) :
 - [`003-assistant-usage.sql`](../supabase/migrations/003-assistant-usage.sql) : le plafond quotidien de l'assistant payant (US-6.3) ;
 - [`004-proposals.sql`](../supabase/migrations/004-proposals.sql) : les tâches proposées depuis tes mails et les mails
-  déjà analysés (US-7.5). Vérifie dans **Table Editor** : `proposals` et `scanned_mails` existent, avec « RLS enabled ».
+  déjà analysés (US-7.5). Vérifie dans **Table Editor** : `proposals` et `scanned_mails` existent, avec « RLS enabled » ;
+- [`005-gmail-tokens.sql`](../supabase/migrations/005-gmail-tokens.sql) : ta connexion Gmail, pour relever tes mails
+  depuis l'app en ligne (US-7.6). Vérifie : `gmail_tokens` existe, avec « RLS enabled ».
 
 ## 3. Copier l'adresse et les clés dans `.env.local`
 1. **Project Settings** → **Data API** (ou le bouton **Connect**) : copie l'**URL** du projet (`https://….supabase.co`).

@@ -17,6 +17,7 @@ import { MailAccessError } from "@/core/mail";
 import { buildProposalsFromMails, selectUnscannedMails } from "@/core/mail-detection";
 import { getMailTaskDetector, isMailScanAvailable } from "@/lib/detection";
 import { getMailReader } from "@/lib/mail";
+import { getGmailTokenStore } from "@/lib/mail/token-store";
 import { getProposalRepository } from "@/lib/proposals";
 import { getTaskRepository, isDemoMode, resetDemoTasks, visitorLocale } from "@/lib/tasks";
 import { DemoFullError } from "@/lib/tasks/demo-repository";
@@ -253,7 +254,7 @@ export async function scanMails(): Promise<ScanMailsResult> {
     const now = new Date();
     const proposals = getProposalRepository();
     // Only the emails never analysed go to the assistant (US-7.3); none new: no call at all.
-    const mails = selectUnscannedMails(await getMailReader().listRecent(), await proposals.scannedMailIds());
+    const mails = selectUnscannedMails(await getMailReader(process.env, getGmailTokenStore()).listRecent(), await proposals.scannedMailIds());
     if (mails.length === 0) return { ok: true, added: 0 };
     const detected = await getMailTaskDetector(todayIn(APP_TIME_ZONE, now), await visitorLocale()).detect(mails);
     // The emails are marked as analysed only now: if the assistant failed, the next scan tries them again.

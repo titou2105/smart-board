@@ -13,13 +13,15 @@ type DetectionEnv = Record<string, string | undefined>;
 /**
  * True when "Relever mes mails" may be shown (US-7.2):
  * - not on the demo (DATA_PROVIDER=mock): its inbox already is the sample detector's answer;
- * - not online (Vercel) yet: the Gmail token only lives on the computer until US-7.6, and Claude Code only runs there (D25);
- * - an assistant is set: the sample one (mock), Claude Code or the Claude API (US-7.4). Without one (none), no button.
+ * - online (Vercel), only the real thing (US-7.6): the Claude API (Claude Code only runs on the computer, D25)
+ *   and Gmail, whose connection is kept in Supabase. No sample emails scanned into a real account;
+ * - on the computer, an assistant is set: the sample one (mock), Claude Code or the Claude API (US-7.4). Without one (none), no button.
  */
 export function isMailScanAvailable(env: DetectionEnv = process.env): boolean {
-  if ((env.DATA_PROVIDER ?? "mock") === "mock" || env.VERCEL) return false;
+  if ((env.DATA_PROVIDER ?? "mock") === "mock") return false;
   try {
     const provider = resolveAssistantProvider(env);
+    if (env.VERCEL) return provider === "claude" && env.MAIL_PROVIDER === "gmail";
     return provider !== "none";
   } catch {
     return false; // a wrong LLM_PROVIDER hides the button instead of breaking the inbox

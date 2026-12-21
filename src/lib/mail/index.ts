@@ -1,6 +1,12 @@
 import type { MailReader } from "@/core/mail";
 import { createGmailMailReader } from "./gmail";
-import { DEFAULT_GMAIL_TOKEN_FILE, createFileTokenStore, getAccessToken, readGoogleClient } from "./gmail-auth";
+import {
+  DEFAULT_GMAIL_TOKEN_FILE,
+  createFileTokenStore,
+  getAccessToken,
+  readGoogleClient,
+  type GmailTokenStore,
+} from "./gmail-auth";
 import { createMockMailReader } from "./mock";
 
 /** The environment variables this module reads (a parameter, so tests can pass their own). */
@@ -11,7 +17,7 @@ type MailEnv = { MAIL_PROVIDER?: string; DATA_PROVIDER?: string; [name: string]:
  * The online demo (DATA_PROVIDER=mock, same rule as isDemoMode in lib/tasks) always uses the
  * sample emails: a public site must never read a real mailbox. Server-side only.
  */
-export function getMailReader(env: MailEnv = process.env): MailReader {
+export function getMailReader(env: MailEnv = process.env, tokenStore?: GmailTokenStore): MailReader {
   const isDemo = (env.DATA_PROVIDER ?? "mock") === "mock";
   const provider = isDemo ? "mock" : (env.MAIL_PROVIDER ?? "mock");
   switch (provider) {
@@ -20,7 +26,8 @@ export function getMailReader(env: MailEnv = process.env): MailReader {
     case "gmail": {
       // A clear error (missing keys) beats a silent fallback to the sample emails.
       const client = readGoogleClient(env);
-      const store = createFileTokenStore(env.GMAIL_TOKEN_FILE ?? DEFAULT_GMAIL_TOKEN_FILE);
+      // The app passes its own store (Supabase online, US-7.6); the scripts use the local file.
+      const store = tokenStore ?? createFileTokenStore(env.GMAIL_TOKEN_FILE ?? DEFAULT_GMAIL_TOKEN_FILE);
       return createGmailMailReader(() => getAccessToken(client, store));
     }
     case "yahoo":
