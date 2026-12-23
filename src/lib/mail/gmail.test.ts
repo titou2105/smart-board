@@ -189,6 +189,19 @@ describe("Gmail MailReader", () => {
     expect(urls.slice(1).every((url) => url.includes("format=metadata"))).toBe(true);
   });
 
+  it("asks Gmail for the unread emails only when told to (US-7.7)", async () => {
+    const urls: string[] = [];
+    const fetchFn = vi.fn(async (input: string | URL | Request) => {
+      urls.push(String(input));
+      return jsonResponse({ resultSizeEstimate: 0 });
+    });
+    const reader = createGmailMailReader(async () => "token", fetchFn);
+    await reader.listRecent();
+    await reader.listRecent(undefined, { unreadOnly: true });
+    const labels = urls.map((url) => new URL(url).searchParams.getAll("labelIds"));
+    expect(labels).toEqual([["INBOX"], ["INBOX", "UNREAD"]]);
+  });
+
   it("returns nothing for an empty inbox", async () => {
     const fetchFn = vi.fn(async () => jsonResponse({ resultSizeEstimate: 0 }));
     expect(await createGmailMailReader(async () => "token", fetchFn).listRecent()).toEqual([]);

@@ -36,6 +36,12 @@ describe("mock MailReader", () => {
     expect(await reader.listRecent(0)).toEqual([]);
   });
 
+  it("leaves out the opened emails when only the unread ones are asked for (US-7.7)", async () => {
+    const all = (await reader.listRecent()).map((mail) => mail.id);
+    const unread = (await reader.listRecent(undefined, { unreadOnly: true })).map((mail) => mail.id);
+    expect(all.filter((id) => !unread.includes(id))).toEqual(["m01", "m02"]);
+  });
+
   it("only returns the fields of the interface", async () => {
     const [mail] = await reader.listRecent(1);
     expect(Object.keys(mail).sort()).toEqual(["from", "id", "receivedAt", "snippet", "subject", "url"]);
