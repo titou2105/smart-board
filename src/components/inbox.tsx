@@ -9,13 +9,17 @@ import { readAccessToken } from "@/lib/auth";
 import { authRequired } from "@/lib/auth/session";
 import { isMailScanAvailable } from "@/lib/detection";
 import { getProposalRepository } from "@/lib/proposals";
+import { canConnectGmailInApp, getGmailTokenStore } from "@/lib/mail/token-store";
+
+/** The message shown after coming back from Google's page (US-7.6): /?gmail=connected, cancelled or failed. */
+const GMAIL_OUTCOMES = { connected: "gmailConnected", cancelled: "gmailCancelled", failed: "gmailFailed" } as const;
 
 /**
  * The inbox (US-7.1): tasks proposed from emails, waiting above the list for the user's approval.
  * Hidden when there is nothing to validate, so the list stays the heart of the screen, unless the emails can be
  * checked from here (US-7.2): then it stays, with its "Relever mes mails" button.
  */
-export async function Inbox() {
+export async function Inbox({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   await connection(); // proposals and today's date: render at request time
   // Real online tasks (US-5.2): no session, no inbox. The task list sends the visitor to the login page.
   if (authRequired(process.env.DATA_PROVIDER) && !(await readAccessToken())) return null;
@@ -34,6 +38,9 @@ export async function Inbox() {
   }
   const canScan = isMailScanAvailable();
   if (proposals.length === 0 && !canScan) return null;
+  // Online, Gmail is (re)connected from here instead of a terminal (US-7.6).
+  const connectInApp = canScan && canConnectGmailInApp();
+  const gmail = connectInApp ? await gmailState(searchParams) : null;
 
   const format = await getFormatter();
   const views: ProposalView[] = proposals.map((proposal) => ({
@@ -80,7 +87,7 @@ export async function Inbox() {
       auth: t("scanErrors.auth"),
       apiKey: t("scanErrors.apiKey"),
       limit: t("scanErrors.limit"),
-      mailDisconnected: t("scanErrors.mailDisconnected"),
+      mailDisconnected: t(connectInApp ? "scanErrors.mailReconnect" : "scanErrors.mailDisconnected"),
     },
   };
 
@@ -92,8 +99,45 @@ export async function Inbox() {
         </h2>
         <p className="mt-1 text-sm text-muted-foreground">{proposals.length > 0 ? t("intro") : t("emptyIntro")}</p>
       </div>
-      {canScan && <ScanMailsButton labels={scanLabels} />}
+      {canScan && (
+        <div className="flex flex-wrap items-start gap-2">
+          <ScanMailsButton labels={scanLabels} />
+          {gmail && (
+            // A plain link to a route (not a page) that sends the browser on to Google's page. Not <Link>: it would
+            // prefetch the route, i.e. start a connection behind the user's back.
+            // eslint-disable-next-line @next/next/no-html-link-for-pages
+            <a
+              href="/api/gmail/connect"
+              className="inline-flex min-h-11 items-center justify-center rounded-md px-4 text-sm font-semibold text-primary hover:bg-secondary"
+            >
+              {gmail.connected ? t("gmailReconnect") : t("gmailConnect")}
+            </a>
+          )}
+        </div>
+      )}
+      {gmail?.outcome && (
+        <p role={gmail.outcome === "connected" ? "status" : "alert"} className="text-sm text-muted-foreground">
+          {t(GMAIL_OUTCOMES[gmail.outcome])}
+        </p>
+      )}
       {proposals.length > 0 && <ProposalInbox proposals={views} labels={labels} />}
     </section>
   );
+}
+
+/**
+ * Whether a Gmail connection is saved (to say "Connecter" or "Reconnecter"), and the outcome of the last attempt.
+ * A saved token may still have expired at Google (7 days in Testing): the scan says so when it happens.
+ */
+async function gmailState(searchParams: Promise<Record<string, string | string[] | undefined>>) {
+  const value = (await searchParams).gmail;
+  const outcome = typeof value === "string" && Object.hasOwn(GMAIL_OUTCOMES, value) ? (value as keyof typeof GMAIL_OUTCOMES) : null;
+  let connected = false;
+  try {
+    connected = (await getGmailTokenStore().load()) !== null;
+  } catch (error) {
+    // Table missing (migration 005 not run) or Supabase unreachable: offer to connect rather than break the inbox.
+    console.error("[gmail state]", error instanceof Error ? error.message : error);
+  }
+  return { connected, outcome };
 }

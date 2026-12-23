@@ -14,9 +14,11 @@ import { getTaskAssistant, isAssistantAvailable, isRealAssistant } from "@/lib/a
 import { clearSession, getAuthClient, readAccessToken } from "@/lib/auth";
 import { authRequired } from "@/lib/auth/session";
 import { MailAccessError } from "@/core/mail";
+import { AuthRequiredError } from "@/core/task-repository";
 import { buildProposalsFromMails, selectUnscannedMails } from "@/core/mail-detection";
 import { getMailTaskDetector, isMailScanAvailable } from "@/lib/detection";
 import { getMailReader } from "@/lib/mail";
+import { getGmailTokenStore } from "@/lib/mail/token-store";
 import { getProposalRepository } from "@/lib/proposals";
 import { getTaskRepository, isDemoMode, resetDemoTasks, visitorLocale } from "@/lib/tasks";
 import { DemoFullError } from "@/lib/tasks/demo-repository";
@@ -253,7 +255,7 @@ export async function scanMails(): Promise<ScanMailsResult> {
     const now = new Date();
     const proposals = getProposalRepository();
     // Only the emails never analysed go to the assistant (US-7.3); none new: no call at all.
-    const mails = selectUnscannedMails(await getMailReader().listRecent(), await proposals.scannedMailIds());
+    const mails = selectUnscannedMails(await getMailReader(process.env, getGmailTokenStore()).listRecent(), await proposals.scannedMailIds());
     if (mails.length === 0) return { ok: true, added: 0 };
     const detected = await getMailTaskDetector(todayIn(APP_TIME_ZONE, now), await visitorLocale()).detect(mails);
     // The emails are marked as analysed only now: if the assistant failed, the next scan tries them again.
@@ -267,6 +269,8 @@ export async function scanMails(): Promise<ScanMailsResult> {
     // The details stay in the server log; the user gets the kind of failure, shown as a clear message (US-6.6).
     console.error("[scan]", error instanceof Error ? error.message : error);
     if (error instanceof MailAccessError) return { ok: false, error: "mailDisconnected" };
+    // The online session expired during the scan: not the assistant's fault (reload the page to refresh it).
+    if (error instanceof AuthRequiredError) return { ok: false, error: "unavailable" };
     return { ok: false, error: classifyAssistantError(error) };
   }
 }

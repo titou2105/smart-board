@@ -30,7 +30,7 @@ export default async function HomePage({ params, searchParams }: PageProps<"/[lo
       </header>
       {/* Tasks proposed from emails, waiting for approval (US-7.1). Nothing shows while it loads. */}
       <Suspense fallback={null}>
-        <Inbox />
+        <Inbox searchParams={searchParams} />
       </Suspense>
       {/* The header is static; the list (which reads the URL filter) streams in at request time. */}
       <Suspense fallback={<p className="text-muted-foreground">{t("loading")}</p>}>

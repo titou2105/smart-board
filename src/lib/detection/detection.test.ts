@@ -61,10 +61,19 @@ describe("getMailTaskDetector (mock)", () => {
 });
 
 describe("isMailScanAvailable", () => {
-  it("shows the button only on the computer, with real tasks and an assistant", () => {
+  it("shows the button online only with the Claude API and Gmail (US-7.6), never on the demo", () => {
+    const online = { DATA_PROVIDER: "supabase", VERCEL: "1" };
+    expect(isMailScanAvailable({ ...online, LLM_PROVIDER: "claude", MAIL_PROVIDER: "gmail" })).toBe(true);
+    expect(isMailScanAvailable({ ...online, LLM_PROVIDER: "claude", MAIL_PROVIDER: "mock" })).toBe(false);
+    expect(isMailScanAvailable({ ...online, LLM_PROVIDER: "claude" })).toBe(false);
+    expect(isMailScanAvailable({ ...online, LLM_PROVIDER: "claude-code", MAIL_PROVIDER: "gmail" })).toBe(false); // D25
+    expect(isMailScanAvailable({ ...online, LLM_PROVIDER: "mock", MAIL_PROVIDER: "gmail" })).toBe(false);
+    expect(isMailScanAvailable({ VERCEL: "1", LLM_PROVIDER: "claude", MAIL_PROVIDER: "gmail" })).toBe(false); // demo
+  });
+
+  it("shows the button on the computer, with real tasks and an assistant", () => {
     expect(isMailScanAvailable({ DATA_PROVIDER: "file", LLM_PROVIDER: "claude-code" })).toBe(true);
     expect(isMailScanAvailable({ DATA_PROVIDER: "file", LLM_PROVIDER: "claude" })).toBe(true); // US-7.4
-    expect(isMailScanAvailable({ DATA_PROVIDER: "supabase", LLM_PROVIDER: "claude", VERCEL: "1" })).toBe(false); // US-7.6
     expect(isMailScanAvailable({ DATA_PROVIDER: "file" })).toBe(true); // mock assistant by default
     expect(isMailScanAvailable({})).toBe(false); // demo
     expect(isMailScanAvailable({ DATA_PROVIDER: "supabase" })).toBe(false); // no assistant (D25)
