@@ -25,7 +25,9 @@ Lance ensuite, de la même façon, les autres fichiers de `supabase/migrations/`
 - [`004-proposals.sql`](../supabase/migrations/004-proposals.sql) : les tâches proposées depuis tes mails et les mails
   déjà analysés (US-7.5). Vérifie dans **Table Editor** : `proposals` et `scanned_mails` existent, avec « RLS enabled » ;
 - [`005-gmail-tokens.sql`](../supabase/migrations/005-gmail-tokens.sql) : ta connexion Gmail, pour relever tes mails
-  depuis l'app en ligne (US-7.6). Vérifie : `gmail_tokens` existe, avec « RLS enabled ».
+  depuis l'app en ligne (US-7.6). Vérifie : `gmail_tokens` existe, avec « RLS enabled » ;
+- [`006-daily-scan.sql`](../supabase/migrations/006-daily-scan.sql) : une fonction qui compte l'appel payant du relevé
+  automatique (US-7.7). Aucune table ne change.
 
 ## 3. Copier l'adresse et les clés dans `.env.local`
 1. **Project Settings** → **Data API** (ou le bouton **Connect**) : copie l'**URL** du projet (`https://….supabase.co`).
@@ -91,7 +93,8 @@ Un 2ᵉ projet Vercel, `smart-board-nq4f` (https://smart-board-nq4f.vercel.app),
 2. **Environment Variables** :
    `DATA_PROVIDER=supabase` (Production seulement : sans elle, les aperçus restent en mock), `SUPABASE_URL` et
    `SUPABASE_PUBLISHABLE_KEY` (mêmes valeurs que `.env.local`).
-   **Jamais** `SUPABASE_SECRET_KEY` : elle ne sert qu'aux scripts de `/tache`, sur ton PC.
+   `SUPABASE_SECRET_KEY` et `SUPABASE_OWNER_ID` : seulement pour le relevé automatique des mails (US-7.7, voir
+   `docs/gmail.md`), en Production, type **Sensitive**. **Jamais** sur le projet de la démo.
    Sans `LLM_PROVIDER`, l'app n'a pas d'assistant (« Ajouter une tâche » ouvre directement le formulaire).
    Pour l'assistant payant : `LLM_PROVIDER=claude` et `ANTHROPIC_API_KEY`, voir `docs/claude-api.md` (US-6.3).
 3. Supabase → **Authentication** → **URL Configuration** → **Redirect URLs** : ajoute `https://<adresse du projet>/**`.

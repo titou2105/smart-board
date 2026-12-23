@@ -67,6 +67,28 @@ Pour couper l'accès en ligne : https://myaccount.google.com/permissions.
 Avec `DATA_PROVIDER=supabase`, l'app lit le jeton dans Supabase, même en local : `npm run mail:connect` et
 `npm run mail:disconnect` ne touchent que `data/gmail-token.json` (mode `file`).
 
+## Le relevé automatique, chaque jour (US-7.7)
+
+Chaque matin entre 6 h et 6 h 15 (heure de Paris), Vercel appelle `/api/cron/scan-mails` (`vercel.json`, « Schedules », gratuit).
+Le serveur lit les **20 derniers mails non lus** de la boîte de réception, envoie à Claude ceux qu'il n'a jamais analysés
+(un appel payant au plus par relevé) et dépose les propositions. L'app n'a pas besoin d'être ouverte.
+
+Mise en place, sur le projet de l'app (`smart-board-nq4f`), **jamais sur la démo** :
+1. **Supabase** : lance [`supabase/migrations/006-daily-scan.sql`](../supabase/migrations/006-daily-scan.sql) (voir docs/supabase.md).
+2. **Vercel** → **Settings** → **Environment Variables**, en **Production** seulement, type **Sensitive** :
+   - `CRON_SECRET` : 32 lettres et chiffres au hasard. Vercel l'envoie à la route, qui refuse tout autre appel ;
+   - `SUPABASE_SECRET_KEY` et `SUPABASE_OWNER_ID` : mêmes valeurs que `.env.local` (personne n'est connecté à 6 h du matin,
+     la route ne peut donc pas utiliser ta session).
+3. **Redéploie** : ces variables ne sont prises en compte qu'au déploiement suivant.
+
+Bon à savoir :
+- Un mail **lu avant le relevé** (sur le téléphone, par exemple) n'est pas analysé. « Relever mes mails », lui, lit les
+  20 derniers mails, lus ou non.
+- **Gmail déconnecté** (tous les 7 jours en mode Test) : le relevé efface la connexion morte, et l'app affiche
+  « Gmail n'est pas connecté » à ta prochaine visite. Clique sur **Connecter Gmail**.
+- Un relevé raté n'est pas relancé : les mails encore non lus sont repris le lendemain.
+- Le résultat est dans Vercel → **Logs**, ligne `[daily scan]` : un statut et des nombres, jamais le contenu d'un mail.
+
 ## Couper l'accès (US-8.3)
 
 ```
