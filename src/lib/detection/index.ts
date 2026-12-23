@@ -1,3 +1,4 @@
+import type { AssistantUsageCounter } from "@/core/assistant-limit";
 import type { MailTaskDetector } from "@/core/mail-detection";
 import type { Locale } from "@/i18n/routing";
 import { readDailyLimit } from "@/core/assistant-limit";
@@ -28,8 +29,16 @@ export function isMailScanAvailable(env: DetectionEnv = process.env): boolean {
   }
 }
 
-/** Builds the detector picked by LLM_PROVIDER, like the assistant. Server-side only. */
-export function getMailTaskDetector(today: string, locale: Locale, env: DetectionEnv = process.env): MailTaskDetector {
+/**
+ * Builds the detector picked by LLM_PROVIDER, like the assistant. Server-side only.
+ * `counter`: the daily scan (US-7.7) has nobody signed in, so it brings its own way to count the paid call.
+ */
+export function getMailTaskDetector(
+  today: string,
+  locale: Locale,
+  env: DetectionEnv = process.env,
+  counter?: AssistantUsageCounter,
+): MailTaskDetector {
   const provider = resolveAssistantProvider(env);
   switch (provider) {
     case "mock":
@@ -38,7 +47,7 @@ export function getMailTaskDetector(today: string, locale: Locale, env: Detectio
       return createClaudeCodeDetector();
     case "claude":
       // Paid per scan: one call, counted in the same daily cap as the cards (ASSISTANT_DAILY_LIMIT).
-      return createClaudeDetector({ counter: getUsageCounter(env), max: readDailyLimit(env) });
+      return createClaudeDetector({ counter: counter ?? getUsageCounter(env), max: readDailyLimit(env) });
     case "none":
       throw new Error("Aucun détecteur de tâches pour LLM_PROVIDER=none (claude, claude-code ou mock).");
   }

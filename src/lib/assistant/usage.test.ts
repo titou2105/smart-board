@@ -47,4 +47,23 @@ describe("createSupabaseUsageCounter (US-6.3)", () => {
     const fetcher = (async () => new Response("{}", { status: 404 })) as unknown as typeof fetch;
     await expect(createSupabaseUsageCounter(config("jeton"), fetcher).take(30)).rejects.toThrow(/003-assistant-usage/);
   });
+
+  const owner = { url: "https://x.supabase.co", access: { kind: "owner" as const, secretKey: "sb_secret_x", ownerId: "owner-id" } };
+
+  it("counts for the owner with the secret key, when nobody is signed in (US-7.7)", async () => {
+    const calls: { url: string; init: RequestInit }[] = [];
+    const fetcher = (async (url: string, init: RequestInit) => {
+      calls.push({ url, init });
+      return new Response("true", { status: 200 });
+    }) as unknown as typeof fetch;
+    expect(await createSupabaseUsageCounter(owner, fetcher).take(30)).toBe(true);
+    expect(calls[0].url).toBe("https://x.supabase.co/rest/v1/rpc/take_assistant_call_for");
+    expect(JSON.parse(String(calls[0].init.body))).toEqual({ owner: "owner-id", max_calls: 30 });
+    expect((calls[0].init.headers as Record<string, string>).apikey).toBe("sb_secret_x");
+  });
+
+  it("names the migration to run when the owner's function is missing (US-7.7)", async () => {
+    const fetcher = (async () => new Response("{}", { status: 404 })) as unknown as typeof fetch;
+    await expect(createSupabaseUsageCounter(owner, fetcher).take(30)).rejects.toThrow(/006-daily-scan/);
+  });
 });

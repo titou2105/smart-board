@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "schedules": {
+    "scan-mails": {
+      "schedule": "0 6 * * *",
+      "timezone": "Europe/Paris",
+      "path": "/api/cron/scan-mails",
+      "requestMethod": "GET"
+    }
+  }
+}

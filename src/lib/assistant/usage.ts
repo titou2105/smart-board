@@ -1,7 +1,7 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { AssistantUsageCounter } from "@/core/assistant-limit";
-import { readSupabaseUserConfig, type SupabaseConfig } from "@/lib/tasks/supabase-table";
+import { createSupabaseRest, readSupabaseUserConfig, type SupabaseConfig } from "@/lib/tasks/supabase-table";
 import { readAccessToken } from "@/lib/auth";
 import { APP_TIME_ZONE, todayIn } from "@/core/due-groups";
 
@@ -43,13 +43,15 @@ export function createFileUsageCounter(file: string, day: () => string = () => t
 }
 
 /**
- * The count kept in Supabase, for the signed-in user. One database function counts and checks in a single step
- * (take_assistant_call), so two calls at the same time cannot both pass the cap.
+ * The count kept in Supabase. One database function counts and checks in a single step, so two calls at the
+ * same time cannot both pass the cap. Two ways in, one shared count per account:
+ * - the signed-in user (the app): take_assistant_call, which reads who is asking from the session;
+ * - the owner (the daily scan, US-7.7, with nobody signed in): take_assistant_call_for, reserved to the secret key.
  */
 export function createSupabaseUsageCounter(config: SupabaseConfig, fetcher: typeof fetch = fetch): AssistantUsageCounter {
   return {
     async take(max) {
-      if (config.access.kind !== "user") throw new Error("Le compteur de l'assistant se lit avec le compte connecté.");
+      if (config.access.kind === "owner") return takeForOwner(config, config.access.ownerId, max, fetcher);
       const token = await config.access.getAccessToken();
       if (!token) return false; // nobody signed in: no paid call
       const response = await fetcher(`${config.url}/rest/v1/rpc/take_assistant_call`, {
@@ -68,6 +70,18 @@ export function createSupabaseUsageCounter(config: SupabaseConfig, fetcher: type
       return (await response.json()) === true;
     },
   };
+}
+
+async function takeForOwner(config: SupabaseConfig, ownerId: string, max: number, fetcher: typeof fetch): Promise<boolean> {
+  try {
+    const { call } = createSupabaseRest(config, "rpc/take_assistant_call_for", fetcher);
+    const response = await call("", { method: "POST", body: JSON.stringify({ owner: ownerId, max_calls: max }) });
+    return (await response.json()) === true;
+  } catch (error) {
+    // Most likely the migration was not run: refuse the call rather than spend without a cap.
+    const reason = error instanceof Error ? error.message : String(error);
+    throw new Error(`Compteur de l'assistant illisible (006-daily-scan.sql a-t-il été lancé ?) : ${reason}`);
+  }
 }
 
 /** The counter that matches DATA_PROVIDER. */
