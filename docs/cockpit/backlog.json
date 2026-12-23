@@ -3,7 +3,7 @@
   "project": {
     "name": "Smart Board",
     "tagline": "« Dis-le, c'est rangé. » Une to-do où l'assistant te pose les questions qui manquent.",
-    "updatedAt": "2026-12-21"
+    "updatedAt": "2026-12-23"
   },
   "milestones": [
     {
@@ -667,14 +667,15 @@
       "epic": "E7",
       "title": "Relever mes mails depuis l'app en ligne",
       "size": "M",
-      "status": "in_progress",
+      "status": "done",
+      "doneAt": "2026-12-23",
       "story": "En tant qu'utilisateur sur mon téléphone, je veux lancer « Relever mes mails » dans l'app en ligne, afin que mes mails deviennent des tâches où que je sois.",
       "criteria": [
         "Le jeton Gmail est gardé dans Supabase, côté serveur, jamais envoyé au navigateur.",
         "Je peux (re)connecter Gmail depuis l'app en ligne, sans terminal (mode Test : tous les 7 jours).",
         "En ligne, avec LLM_PROVIDER=claude et MAIL_PROVIDER=gmail, le bouton relève mes mails et dépose les propositions ; jamais sur la démo."
       ],
-      "note": "Dépend de US-7.4 et US-7.5. Gmail reste en mode Test (voir R6).",
+      "note": "Dépend de US-7.4 et US-7.5. Gmail reste en mode Test (voir R6). Livrée : jeton dans la table gmail_tokens (migration 005), connexion par un client Google « Application Web », vérifiée en vrai dans l'app en ligne le 23/12 (Gmail connecté, 20 mails analysés, propositions déposées).",
       "issue": "https://github.com/titou2105/smart-board/issues/96"
     },
     {

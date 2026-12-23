@@ -62,10 +62,9 @@ Voir `.env.example`. Copier en `.env.local`. Ne jamais commiter `.env.local`.
   puis vérifier avec `npm run lock:check`.
 
 ## Où on en est
-2026-12-23 — M3 en cours (36/40 US). US-7.6 : code écrit, relu et poussé sur `us-7.6-releve-en-ligne`, sans PR. Yahoo : D31 (demande OAuth + mot de passe d'application en attendant).
-Supabase prêt (migrations 003 et 005, test du jeton OK le 23/12).
-Vercel (`smart-board-nq4f`) : les 5 variables sont en Production, client Google Web « smart-board en ligne » créé (2ᵉ compte Google, « My First Project »). Branche (d581917) en production depuis le 23/12.
-Reste, par Thomas dans l’app en ligne : Connecter Gmail, Relever mes mails ; ensuite critères, US `done`, PR, fusion. Après : US-7.7.
+2026-12-23 — M3 en cours (37/40 US). US-7.6 livrée : Gmail se connecte et se relève depuis l'app en ligne (`smart-board-nq4f`), vérifié en vrai le 23/12.
+Prochaine étape : US-7.7 (relevé automatique chaque jour). Yahoo : D31 (demande OAuth + mot de passe d'application en attendant).
+Client Google Web « smart-board en ligne » : 2ᵉ compte Google, projet « My First Project ».
 Blocages : SMTP gratuit Supabase = environ 2 mails par heure. Supabase gratuit se met en pause après 7 jours sans usage. Gmail en mode Test : reconnexion tous les 7 jours.
 
 ## Décisions
