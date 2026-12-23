@@ -21,8 +21,8 @@ export interface Mail {
  * (sample emails today, Gmail in US-8.2, Yahoo in US-8.4) is picked by MAIL_PROVIDER.
  */
 export interface MailReader {
-  /** The most recent emails, newest first, at most `limit` of them. */
-  listRecent(limit?: number): Promise<Mail[]>;
+  /** The most recent emails, newest first, at most `limit` of them; only the unread ones if asked (US-7.7). */
+  listRecent(limit?: number, options?: { unreadOnly?: boolean }): Promise<Mail[]>;
 }
 
 /** How many emails listRecent returns when no limit is given. */

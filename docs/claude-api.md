@@ -20,7 +20,8 @@ mails pas encore analysés (20 au plus). Il compte pour 1 dans le plafond du jou
 
 Mesure du 21/12/2026 sur les 20 mails fictifs (`npm run detection:eval -- --provider claude`) : 20/20 mails bien
 classés, **0,12 centime par relevé** avec Haiku 5.5 (3 600 tokens en entrée, 1 700 en sortie). Un relevé par jour ≈ 0,04 $/mois.
-Le relevé reste sur l'ordinateur pour l'instant : en ligne, il arrive avec l'US-7.6.
+Le relevé automatique (US-7.7) fait un appel par jour au plus, et aucun s'il n'y a pas de nouveau mail non lu. Il compte dans
+le même plafond, avec sa propre fonction Supabase (`006-daily-scan.sql`) puisque personne n'est connecté.
 
 ## Les garde-fous
 1. **Crédits prépayés, sans recharge automatique** (console Anthropic → Billing) : crédit épuisé = l'API refuse, rien n'est débité de plus.

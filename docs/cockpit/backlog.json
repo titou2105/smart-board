@@ -3,7 +3,7 @@
   "project": {
     "name": "Smart Board",
     "tagline": "« Dis-le, c'est rangé. » Une to-do où l'assistant te pose les questions qui manquent.",
-    "updatedAt": "2026-12-23"
+    "updatedAt": "2026-12-24"
   },
   "milestones": [
     {
@@ -683,7 +683,7 @@
       "epic": "E7",
       "title": "Relevé automatique chaque jour",
       "size": "S",
-      "status": "todo",
+      "status": "done",
       "story": "En tant qu'utilisateur débordé, je veux que mes mails non lus soient relevés tout seuls chaque jour, afin de trouver mes tâches proposées sans rien lancer.",
       "criteria": [
         "Une fois par jour, le serveur relève mes mails non lus et dépose les propositions, sans que j'ouvre l'app (tâche planifiée Vercel, gratuite une fois par jour).",
@@ -691,7 +691,8 @@
         "Si Gmail est déconnecté (7 jours), l'app l'affiche à ma prochaine visite au lieu d'échouer en silence."
       ],
       "note": "Demandée le 2026-12-21. Dépend de US-7.6. Un mail lu sur le téléphone avant le relevé ne sera pas analysé (choix « non lus »).",
-      "issue": "https://github.com/titou2105/smart-board/issues/97"
+      "issue": "https://github.com/titou2105/smart-board/issues/97",
+      "doneAt": "2026-12-24"
     },
     {
       "id": "US-6.2",

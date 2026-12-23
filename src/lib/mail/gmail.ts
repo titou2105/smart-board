@@ -56,14 +56,14 @@ export function createGmailMailReader(
   }
 
   return {
-    async listRecent(limit = DEFAULT_MAIL_LIMIT): Promise<Mail[]> {
+    async listRecent(limit = DEFAULT_MAIL_LIMIT, { unreadOnly = false } = {}): Promise<Mail[]> {
       if (limit <= 0) return [];
       const accessToken = await getAccessToken();
       // Step 1: the ids of the latest emails in the inbox (Gmail gives ids only).
-      const list = await get<{ messages?: { id: string }[] }>(
-        `${API}?${new URLSearchParams({ maxResults: String(limit), labelIds: "INBOX" })}`,
-        accessToken,
-      );
+      const search = new URLSearchParams({ maxResults: String(limit), labelIds: "INBOX" });
+      // Several labels: Gmail only returns the emails that have them all.
+      if (unreadOnly) search.append("labelIds", "UNREAD");
+      const list = await get<{ messages?: { id: string }[] }>(`${API}?${search}`, accessToken);
       // Step 2: sender, subject, date and snippet of each one, fetched in parallel.
       const query = new URLSearchParams({ format: "metadata" });
       query.append("metadataHeaders", "From");

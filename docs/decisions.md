@@ -156,3 +156,11 @@
   vers 127.0.0.1, et une table RLS réutilise le modèle des propositions (D32) sans clé secrète sur Vercel.
   Risque accepté : les jetons sont en clair dans la table ; qui a la clé secrète Supabase les lit tous. Ils ne donnent
   que la lecture des mails et se révoquent chez Google.
+- 2026-12-23 — Relevé automatique (US-7.7) : Vercel **Schedules** (bêta, `vercel.json`) appelle `/api/cron/scan-mails` chaque
+  jour à 6 h, heure de Paris ; les « Cron Jobs » de Vercel sont désormais l'ancien système. La route exige `CRON_SECRET` et ne
+  fait rien sur la démo, qui déploie le même dépôt. Personne n'étant connecté, elle passe par la clé secrète Supabase,
+  limitée par le code à `SUPABASE_OWNER_ID` : cela **révise** la note US-7.6 (« sans clé secrète sur Vercel »). L'appel payant
+  est compté par `take_assistant_call_for`, réservée à cette clé, dans le même plafond. Quand Google refuse la connexion, la
+  route efface le jeton mort : son absence suffit à afficher « Gmail n'est pas connecté », sans colonne de plus.
+  Pourquoi : un jeton de session expire et ne peut pas servir la nuit. Risque accepté : cette clé contourne les règles RLS ;
+  elle reste côté serveur, en Production, sur le seul projet de l'app, et se remplace dans Supabase en cas de doute.

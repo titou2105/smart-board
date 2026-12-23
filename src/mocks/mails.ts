@@ -8,6 +8,8 @@ import type { Mail } from "@/core/mail";
 interface SampleMail extends Omit<Mail, "receivedAt" | "url"> {
   hoursAgo: number;
   needsAction: boolean;
+  /** Already opened in the mailbox: the daily scan skips it (US-7.7). Absent: unread. */
+  read?: true;
 }
 
 // Made-up emails only: the demo is public, so nothing here may reveal anything about Thomas.
@@ -20,6 +22,7 @@ const SAMPLE_MAILS: SampleMail[] = [
     snippet: "Bonjour, merci de confirmer votre rendez-vous de contrôle en cliquant sur le lien ci-dessous avant mercredi midi.",
     hoursAgo: 2,
     needsAction: true,
+    read: true,
   },
   {
     id: "m02",
@@ -28,6 +31,7 @@ const SAMPLE_MAILS: SampleMail[] = [
     snippet: "Tulipes, narcisses, crocus… Notre sélection de la semaine pour un printemps fleuri.",
     hoursAgo: 4,
     needsAction: false,
+    read: true,
   },
   {
     id: "m03",
@@ -176,7 +180,7 @@ const SAMPLE_MAILS: SampleMail[] = [
 ];
 
 /** A sample email as the app sees it, plus the flag used by the tests. */
-export type SampleMailWithFlag = Mail & { needsAction: boolean };
+export type SampleMailWithFlag = Mail & { needsAction: boolean; read?: true };
 
 /** The sample emails, dated relative to `now` (newest first), with a fake link to each original. */
 export function buildSampleMails(now: Date): SampleMailWithFlag[] {

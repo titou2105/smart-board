@@ -15,7 +15,7 @@ import { clearSession, getAuthClient, readAccessToken } from "@/lib/auth";
 import { authRequired } from "@/lib/auth/session";
 import { MailAccessError } from "@/core/mail";
 import { AuthRequiredError } from "@/core/task-repository";
-import { buildProposalsFromMails, selectUnscannedMails } from "@/core/mail-detection";
+import { scanMailbox } from "@/core/mail-scan";
 import { getMailTaskDetector, isMailScanAvailable } from "@/lib/detection";
 import { getMailReader } from "@/lib/mail";
 import { getGmailTokenStore } from "@/lib/mail/token-store";
@@ -253,16 +253,12 @@ export async function scanMails(): Promise<ScanMailsResult> {
   if (authRequired(process.env.DATA_PROVIDER) && !(await readAccessToken())) return { ok: false, error: "unavailable" };
   try {
     const now = new Date();
-    const proposals = getProposalRepository();
-    // Only the emails never analysed go to the assistant (US-7.3); none new: no call at all.
-    const mails = selectUnscannedMails(await getMailReader(process.env, getGmailTokenStore()).listRecent(), await proposals.scannedMailIds());
-    if (mails.length === 0) return { ok: true, added: 0 };
-    const detected = await getMailTaskDetector(todayIn(APP_TIME_ZONE, now), await visitorLocale()).detect(mails);
-    // The emails are marked as analysed only now: if the assistant failed, the next scan tries them again.
-    const added = await proposals.add(
-      buildProposalsFromMails(mails, detected, now),
-      mails.map((mail) => mail.id),
-    );
+    const { added } = await scanMailbox({
+      reader: getMailReader(process.env, getGmailTokenStore()),
+      proposals: getProposalRepository(),
+      detector: getMailTaskDetector(todayIn(APP_TIME_ZONE, now), await visitorLocale()),
+      now,
+    });
     if (added > 0) refresh();
     return { ok: true, added };
   } catch (error) {
