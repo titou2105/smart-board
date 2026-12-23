@@ -62,9 +62,10 @@ Voir `.env.example`. Copier en `.env.local`. Ne jamais commiter `.env.local`.
   puis vérifier avec `npm run lock:check`.
 
 ## Où on en est
-2026-12-21 — M3 en cours (36/40 US). US-7.5 livrée : avec DATA_PROVIDER=supabase, les propositions et les mails analysés sont dans Supabase (migration 004 lancée, D32). Yahoo : D31 (demande OAuth + mot de passe d'application en attendant).
-Prochaine étape : US-7.6 (relever en ligne, jeton Gmail dans Supabase), puis 7.7 (relevé quotidien des non lus). Avant : finir la mise en ligne de l'API (`docs/claude-api.md`).
-Blocages : SMTP gratuit Supabase = environ 2 mails par heure. Supabase gratuit se met en pause après 7 jours sans usage. Gmail en mode Test : `mail:connect` tous les 7 jours (reconnecté le 14/12).
+2026-12-23 — M3 en cours (36/40 US). US-7.6 : code écrit, relu et poussé sur `us-7.6-releve-en-ligne`, sans PR. Yahoo : D31 (demande OAuth + mot de passe d'application en attendant).
+Bloqué par Thomas : migration 005 absente de Supabase (test du 23/12), 003 à confirmer. Coller `.tmp-verif/us76-tout-en-un.sql` (local, migrations + test) dans SQL Editor, attendu « TEST OK ».
+Ensuite : client Google « Application Web », 5 variables Vercel (`docs/gmail.md`), « Promote to Production » de la branche, Connecter Gmail, Relever mes mails ; puis vérifier les critères, US `done`, PR, fusion. Après : US-7.7.
+Blocages : SMTP gratuit Supabase = environ 2 mails par heure. Supabase gratuit se met en pause après 7 jours sans usage. Gmail en mode Test : reconnexion tous les 7 jours.
 
 ## Décisions
 Dans `docs/decisions.md` (lu à la demande). Les décisions produit vont dans le backlog.
