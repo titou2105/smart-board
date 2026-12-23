@@ -49,6 +49,7 @@ l'assistant pose les questions qui manquent (titre, description, échéance) et 
 Voir `.env.example`. Copier en `.env.local`. Ne jamais commiter `.env.local`.
 `DATA_PROVIDER=mock|file|supabase` : `mock` (défaut) affiche les tâches fictives, `file` les vraies tâches de `data/tasks.json`, `supabase` les mêmes en ligne (`SUPABASE_URL`/`SUPABASE_SECRET_KEY`, côté serveur, voir docs/supabase.md).
 `LLM_PROVIDER=none|mock|claude-code|claude` : l'assistant de « Ajouter une tâche » et du relevé des mails ; vide = `mock`, sauf avec `DATA_PROVIDER=supabase` où c'est `none` (D25). `claude-code` appelle `claude -p` en local (refusé en ligne) ; `claude` = API payante (`ASSISTANT_MODEL`, plafond `ASSISTANT_DAILY_LIMIT`, jamais sur la démo, voir docs/claude-api.md).
+`CRON_SECRET` : en ligne seulement, protège `/api/cron/scan-mails`, le relevé quotidien des mails non lus (`vercel.json`, `src/lib/mail/daily-scan.ts`, voir docs/gmail.md).
 `MAIL_PROVIDER=mock|gmail|yahoo` : `mock` (défaut, et forcé en démo) lit des mails fictifs ; `gmail` lit ta boîte (`GOOGLE_CLIENT_ID`/`SECRET`, voir docs/gmail.md) ; `yahoo` arrive avec US-8.4.
 `ANTHROPIC_API_KEY` reste côté serveur : jamais de préfixe `NEXT_PUBLIC_`.
 
@@ -62,8 +63,9 @@ Voir `.env.example`. Copier en `.env.local`. Ne jamais commiter `.env.local`.
   puis vérifier avec `npm run lock:check`.
 
 ## Où on en est
-2026-12-23 — M3 en cours (37/40 US). US-7.6 livrée : Gmail se connecte et se relève depuis l'app en ligne (`smart-board-nq4f`), vérifié en vrai le 23/12.
-Prochaine étape : US-7.7 (relevé automatique chaque jour). Yahoo : D31 (demande OAuth + mot de passe d'application en attendant).
+2026-12-24 — M3 en cours (38/40 US). US-7.7 construite : relevé automatique chaque matin à 6 h (Vercel Schedules), vérifié en local ; premier déclenchement réel à contrôler dans Vercel → Logs (`[daily scan]`).
+Avant sa fusion : migration 006 dans Supabase, puis `CRON_SECRET`, `SUPABASE_SECRET_KEY`, `SUPABASE_OWNER_ID` sur Vercel (docs/gmail.md).
+Prochaine étape : US-8.4 (Yahoo, mot de passe d'application) ; US-8.5 attend l'accord de Yahoo (D31).
 Client Google Web « smart-board en ligne » : 2ᵉ compte Google, projet « My First Project ».
 Blocages : SMTP gratuit Supabase = environ 2 mails par heure. Supabase gratuit se met en pause après 7 jours sans usage. Gmail en mode Test : reconnexion tous les 7 jours.
 
