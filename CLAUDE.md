@@ -63,8 +63,8 @@ Voir `.env.example`. Copier en `.env.local`. Ne jamais commiter `.env.local`.
 
 ## Où on en est
 2026-12-23 — M3 en cours (36/40 US). US-7.6 : code écrit, relu et poussé sur `us-7.6-releve-en-ligne`, sans PR. Yahoo : D31 (demande OAuth + mot de passe d'application en attendant).
-Bloqué par Thomas : migration 005 absente de Supabase (test du 23/12), 003 à confirmer. Coller `.tmp-verif/us76-tout-en-un.sql` (local, migrations + test) dans SQL Editor, attendu « TEST OK ».
-Ensuite : client Google « Application Web », 5 variables Vercel (`docs/gmail.md`), « Promote to Production » de la branche, Connecter Gmail, Relever mes mails ; puis vérifier les critères, US `done`, PR, fusion. Après : US-7.7.
+Supabase prêt : migrations 003 et 005 passées, écriture et lecture d'un jeton fictif « TEST OK » le 23/12 (RLS comprise, rien laissé en base).
+Bloqué par Thomas : client Google « Application Web », 5 variables Vercel (`docs/gmail.md`), « Promote to Production » de la branche, Connecter Gmail, Relever mes mails ; puis vérifier les critères, US `done`, PR, fusion. Après : US-7.7.
 Blocages : SMTP gratuit Supabase = environ 2 mails par heure. Supabase gratuit se met en pause après 7 jours sans usage. Gmail en mode Test : reconnexion tous les 7 jours.
 
 ## Décisions
