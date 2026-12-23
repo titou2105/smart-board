@@ -42,12 +42,26 @@ export interface DailyScanParts {
   tokenStore: GmailTokenStore;
 }
 
+/**
+ * Makes the scan ask Google for a new access key each day instead of trusting the saved one. A dead connection is then
+ * reported by Google itself ("invalid_grant"), not guessed from a passing refusal of an old key.
+ */
+export function withFreshAccess(store: GmailTokenStore): GmailTokenStore {
+  return {
+    ...store,
+    load: async () => {
+      const token = await store.load();
+      return token && { ...token, expiresAt: 0 };
+    },
+  };
+}
+
 /** The real parts, all with the owner's access. Throws a clear error when a variable is missing. */
 function ownerParts(env: Env, now: Date): DailyScanParts {
   const config = readSupabaseConfig(env);
   const tokenStore = createSupabaseTokenStore(config);
   return {
-    reader: getMailReader(env, tokenStore),
+    reader: getMailReader(env, withFreshAccess(tokenStore)),
     proposals: createSupabaseProposalRepository(config),
     // The locale only matters to the sample detector (local tests).
     detector: getMailTaskDetector(todayIn(APP_TIME_ZONE, now), "fr", env, createSupabaseUsageCounter(config)),
@@ -63,12 +77,15 @@ export async function runDailyScan(
   // Online accounts only: never the demo, nor the local file.
   if (env.DATA_PROVIDER !== "supabase" || !isMailScanAvailable(env)) return { status: "unavailable" };
   const { tokenStore, ...parts } = buildParts(env, now);
+  const before = await tokenStore.load();
   try {
     return { status: "done", ...(await scanMailbox({ ...parts, now, unreadOnly: true })) };
   } catch (error) {
     if (!(error instanceof MailAccessError)) throw error;
     // Google cut the connection (7 days in Testing): forget the dead token, so the app shows it at the next visit.
-    await tokenStore.clear();
+    // Unless the user reconnected during the scan: that new token is alive, keep it.
+    const current = await tokenStore.load();
+    if (current?.refreshToken === before?.refreshToken) await tokenStore.clear();
     return { status: "mailDisconnected" };
   }
 }

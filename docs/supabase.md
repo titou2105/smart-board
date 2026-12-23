@@ -32,7 +32,8 @@ Lance ensuite, de la même façon, les autres fichiers de `supabase/migrations/`
 ## 3. Copier l'adresse et les clés dans `.env.local`
 1. **Project Settings** → **Data API** (ou le bouton **Connect**) : copie l'**URL** du projet (`https://….supabase.co`).
 2. **Project Settings** → **API Keys** : copie la **publishable key** (`sb_publishable_…`), utilisée par l'app
-   pour la connexion, et une **secret key** (`sb_secret_…`, crée-la si besoin), utilisée par les scripts de `/tache`.
+   pour la connexion, et une **secret key** (`sb_secret_…`, crée-la si besoin), utilisée par les scripts de `/tache`
+   et par le relevé automatique (US-7.7).
 3. Ouvre `.env.local` et ajoute (ou modifie) :
    ```
    SUPABASE_URL=https://xxxx.supabase.co

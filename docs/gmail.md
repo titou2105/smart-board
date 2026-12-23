@@ -86,6 +86,9 @@ Bon à savoir :
   20 derniers mails, lus ou non.
 - **Gmail déconnecté** (tous les 7 jours en mode Test) : le relevé efface la connexion morte, et l'app affiche
   « Gmail n'est pas connecté » à ta prochaine visite. Clique sur **Connecter Gmail**.
+- **Sur la démo** : elle déploie le même dépôt, donc Vercel y lance aussi la tâche. Sans `CRON_SECRET`, la route répond
+  401 : rien n'est lu ni écrit, mais un échec s'affiche chaque jour dans l'historique. Pour l'éviter, désactive la tâche
+  `scan-mails` dans le projet Vercel de la démo.
 - Un relevé raté n'est pas relancé : les mails encore non lus sont repris le lendemain.
 - Le résultat est dans Vercel → **Logs**, ligne `[daily scan]` : un statut et des nombres, jamais le contenu d'un mail.
 

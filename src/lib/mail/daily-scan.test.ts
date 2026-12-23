@@ -1,11 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
 import { MailAccessError } from "@/core/mail";
 import type { TaskProposal } from "@/core/proposal";
-import { isCronRequest, runDailyScan, type DailyScanParts } from "./daily-scan";
+import { isCronRequest, runDailyScan, withFreshAccess, type DailyScanParts } from "./daily-scan";
+import type { GmailToken } from "./gmail-auth";
 import { createMockMailReader } from "./mock";
 
 const NOW = new Date("2026-12-23T05:00:00.000Z");
 const SECRET = "abcdefgh12345678";
+const token: GmailToken = { refreshToken: "old", accessToken: "key", expiresAt: NOW.getTime() + 1_800_000, scope: "gmail.readonly" };
 const online = { DATA_PROVIDER: "supabase", VERCEL: "1", LLM_PROVIDER: "claude", MAIL_PROVIDER: "gmail" };
 
 /** Sample emails, a detector that finds a task in m03, and an inbox kept in memory. */
@@ -25,7 +27,7 @@ function fakeParts(overrides: Partial<DailyScanParts> = {}) {
       scannedMailIds: async () => scanned,
     },
     detector: { detect: vi.fn(async () => [{ mailId: "m03", title: "Payer la facture", description: "84,20 €.", dueDate: "" }]) },
-    tokenStore: { load: async () => null, save: async () => {}, clear: vi.fn(async () => {}) },
+    tokenStore: { load: async (): Promise<GmailToken | null> => token, save: async () => {}, clear: vi.fn(async () => {}) },
     ...overrides,
   };
   return { parts, saved, scanned };
@@ -69,6 +71,25 @@ describe("runDailyScan (US-7.7)", () => {
     expect(await runDailyScan(online, NOW, () => parts)).toEqual({ status: "mailDisconnected" });
     expect(parts.tokenStore.clear).toHaveBeenCalledTimes(1);
     expect(parts.detector.detect).not.toHaveBeenCalled();
+  });
+
+  it("keeps a connection made again during the scan", async () => {
+    let saved = token;
+    const reader = {
+      listRecent: async () => {
+        saved = { ...token, refreshToken: "new" };
+        throw new MailAccessError("connexion expirée");
+      },
+    };
+    const tokenStore = { load: async () => saved, save: async () => {}, clear: vi.fn(async () => {}) };
+    const { parts } = fakeParts({ reader, tokenStore });
+    expect(await runDailyScan(online, NOW, () => parts)).toEqual({ status: "mailDisconnected" });
+    expect(tokenStore.clear).not.toHaveBeenCalled();
+  });
+
+  it("asks Google for a new access key instead of trusting the saved one", async () => {
+    const { parts } = fakeParts();
+    expect(await withFreshAccess(parts.tokenStore).load()).toEqual({ ...token, expiresAt: 0 });
   });
 
   it("keeps the connection and marks nothing as analysed when something else fails", async () => {
