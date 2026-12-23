@@ -167,6 +167,7 @@
     },
     "gmailConnect": "Connect Gmail",
     "gmailReconnect": "Reconnect Gmail",
+    "gmailDisconnected": "Gmail is not connected: your emails are no longer checked every day. Click \"Connect Gmail\" to resume.",
     "gmailConnected": "Gmail is connected, read-only. You can check your emails.",
     "gmailCancelled": "Gmail connection cancelled: nothing was saved.",
     "gmailFailed": "The Gmail connection failed. Try again."

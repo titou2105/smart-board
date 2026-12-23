@@ -115,6 +115,12 @@ export async function Inbox({ searchParams }: { searchParams: Promise<Record<str
           )}
         </div>
       )}
+      {gmail?.connected === false && !gmail.outcome && (
+        // The daily scan (US-7.7) runs with nobody watching: say here that it is stopped, not only when it fails.
+        <p role="alert" className="rounded-lg border border-destructive bg-card p-4 text-sm">
+          {t("gmailDisconnected")}
+        </p>
+      )}
       {gmail?.outcome && (
         <p role={gmail.outcome === "connected" ? "status" : "alert"} className="text-sm text-muted-foreground">
           {t(GMAIL_OUTCOMES[gmail.outcome])}
@@ -127,12 +133,14 @@ export async function Inbox({ searchParams }: { searchParams: Promise<Record<str
 
 /**
  * Whether a Gmail connection is saved (to say "Connecter" or "Reconnecter"), and the outcome of the last attempt.
- * A saved token may still have expired at Google (7 days in Testing): the scan says so when it happens.
+ * `connected` is null when Supabase did not answer: then nothing is claimed about Gmail.
+ * A saved token may still have expired at Google (7 days in Testing): the daily scan then forgets it (US-7.7),
+ * so the next visit shows Gmail as disconnected.
  */
 async function gmailState(searchParams: Promise<Record<string, string | string[] | undefined>>) {
   const value = (await searchParams).gmail;
   const outcome = typeof value === "string" && Object.hasOwn(GMAIL_OUTCOMES, value) ? (value as keyof typeof GMAIL_OUTCOMES) : null;
-  let connected = false;
+  let connected: boolean | null = null;
   try {
     connected = (await getGmailTokenStore().load()) !== null;
   } catch (error) {
