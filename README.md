@@ -21,8 +21,10 @@ It is a personal side project, built in short evening sessions, to practise buil
 - **Board grouped by due date**: overdue, today, next 7 days, later.
 - **Weekly progress** and **Personal / Work** filters.
 - **Add, edit, start and complete tasks** from the app.
+- **Add a task in one sentence**: an assistant prepares the card and asks for what is missing.
+- **Tasks found in your emails** (Gmail, read-only): they wait in an inbox until you accept, edit or reject them.
 - **Capture from Claude Code** with the `/tache` command (see below).
-- **Public demo** where each visitor gets their own sandbox, with a Reset button.
+- **Public demo** where each visitor gets their own sandbox, with a Reset button. It only uses sample tasks and emails.
 - **English and French**, following the browser language. **Light and dark** themes.
 
 <details>
@@ -63,15 +65,18 @@ How it works:
    and rejects the whole batch if one task is incomplete. The board picks the tasks up from `data/tasks.json`.
 
 The same skill also updates tasks: "passport: done", "move the plumber to Monday".
-The cost is covered by an existing Claude subscription; an in-app assistant (Claude API) comes later.
+The cost is covered by an existing Claude subscription. The app also has its own assistant, for one task at a time.
 
 ## Architecture
 
 ```text
 src/core/          Pure business logic, no React: Task type, validation, due-date groups,
                    TaskRepository and TaskAssistant interfaces. Reusable by a future mobile app.
-src/lib/tasks/     Storage implementations: file (data/tasks.json), demo (per-visitor cookie).
-src/lib/assistant/ Assistant implementations: mock today, Claude API later.
+src/lib/tasks/     Storage implementations: file (data/tasks.json), Supabase, demo (per-visitor cookie).
+src/lib/assistant/ Assistant implementations: mock, Claude Code (local), Claude API.
+src/lib/mail/      Mailbox implementations: mock, Gmail (read-only).
+src/lib/detection/ Finds the tasks in the emails, with the same choice of assistants.
+src/lib/proposals/ Tasks found in emails, waiting for approval.
 src/app/[locale]/  Next.js pages and server actions.
 scripts/           CLI used by the /tache skill: add, update and check tasks.
 ```
@@ -79,10 +84,13 @@ scripts/           CLI used by the /tache skill: add, update and check tasks.
 Every external dependency sits behind an interface with a free **mock** implementation, chosen by
 environment variable. The app runs fully without any API key or paid service.
 
-| Variable        | Values                 | Default |
-|-----------------|------------------------|---------|
-| `DATA_PROVIDER` | `mock` \| `file`       | `mock`  |
-| `LLM_PROVIDER`  | `mock` \| `claude`     | `mock`  |
+| Variable        | Values                                        | Default |
+|-----------------|-----------------------------------------------|---------|
+| `DATA_PROVIDER` | `mock` \| `file` \| `supabase`                | `mock`  |
+| `LLM_PROVIDER`  | `none` \| `mock` \| `claude-code` \| `claude` | `mock` (`none` with `supabase`) |
+| `MAIL_PROVIDER` | `mock` \| `gmail`                             | `mock`  |
+
+`claude` calls the paid Claude API; every other value is free. See [`.env.example`](.env.example) for the details.
 
 ## Tech stack
 
@@ -93,7 +101,7 @@ environment variable. The app runs fully without any API key or paid service.
 
 ## Run locally
 
-Requires Node.js 20+.
+Requires Node.js 22.12+ (CI runs on 24).
 
 ```bash
 git clone https://github.com/titou2105/smart-board.git
@@ -126,5 +134,5 @@ pull request per story.
 - Backlog: [`docs/cockpit/backlog.json`](docs/cockpit/backlog.json) (source of truth for the cockpit)
 - Technical decisions: [`docs/decisions.md`](docs/decisions.md)
 
-**Roadmap**: capture via Claude Code ✅ · usable app online ✅ · cloud storage and in-app assistant (in progress) ·
-first integrations (email, calendar).
+**Roadmap**: capture via Claude Code ✅ · usable app online ✅ · cloud storage, in-app assistant and
+tasks found in Gmail ✅ · Yahoo Mail (on hold).

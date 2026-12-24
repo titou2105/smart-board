@@ -37,7 +37,7 @@
     "markDone": "Mark “{title}” as done",
     "reopen": "Reopen “{title}”",
     "done": "{count, plural, one {# task done} other {# tasks done}}",
-    "empty": "No task yet. Add one with /tache in Claude Code.",
+    "empty": "No task yet. Add the first one with “Add a task”.",
     "emptyFilter": "Nothing to do here for this filter.",
     "error": "Your tasks couldn't be loaded.",
     "open": "Open “{title}”",
@@ -66,7 +66,7 @@
       "done": "Done"
     },
     "origins": {
-      "assistant": "With the assistant (Claude Code)",
+      "assistant": "With the assistant",
       "manual": "By hand",
       "mail": "From an email"
     },
@@ -90,7 +90,7 @@
     "close": "Close"
   },
   "Demo": {
-    "notice": "Demo: these tasks are made up. Your changes stay in this browser, in a functional cookie (no tracking, deleted after 30 days without a visit).",
+    "notice": "Demo: these tasks are made up. Your changes stay in this browser, in a functional cookie (no tracking, deleted 30 days after your last change).",
     "reset": "Reset",
     "resetting": "Resetting…",
     "confirm": "Erase your changes and go back to the sample list?"

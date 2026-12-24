@@ -1,6 +1,7 @@
 # Connecter Gmail en lecture seule (US-8.2)
 
-Tout se fait **en local**, jamais sur la démo publique (qui lit toujours les mails fictifs).
+Cette première partie se fait **en local**. L'app en ligne a ses propres étapes, plus bas (US-7.6 et US-7.7).
+La démo publique, elle, lit toujours les mails fictifs.
 Gratuit : l'app Google reste en mode « Testing », avec ton compte comme seul testeur.
 Contrepartie : Google coupe la connexion au bout de **7 jours**. Il suffit alors de relancer `npm run mail:connect`.
 

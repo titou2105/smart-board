@@ -4,7 +4,6 @@ import { classifyAssistantError } from "@/core/assistant";
 import {
   buildClaudeRequest,
   createClaudeAssistant,
-  DEFAULT_CLAUDE_MODEL,
   readClaudeModel,
   type ClaudeCaller,
   type ClaudeRequest,

@@ -220,15 +220,6 @@
         "DATA_PROVIDER": "mock"
       },
       "port": 3601
-    },
-    {
-      "name": "cockpit",
-      "runtimeExecutable": "npm",
-      "runtimeArgs": [
-        "run",
-        "cockpit"
-      ],
-      "port": 4321
     }
   ]
 }

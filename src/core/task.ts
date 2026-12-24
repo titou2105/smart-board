@@ -7,7 +7,7 @@
 export const TASK_STATUSES = ["todo", "in_progress", "done"] as const;
 export type TaskStatus = (typeof TASK_STATUSES)[number];
 
-/** Where the task came from. "mail" will come with the integrations (M4). */
+/** Where the task came from. "mail": proposed from an email, then accepted (US-7.1). */
 export const TASK_SOURCES = ["claude-code", "manual", "mail"] as const;
 export type TaskSource = (typeof TASK_SOURCES)[number];
 
