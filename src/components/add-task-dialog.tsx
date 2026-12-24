@@ -193,7 +193,7 @@ function SentenceStep({
           aria-invalid={!!error}
           aria-describedby={error ? "task-sentence-error" : undefined}
           className={cn(
-            "min-h-11 w-full rounded-md border bg-background px-3 py-2 text-lg sm:text-base focus-visible:outline-2 focus-visible:outline-ring",
+            "min-h-11 w-full rounded-md border border-muted-foreground bg-background px-3 py-2 text-lg sm:text-base focus-visible:outline-2 focus-visible:outline-ring",
             error && "border-destructive",
           )}
         />

@@ -98,7 +98,7 @@ export function TaskDetailDialog({ task, closeHref, labels }: { task: TaskDetail
     >
       <div className="flex flex-col gap-4 p-4">
         <div className="flex items-start justify-between gap-3">
-          <h2 id="task-detail-title" className="pt-2 text-xl font-semibold">
+          <h2 id="task-detail-title" className="min-w-0 pt-2 text-xl font-semibold break-words">
             {task.title}
           </h2>
           <button
@@ -124,7 +124,7 @@ export function TaskDetailDialog({ task, closeHref, labels }: { task: TaskDetail
         <dl className="flex flex-col gap-3">
           <div>
             <dt className="text-xs font-semibold tracking-[.06em] text-muted-foreground uppercase">{labels.description}</dt>
-            <dd className="mt-1">{task.description}</dd>
+            <dd className="mt-1 break-words">{task.description}</dd>
           </div>
           <div>
             <dt className="text-xs font-semibold tracking-[.06em] text-muted-foreground uppercase">{labels.dueDate}</dt>
