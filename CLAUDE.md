@@ -33,11 +33,11 @@ l'assistant pose les questions qui manquent (titre, description, échéance) et 
   `findMissingFields`, interface `TaskAssistant`. Réutilisable telle quelle par la future app mobile.
 - `src/lib/tasks/` — implémentations de `TaskRepository` (`file`, `supabase`, et `demo` : cookie du visiteur) ; `getTaskRepository()`
   choisit selon `DATA_PROVIDER` (`storage.ts` : même choix pour les scripts). Table : `supabase/schema.sql`. `src/components/task-list.tsx` — vue par échéance (provisoire).
-- `src/lib/assistant/` — implémentations de l'assistant (`mock`, `claude-code`, plus tard `claude`) ; `getTaskAssistant()`
+- `src/lib/assistant/` — implémentations de l'assistant (`mock`, `claude-code`, `claude`) ; `getTaskAssistant()`
   choisit selon `LLM_PROVIDER`. Côté serveur uniquement.
 - `src/lib/proposals/` — tâches proposées en attente (`file` : `data/proposals.json`, `supabase` : tables `proposals` et `scanned_mails`, `demo` : cookie) ; `getProposalRepository()` (D32).
-- `src/lib/detection/` — repérage des tâches dans les mails (`mock`, `claude-code`) ; `getMailTaskDetector()` suit `LLM_PROVIDER`.
-- `src/lib/mail/` — lecture des mails (`mock`, plus tard `gmail`, `yahoo`) ; `getMailReader()` choisit selon `MAIL_PROVIDER`, toujours `mock` en démo.
+- `src/lib/detection/` — repérage des tâches dans les mails (`mock`, `claude-code`, `claude`) ; `getMailTaskDetector()` suit `LLM_PROVIDER`.
+- `src/lib/mail/` — lecture des mails (`mock`, `gmail` ; `yahoo` attend US-8.4) ; `getMailReader()` choisit selon `MAIL_PROVIDER`, toujours `mock` en démo.
 - `src/mocks/` — données fictives réalistes (`tasks.ts` : tableau d'exemple, `mails.ts` : boîte mail fictive).
 - `src/app/[locale]/` — pages et routes (la langue n'apparaît pas dans l'URL) ; `src/components/ui/` — composants shadcn.
 - `src/i18n/` + `src/proxy.ts` — langues (en, fr), détection de la langue du navigateur ; `messages/` — textes de
@@ -55,7 +55,7 @@ Voir `.env.example`. Copier en `.env.local`. Ne jamais commiter `.env.local`.
 
 ## Conventions du projet
 - Toute source externe (LLM, stockage) passe par une interface dans `src/core/`, avec une implémentation mock.
-- Code et README en anglais ; commentaires, commits et interface en français (langue de l'UI : question ouverte).
+- Code, commentaires de code et README en anglais ; commits et docs en français ; interface en anglais et en français (`messages/`).
 - Quand une US change de statut, mettre à jour `docs/cockpit/backlog.json` puis régénérer le cockpit.
 - **Fichier de verrouillage** : sous Windows, `npm install` retire de `package-lock.json` des paquets propres à Linux
   (`@emnapi/*`), et la CI (`npm ci` sous Linux) échoue. `npm run check` le détecte (`lock:check`). Pour ajouter un

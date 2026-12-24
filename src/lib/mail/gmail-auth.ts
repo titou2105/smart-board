@@ -13,7 +13,7 @@ const AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth";
 const TOKEN_URL = "https://oauth2.googleapis.com/token";
 const REVOKE_URL = "https://oauth2.googleapis.com/revoke";
 
-/** Where the token is kept by default: a local file, ignored by git (Supabase later, with US-5.1). */
+/** Where the token is kept by default: a local file, ignored by git (the online app keeps it in Supabase, see supabase-token-store.ts). */
 export const DEFAULT_GMAIL_TOKEN_FILE = "data/gmail-token.json";
 
 /** The OAuth client created in Google Cloud ("Desktop app" type), read from .env.local. */

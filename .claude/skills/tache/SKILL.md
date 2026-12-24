@@ -13,7 +13,7 @@ Deux usages, à repérer d'après le message :
 - **Mettre à jour** une tâche existante (« c'est fait », « je commence », « décale », « renomme », « précise ») →
   section « Mettre à jour une tâche ». Un même message peut mêler les deux : traite les mises à jour, puis les ajouts.
 
-Supprimer une tâche n'est pas encore outillé (US-4.1) : dis-le, et propose plutôt de la marquer comme faite.
+Supprimer une tâche ne se fait pas d'ici, mais dans l'app (ouvrir la tâche, puis « Supprimer ») : dis-le, ou propose de la marquer comme faite.
 
 ## Le format d'une tâche
 | Champ | Obligatoire | Règle |

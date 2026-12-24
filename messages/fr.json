@@ -37,7 +37,7 @@
     "markDone": "Marquer « {title} » comme faite",
     "reopen": "Rouvrir « {title} »",
     "done": "{count, plural, one {# tâche faite} other {# tâches faites}}",
-    "empty": "Aucune tâche pour l'instant. Ajoutes-en une avec /tache dans Claude Code.",
+    "empty": "Aucune tâche pour l'instant. Ajoute la première avec « Ajouter une tâche ».",
     "emptyFilter": "Rien à faire ici pour ce filtre.",
     "error": "Impossible de charger tes tâches.",
     "open": "Ouvrir « {title} »",
@@ -66,7 +66,7 @@
       "done": "Faite"
     },
     "origins": {
-      "assistant": "Avec l'assistant (Claude Code)",
+      "assistant": "Avec l'assistant",
       "manual": "À la main",
       "mail": "Depuis un mail"
     },
@@ -90,7 +90,7 @@
     "close": "Fermer"
   },
   "Demo": {
-    "notice": "Démo : ces tâches sont fictives. Tes changements restent dans ce navigateur, grâce à un cookie fonctionnel (aucun pistage, effacé après 30 jours sans visite).",
+    "notice": "Démo : ces tâches sont fictives. Tes changements restent dans ce navigateur, grâce à un cookie fonctionnel (aucun pistage, effacé 30 jours après ton dernier changement).",
     "reset": "Réinitialiser",
     "resetting": "Réinitialisation…",
     "confirm": "Effacer tes changements et revenir à la liste d'exemple ?"
