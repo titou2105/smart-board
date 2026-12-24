@@ -17,12 +17,17 @@ export interface GmailMessage {
 /** Gmail returns the snippet with HTML entities ("l&#39;agenda"): turn them back into plain text. */
 export function decodeEntities(text: string): string {
   return text
-    .replace(/&#(\d+);/g, (_, code: string) => String.fromCodePoint(Number(code)))
-    .replace(/&#x([0-9a-f]+);/gi, (_, code: string) => String.fromCodePoint(parseInt(code, 16)))
+    .replace(/&#(\d+);/g, (entity, code: string) => characterOf(Number(code)) ?? entity)
+    .replace(/&#x([0-9a-f]+);/gi, (entity, code: string) => characterOf(parseInt(code, 16)) ?? entity)
     .replace(/&quot;/g, '"')
     .replace(/&lt;/g, "<")
     .replace(/&gt;/g, ">")
     .replace(/&amp;/g, "&");
+}
+
+/** Null for a number that is no character: String.fromCodePoint would throw, and one odd email would stop the whole scan. */
+function characterOf(code: number): string | null {
+  return code <= 0x10ffff ? String.fromCodePoint(code) : null;
 }
 
 /** Converts a Gmail message into the app's Mail shape. */
@@ -39,6 +44,9 @@ export function toMail(message: GmailMessage): Mail {
   };
 }
 
+/** Gmail answered 404: the email no longer exists. */
+class MailNotFoundError extends Error {}
+
 export function createGmailMailReader(
   getAccessToken: () => Promise<string>,
   fetchFn: typeof fetch = fetch,
@@ -50,9 +58,20 @@ export function createGmailMailReader(
       throw new MailAccessError("Gmail a refusé l'accès (connexion révoquée ou expirée). Relance : npm run mail:connect");
     }
     if (!response.ok) {
-      throw new Error(`Gmail a répondu ${response.status} : ${await response.text()}`);
+      const message = `Gmail a répondu ${response.status} : ${await response.text()}`;
+      throw response.status === 404 ? new MailNotFoundError(message) : new Error(message);
     }
     return (await response.json()) as T;
+  }
+
+  /** One email of the list, or null when it was deleted since the list was read: the others are still worth reading. */
+  async function getMessage(url: string, accessToken: string): Promise<GmailMessage | null> {
+    try {
+      return await get<GmailMessage>(url, accessToken);
+    } catch (error) {
+      if (error instanceof MailNotFoundError) return null;
+      throw error;
+    }
   }
 
   return {
@@ -69,9 +88,12 @@ export function createGmailMailReader(
       query.append("metadataHeaders", "From");
       query.append("metadataHeaders", "Subject");
       const messages = await Promise.all(
-        (list.messages ?? []).map(({ id }) => get<GmailMessage>(`${API}/${id}?${query}`, accessToken)),
+        (list.messages ?? []).map(({ id }) => getMessage(`${API}/${id}?${query}`, accessToken)),
       );
-      return messages.map(toMail).sort((a, b) => b.receivedAt.localeCompare(a.receivedAt));
+      return messages
+        .filter((message) => message !== null)
+        .map(toMail)
+        .sort((a, b) => b.receivedAt.localeCompare(a.receivedAt));
     },
   };
 }

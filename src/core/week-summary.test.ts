@@ -34,6 +34,15 @@ describe("summarizeWeek", () => {
     expect(summary).toEqual({ planned: 3, done: 1, inProgress: 0, percent: 33 });
   });
 
+  it("places a task finished around midnight in the week of the Paris calendar", () => {
+    // Monday 16 November, 00:30 in Paris: still Sunday 15 in UTC.
+    const justAfterMidnight = task("monday", "2026-11-05", "done", { updatedAt: "2026-11-15T23:30:00.000Z" });
+    // Monday 23 November, 00:30 in Paris: already the week after.
+    const nextMonday = task("next-monday", "2026-11-05", "done", { updatedAt: "2026-11-22T23:30:00.000Z" });
+    expect(summarizeWeek([justAfterMidnight], today)).toMatchObject({ planned: 1, done: 1 });
+    expect(summarizeWeek([nextMonday], today)).toMatchObject({ planned: 0, done: 0 });
+  });
+
   it("counts open tasks in progress, whatever their due date", () => {
     const summary = summarizeWeek([task("a", "2026-12-01", "in_progress"), task("b", "2026-11-19", "in_progress")], today);
     expect(summary.inProgress).toBe(2);

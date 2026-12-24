@@ -80,4 +80,11 @@ describe("isMailScanAvailable", () => {
     expect(isMailScanAvailable({ DATA_PROVIDER: "file", LLM_PROVIDER: "mock", VERCEL: "1" })).toBe(false);
     expect(isMailScanAvailable({ DATA_PROVIDER: "file", LLM_PROVIDER: "nope" })).toBe(false);
   });
+
+  it("never lets the sample assistant read a real mailbox: it would mark real emails as analysed for nothing", () => {
+    expect(isMailScanAvailable({ DATA_PROVIDER: "file", LLM_PROVIDER: "mock", MAIL_PROVIDER: "gmail" })).toBe(false);
+    expect(isMailScanAvailable({ DATA_PROVIDER: "file", MAIL_PROVIDER: "gmail" })).toBe(false); // empty = mock
+    expect(isMailScanAvailable({ DATA_PROVIDER: "supabase", LLM_PROVIDER: "mock", MAIL_PROVIDER: "gmail" })).toBe(false);
+    expect(isMailScanAvailable({ DATA_PROVIDER: "file", LLM_PROVIDER: "mock", MAIL_PROVIDER: "mock" })).toBe(true);
+  });
 });
