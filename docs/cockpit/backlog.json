@@ -749,7 +749,7 @@
         "Le code ne fait que lire (aucune écriture, aucun envoi) ; le mot de passe se révoque dans Yahoo, ce que la doc explique.",
         "En local, avec MAIL_PROVIDER=yahoo, « Relever mes mails » marche comme avec Gmail."
       ],
-      "note": "Revue le 2026-12-21 (D31, option a). Tester d'abord que le compte peut créer un mot de passe d'application et que l'IMAP l'accepte. Local seulement.",
+      "note": "Revue le 2026-12-21 (D31, option a). Tester d'abord que le compte peut créer un mot de passe d'application et que l'IMAP l'accepte. Local seulement. En pause depuis le 2026-12-24 : Yahoo n'affiche pas « Créer un mot de passe d'application » sur ce compte (testé dans deux navigateurs ; son aide dit que tous les comptes n'y ont pas droit). À reprendre si le bouton apparaît ; piste non testée, sans garantie : activer la vérification en deux étapes.",
       "issue": "https://github.com/titou2105/smart-board/issues/61"
     },
     {
