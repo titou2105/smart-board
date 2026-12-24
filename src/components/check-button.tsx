@@ -23,7 +23,7 @@ export function CheckButton({ id, done, label }: { id: string; done: boolean; la
     <button
       type="button"
       onClick={toggle}
-      aria-pressed={shownDone}
+      // No aria-pressed: the label already changes ("Mark as done" / "Reopen"), both together would say the opposite.
       aria-label={label}
       className="grid size-11 shrink-0 place-items-center rounded-md focus-visible:outline-2 focus-visible:outline-ring"
     >

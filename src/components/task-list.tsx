@@ -127,6 +127,7 @@ async function TaskRow({ task, today, showDate, openHref, t }: { task: Task; tod
   const relative =
     task.dueDate === today ? t("today") : task.dueDate === addDays(today, 1) ? t("tomorrow") : shortDate;
   const category = categoryLabel(task, t);
+  const infoId = `task-info-${task.id}`;
 
   return (
     <li className="flex items-start gap-1 py-1 pr-3 pl-1">
@@ -140,10 +141,12 @@ async function TaskRow({ task, today, showDate, openHref, t }: { task: Task; tod
         href={openHref}
         scroll={false}
         aria-label={t("open", { title: task.title })}
+        // The label replaces the text of the link: the description gives back the due date, status and category.
+        aria-describedby={infoId}
         className="min-w-0 flex-1 rounded-md py-2 focus-visible:outline-2 focus-visible:outline-ring"
       >
         <p className={cn("font-medium break-words", done && "text-muted-foreground line-through")}>{task.title}</p>
-        <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
+        <p id={infoId} className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
           {/* The badge sits on the task itself, so the signal survives any view (US-4.2). */}
           {urgency && <UrgencyBadge urgency={urgency} label={t(`urgency.${urgency}`)} />}
           {urgency === "overdue" && <span className="font-medium text-destructive">{shortDate}</span>}

@@ -96,6 +96,10 @@ export function TaskForm({
   useEffect(() => {
     if (state.status === "saved") onSaved();
   }, [state.status, state.savedAt, onSaved]);
+  // After a refused save, go to the first field to correct: screen readers then read its error message.
+  useEffect(() => {
+    if (state.errors) formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+  }, [state]);
 
   function errorOf(field: keyof TaskFormValues) {
     if (field === "category") return null; // optional, nothing to correct
