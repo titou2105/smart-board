@@ -39,7 +39,8 @@ describe("summarizeWeek", () => {
     const justAfterMidnight = task("monday", "2026-11-05", "done", { updatedAt: "2026-11-15T23:30:00.000Z" });
     // Monday 23 November, 00:30 in Paris: already the week after.
     const nextMonday = task("next-monday", "2026-11-05", "done", { updatedAt: "2026-11-22T23:30:00.000Z" });
-    expect(summarizeWeek([justAfterMidnight, nextMonday], today)).toMatchObject({ planned: 1, done: 1 });
+    expect(summarizeWeek([justAfterMidnight], today)).toMatchObject({ planned: 1, done: 1 });
+    expect(summarizeWeek([nextMonday], today)).toMatchObject({ planned: 0, done: 0 });
   });
 
   it("counts open tasks in progress, whatever their due date", () => {
