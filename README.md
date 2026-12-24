@@ -62,7 +62,7 @@ How it works:
 2. It asks **all missing questions in one message**, always with a suggested default.
 3. It shows a preview and **writes nothing until you say "ok"**.
 4. It writes through a script (`npm run tasks:add`), which validates every task with the same rules as the app
-   and rejects the whole batch if one task is incomplete. The board picks the tasks up from `data/tasks.json`.
+   and rejects the whole batch if one task is incomplete. The board picks the tasks up from `data/tasks.json` (or Supabase).
 
 The same skill also updates tasks: "passport: done", "move the plumber to Monday".
 The cost is covered by an existing Claude subscription. The app also has its own assistant, for one task at a time.
@@ -101,7 +101,7 @@ environment variable. The app runs fully without any API key or paid service.
 
 ## Run locally
 
-Requires Node.js 22.12+ (CI runs on 24).
+Requires Node.js 22.13+ (CI runs on 24).
 
 ```bash
 git clone https://github.com/titou2105/smart-board.git
