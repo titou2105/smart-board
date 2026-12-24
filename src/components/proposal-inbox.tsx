@@ -87,7 +87,7 @@ function ProposalCard({
     <li className="flex flex-col gap-3 rounded-lg border bg-card p-4 shadow-card">
       <p className="text-sm text-muted-foreground">
         {proposal.fromLabel} ·{" "}
-        <a href={proposal.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center underline underline-offset-4">
+        <a href={proposal.url} target="_blank" rel="noopener noreferrer" className="-my-3 inline-flex min-h-11 items-center underline underline-offset-4">
           {labels.openMail}
           <span className="sr-only"> : {proposal.subject}</span>
         </a>
