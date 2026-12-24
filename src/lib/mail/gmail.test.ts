@@ -172,6 +172,10 @@ describe("Gmail MailReader", () => {
     expect(decodeEntities("&quot;Oui&quot; &lt;3 &#x2019;")).toBe('"Oui" <3 ’');
   });
 
+  it("leaves an impossible character code as it is instead of failing the whole scan", () => {
+    expect(decodeEntities("a &#99999999; b &#xFFFFFFF; c")).toBe("a &#99999999; b &#xFFFFFFF; c");
+  });
+
   it("lists the latest inbox emails, newest first, in read-only metadata format", async () => {
     const urls: string[] = [];
     const fetchFn = vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
@@ -212,6 +216,17 @@ describe("Gmail MailReader", () => {
     await expect(createGmailMailReader(async () => "token", fetchFn).listRecent()).rejects.toBeInstanceOf(
       MailAccessError,
     );
+  });
+
+  it("skips an email deleted between the list and its reading", async () => {
+    const fetchFn = vi.fn(async (input: string | URL | Request) => {
+      const url = String(input);
+      if (url.includes("/messages?")) return jsonResponse({ messages: [{ id: "gone" }, { id: "kept" }] });
+      if (url.includes("/gone?")) return jsonResponse({ error: { code: 404 } }, 404);
+      return jsonResponse({ id: "kept", internalDate: "1000", snippet: "", payload: { headers: [] } });
+    });
+    const mails = await createGmailMailReader(async () => "token", fetchFn).listRecent();
+    expect(mails.map((mail) => mail.id)).toEqual(["kept"]);
   });
 
   it("keeps other Gmail failures as plain errors", async () => {

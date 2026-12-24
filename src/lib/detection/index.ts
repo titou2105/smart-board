@@ -16,13 +16,16 @@ type DetectionEnv = Record<string, string | undefined>;
  * - not on the demo (DATA_PROVIDER=mock): its inbox already is the sample detector's answer;
  * - online (Vercel), only the real thing (US-7.6): the Claude API (Claude Code only runs on the computer, D25)
  *   and Gmail, whose connection is kept in Supabase. No sample emails scanned into a real account;
- * - on the computer, an assistant is set: the sample one (mock), Claude Code or the Claude API (US-7.4). Without one (none), no button.
+ * - on the computer, an assistant is set: the sample one (mock), Claude Code or the Claude API (US-7.4). Without one (none), no button;
+ * - never the sample assistant on a real mailbox: it only knows the sample emails, so it would propose nothing and
+ *   yet mark every real email as analysed, and no later scan would look at them again.
  */
 export function isMailScanAvailable(env: DetectionEnv = process.env): boolean {
   if ((env.DATA_PROVIDER ?? "mock") === "mock") return false;
   try {
     const provider = resolveAssistantProvider(env);
     if (env.VERCEL) return provider === "claude" && env.MAIL_PROVIDER === "gmail";
+    if (provider === "mock") return (env.MAIL_PROVIDER ?? "mock") === "mock";
     return provider !== "none";
   } catch {
     return false; // a wrong LLM_PROVIDER hides the button instead of breaking the inbox

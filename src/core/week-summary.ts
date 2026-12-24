@@ -2,7 +2,7 @@
  * "Where am I this week?" — the weekly summary shown above the list (US-2.5).
  * Pure TypeScript: "today" is passed in, so it is easy to test and reuse on mobile.
  */
-import { addDays } from "./due-groups";
+import { addDays, APP_TIME_ZONE, todayIn } from "./due-groups";
 import type { Task } from "./task";
 
 /** Category filter of the list. "all" shows everything; other values match task.category. */
@@ -40,7 +40,7 @@ export function summarizeWeek(tasks: Task[], today: string): WeekSummary {
 
   const planned = tasks.filter((task) => {
     if (inWeek(task.dueDate)) return true;
-    if (task.status === "done") return inWeek(task.updatedAt.slice(0, 10)); // finished this week
+    if (task.status === "done") return inWeek(todayIn(APP_TIME_ZONE, new Date(task.updatedAt))); // finished this week, on the Paris calendar
     return task.dueDate < monday; // overdue and still open
   });
   const done = planned.filter((task) => task.status === "done").length;

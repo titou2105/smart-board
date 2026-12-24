@@ -45,6 +45,8 @@ Avec `DATA_PROVIDER=file` (ou `supabase`), `MAIL_PROVIDER=gmail` et `LLM_PROVIDE
 « Relever mes mails » de la boîte de réception lit tes 20 derniers mails et y dépose les tâches repérées.
 Un mail déjà analysé n'est jamais renvoyé à Claude (`scannedMailIds` dans `data/proposals.json`) ;
 pour tout faire relire, supprime la ligne `scannedMailIds` de ce fichier.
+Avec l'assistant fictif (`LLM_PROVIDER=mock` ou vide), le bouton n'apparaît pas sur une vraie boîte mail : il ne connaît
+que les mails fictifs, et marquerait tes vrais mails comme analysés sans rien proposer.
 Si la connexion a expiré, l'écran le dit : relance `npm run mail:connect`, puis réessaie.
 
 ## Relever ses mails depuis l'app en ligne (US-7.6)
