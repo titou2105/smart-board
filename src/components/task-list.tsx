@@ -251,7 +251,7 @@ export async function TaskList({ searchParams }: { searchParams: Promise<Record<
         {groups.done.length > 0 && (
           <details className="group">
             {/* flex removes the browser's own triangle: the chevron says that the list opens. */}
-            <summary className="flex min-h-11 cursor-pointer items-center gap-1 text-sm text-muted-foreground">
+            <summary className="flex min-h-11 cursor-pointer items-center gap-1 text-sm text-muted-foreground [&::-webkit-details-marker]:hidden">
               <ChevronRight aria-hidden="true" className="size-4 transition-transform group-open:rotate-90 motion-reduce:transition-none" />
               {t("done", { count: groups.done.length })}
             </summary>

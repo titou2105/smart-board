@@ -50,7 +50,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
   return (
     // suppressHydrationWarning: next-themes adds the "dark" class before React loads, on purpose.
     // scroll-pb: on a phone, the focused element never stops behind the fixed "Add a task" bar.
-    <html lang={locale} className={`${inter.variable} h-full scroll-pb-24 antialiased sm:scroll-pb-0`} suppressHydrationWarning>
+    <html lang={locale} className={`${inter.variable} h-full scroll-pb-[calc(6rem+env(safe-area-inset-bottom))] antialiased sm:scroll-pb-0`} suppressHydrationWarning>
       <body className="min-h-full flex flex-col">
         <ThemeProvider>
           <NextIntlClientProvider>{children}</NextIntlClientProvider>
