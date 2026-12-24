@@ -44,10 +44,10 @@ export interface TaskFormValues {
 
 type FormAction = (state: TaskFormState, formData: FormData) => Promise<TaskFormState>;
 
-// text-base (16 px): below that, the iPhone zooms in on the field when it gets the focus (US-5.3).
-// text-lg on phones: iPhone Safari zooms into any field under 16px when it gets the focus (text-base is 15px).
+// text-lg on phones: iPhone Safari zooms into any field under 16px when it gets the focus (text-base is 15px, US-5.3).
+// border-muted-foreground: the default border is too pale to show where a field is (WCAG asks for 3:1).
 const FIELD =
-  "min-h-11 w-full rounded-md border bg-background px-3 py-2 text-lg sm:text-base focus-visible:outline-2 focus-visible:outline-ring";
+  "min-h-11 w-full rounded-md border border-muted-foreground bg-background px-3 py-2 text-lg sm:text-base focus-visible:outline-2 focus-visible:outline-ring";
 // A field the assistant could not fill (US-6.1): dashed accent border, quieter than an error.
 const TO_COMPLETE = "border-2 border-dashed border-primary";
 const LABEL = "text-xs font-semibold tracking-[.06em] text-muted-foreground uppercase";
@@ -227,7 +227,7 @@ function Field({
     <div className="flex flex-col gap-1">
       <label htmlFor={`task-${name}`} className={cn(LABEL, "flex items-center gap-2")}>
         {label}
-        {tag && <span className="rounded-sm bg-accent-soft px-1.5 py-0.5 text-[0.7rem] tracking-normal text-primary normal-case">{tag}</span>}
+        {tag && <span className="rounded-sm bg-accent-soft px-1.5 py-0.5 text-xs tracking-normal text-primary normal-case dark:text-foreground">{tag}</span>}
       </label>
       {children}
       {hint && (

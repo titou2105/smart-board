@@ -87,7 +87,7 @@ function ProposalCard({
     <li className="flex flex-col gap-3 rounded-lg border bg-card p-4 shadow-card">
       <p className="text-sm text-muted-foreground">
         {proposal.fromLabel} ·{" "}
-        <a href={proposal.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
+        <a href={proposal.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center underline underline-offset-4">
           {labels.openMail}
           <span className="sr-only"> : {proposal.subject}</span>
         </a>
@@ -103,10 +103,8 @@ function ProposalCard({
       ) : (
         <>
           <div>
-            <h3 className="font-medium">
-              {proposal.title}
-            </h3>
-            <p className="mt-1 text-sm text-muted-foreground">{proposal.description}</p>
+            <h3 className="font-medium break-words">{proposal.title}</h3>
+            <p className="mt-1 text-sm break-words text-muted-foreground">{proposal.description}</p>
             <p className="mt-1 text-sm">{proposal.dueDate ? `${labels.due} ${proposal.dueLong}` : labels.noDue}</p>
           </div>
           {error && (
@@ -115,7 +113,7 @@ function ProposalCard({
             </p>
           )}
           <div className="flex flex-wrap gap-2">
-            <button type="button" disabled={pending} onClick={() => (proposal.dueDate ? run("accept") : onEdit(true))} className={cn(BUTTON, "bg-accent-soft text-primary")}>
+            <button type="button" disabled={pending} onClick={() => (proposal.dueDate ? run("accept") : onEdit(true))} className={cn(BUTTON, "bg-accent-soft text-primary dark:text-foreground")}>
               {pending && action === "accept" ? labels.accepting : labels.accept}
             </button>
             <button type="button" disabled={pending} onClick={() => onEdit(true)} className={cn(BUTTON, "bg-secondary")}>

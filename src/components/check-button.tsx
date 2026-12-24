@@ -30,7 +30,7 @@ export function CheckButton({ id, done, label }: { id: string; done: boolean; la
       <span
         aria-hidden="true"
         className={cn(
-          "grid size-[22px] place-items-center rounded-full border-[1.5px] text-xs font-semibold transition-colors",
+          "grid size-[22px] place-items-center rounded-full border-[1.5px] text-xs font-semibold transition-colors motion-reduce:transition-none",
           shownDone ? "border-primary bg-primary text-primary-foreground" : "border-muted-foreground text-transparent",
         )}
       >

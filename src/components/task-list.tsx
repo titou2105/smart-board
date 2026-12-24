@@ -1,3 +1,4 @@
+import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { connection } from "next/server";
 import { getFormatter, getTranslations } from "next-intl/server";
@@ -52,7 +53,7 @@ function WeekSummaryCard({ summary, t }: { summary: WeekSummary; t: T }) {
         aria-valuenow={summary.percent}
         className="mt-2 h-1.5 overflow-hidden rounded-full bg-secondary"
       >
-        <div className="h-full bg-primary transition-all" style={{ width: `${summary.percent}%` }} />
+        <div className="h-full bg-primary transition-all motion-reduce:transition-none" style={{ width: `${summary.percent}%` }} />
       </div>
     </section>
   );
@@ -69,7 +70,7 @@ function CategoryFilters({ active, t }: { active: CategoryFilter; t: T }) {
           scroll={false}
           className={cn(
             "inline-flex min-h-11 items-center rounded-md border bg-card px-3 text-sm",
-            filter === active && "border-primary bg-accent-soft font-medium text-primary",
+            filter === active && "border-primary bg-accent-soft font-medium text-primary dark:text-foreground",
           )}
         >
           {t(`filters.${filter}`)}
@@ -141,7 +142,7 @@ async function TaskRow({ task, today, showDate, openHref, t }: { task: Task; tod
         aria-label={t("open", { title: task.title })}
         className="min-w-0 flex-1 rounded-md py-2 focus-visible:outline-2 focus-visible:outline-ring"
       >
-        <p className={cn("font-medium", done && "text-muted-foreground line-through")}>{task.title}</p>
+        <p className={cn("font-medium break-words", done && "text-muted-foreground line-through")}>{task.title}</p>
         <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
           {/* The badge sits on the task itself, so the signal survives any view (US-4.2). */}
           {urgency && <UrgencyBadge urgency={urgency} label={t(`urgency.${urgency}`)} />}
@@ -245,8 +246,10 @@ export async function TaskList({ searchParams }: { searchParams: Promise<Record<
         ))}
 
         {groups.done.length > 0 && (
-          <details>
-            <summary className="flex min-h-11 cursor-pointer items-center text-sm text-muted-foreground">
+          <details className="group">
+            {/* flex removes the browser's own triangle: the chevron says that the list opens. */}
+            <summary className="flex min-h-11 cursor-pointer items-center gap-1 text-sm text-muted-foreground">
+              <ChevronRight aria-hidden="true" className="size-4 transition-transform group-open:rotate-90 motion-reduce:transition-none" />
               {t("done", { count: groups.done.length })}
             </summary>
             <ul className="mt-2 divide-y overflow-hidden rounded-lg border bg-card">
