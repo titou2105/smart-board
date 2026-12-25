@@ -32,7 +32,7 @@ const EMPTY_CARD = { title: "", description: "", dueDate: "" };
 const SENTENCE_ERRORS: ReadonlySet<string> = new Set(["required", "tooLong"]);
 
 /**
- * "Add a task" (US-2.2): same sheet and same form as the detail, with the category in addition.
+ * "Add a task" (US-2.2): same sheet and same form as the detail.
  * With an assistant (US-6.1, D26): first one sentence, then the same form pre-filled with what the assistant
  * understood, the missing fields highlighted with its question under each, and its guesses tagged so they can be
  * corrected (US-6.2). Nothing is saved before "Enregistrer": closing at any step creates no card.

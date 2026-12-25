@@ -116,6 +116,11 @@ describe("updateTask", () => {
     expect(none.ok && "category" in none.after).toBe(false);
   });
 
+  it("refuses a category that is not a text", () => {
+    const changes = { category: 5 } as unknown as Parameters<typeof updateTask>[2];
+    expect(updateTask(file, "t1", changes, now).ok).toBe(false);
+  });
+
   it("keeps the category when another field changes", () => {
     const custom = { schemaVersion: 1, tasks: [{ ...validTask, category: "santé" }] } as TaskFile;
     const result = updateTask(custom, "t1", { title: "Autre titre" }, now);

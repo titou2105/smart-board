@@ -157,7 +157,8 @@ export function updateTask(file: TaskFile, id: string, changes: TaskChanges, now
 
   const before = file.tasks[index];
   const after: Task = { ...before, ...changes, updatedAt: now.toISOString() };
-  if (!after.category?.trim()) delete after.category; // "no category" is an absent field, not an empty text
+  // Not a text (JSON from a script): left as is, validation below refuses it with a clear message.
+  if (typeof after.category === "string" && !after.category.trim()) delete after.category; // "no category" is an absent field, not an empty text
   const tasks = file.tasks.map((task, i) => (i === index ? after : task));
 
   const result = validateTaskFile({ ...file, tasks });
