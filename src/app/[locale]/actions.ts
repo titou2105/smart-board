@@ -26,7 +26,13 @@ import { DemoFullError } from "@/lib/tasks/demo-repository";
 // Server Actions run on the server: the browser never touches data/tasks.json directly.
 // Their inputs come from the browser, so each one checks them before use.
 
-async function applyChange(id: string, changes: TaskChanges): Promise<{ ok: boolean; demoFull?: boolean }> {
+/** Did it work? `demoFull`: the online demo has no room left (US-3.2), the user must reset it. */
+interface ActionResult {
+  ok: boolean;
+  demoFull?: boolean;
+}
+
+async function applyChange(id: string, changes: TaskChanges): Promise<ActionResult> {
   if (typeof id !== "string" || !id.trim()) return { ok: false };
   try {
     await getTaskRepository().update(id, changes);
@@ -46,13 +52,13 @@ export async function resetDemo(): Promise<{ ok: boolean }> {
 }
 
 /** Checks or unchecks a task from the list (US-2.5). */
-export async function setTaskDone(id: string, done: boolean): Promise<{ ok: boolean }> {
+export async function setTaskDone(id: string, done: boolean): Promise<ActionResult> {
   if (typeof done !== "boolean") return { ok: false };
   return applyChange(id, { status: done ? "done" : "todo" });
 }
 
 /** "Commencer", "Marquer comme faite", "Rouvrir" from the task detail (US-2.3). */
-export async function setTaskStatus(id: string, status: TaskStatus): Promise<{ ok: boolean }> {
+export async function setTaskStatus(id: string, status: TaskStatus): Promise<ActionResult> {
   if (!TASK_STATUSES.includes(status)) return { ok: false };
   return applyChange(id, { status });
 }
@@ -272,7 +278,7 @@ export async function scanMails(): Promise<ScanMailsResult> {
 }
 
 /** "Demain": moves the due date to tomorrow, in Paris time (US-2.3). */
-export async function postponeToTomorrow(id: string): Promise<{ ok: boolean }> {
+export async function postponeToTomorrow(id: string): Promise<ActionResult> {
   return applyChange(id, { dueDate: addDays(todayIn(APP_TIME_ZONE), 1) });
 }
 

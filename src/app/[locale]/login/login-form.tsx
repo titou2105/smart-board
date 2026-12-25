@@ -24,14 +24,7 @@ const BUTTON = "inline-flex min-h-11 items-center justify-center rounded-md px-4
 export function LoginForm({ labels }: { labels: LoginFormLabels }) {
   const [state, formAction, pending] = useActionState<LoginState, FormData>(requestMagicLink, { status: "idle" });
 
-  if (state.status === "sent") {
-    return (
-      <p role="status" className="rounded-md border bg-card p-4">
-        {labels.sent.replace("{email}", state.email ?? "")}
-      </p>
-    );
-  }
-
+  const sent = state.status === "sent";
   const message =
     state.status === "invalid" ? labels.invalid
     : state.status === "rate_limited" ? labels.rateLimited
@@ -39,32 +32,40 @@ export function LoginForm({ labels }: { labels: LoginFormLabels }) {
     : null;
 
   return (
-    <form action={formAction} noValidate className="flex flex-col gap-4">
-      <div className="flex flex-col gap-1">
-        <label htmlFor="login-email" className={LABEL}>
-          {labels.email}
-        </label>
-        <input
-          id="login-email"
-          name="email"
-          type="email"
-          autoComplete="email"
-          inputMode="email"
-          required
-          defaultValue={state.email}
-          aria-invalid={state.status === "invalid"}
-          aria-describedby={message ? "login-error" : undefined}
-          className={cn(FIELD, state.status === "invalid" && "border-destructive")}
-        />
-      </div>
-      {message && (
-        <p id="login-error" role="alert" className="text-sm text-destructive">
-          {message}
-        </p>
+    <>
+      {/* Always there, even empty: a screen reader only reads what changes inside a region it already knows. */}
+      <p role="status" className={sent ? "rounded-md border bg-card p-4" : "sr-only"}>
+        {sent ? labels.sent.replace("{email}", state.email ?? "") : ""}
+      </p>
+      {!sent && (
+        <form action={formAction} noValidate className="flex flex-col gap-4">
+          <div className="flex flex-col gap-1">
+            <label htmlFor="login-email" className={LABEL}>
+              {labels.email}
+            </label>
+            <input
+              id="login-email"
+              name="email"
+              type="email"
+              autoComplete="email"
+              inputMode="email"
+              required
+              defaultValue={state.email}
+              aria-invalid={state.status === "invalid"}
+              aria-describedby={message ? "login-error" : undefined}
+              className={cn(FIELD, state.status === "invalid" && "border-destructive")}
+            />
+          </div>
+          {message && (
+            <p id="login-error" role="alert" className="text-sm text-destructive">
+              {message}
+            </p>
+          )}
+          <button type="submit" disabled={pending} className={cn(BUTTON, "bg-primary text-primary-foreground")}>
+            {pending ? labels.sending : labels.submit}
+          </button>
+        </form>
       )}
-      <button type="submit" disabled={pending} className={cn(BUTTON, "bg-primary text-primary-foreground")}>
-        {pending ? labels.sending : labels.submit}
-      </button>
-    </form>
+    </>
   );
 }

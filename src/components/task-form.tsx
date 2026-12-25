@@ -4,6 +4,7 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import type { TaskFormState } from "@/app/[locale]/actions";
 import { TASK_CATEGORIES, type RequiredField, type TaskCategory } from "@/core/task";
 import type { FieldError } from "@/core/task-validation";
+import { attempt } from "@/lib/attempt";
 import { cn } from "@/lib/utils";
 
 export interface TaskFormLabels {
@@ -78,7 +79,7 @@ export function TaskForm({
   /** What the assistant understood and asks (US-6.2): its questions under the fields, its guesses tagged. */
   assistant?: AssistantCardHints;
 }) {
-  const [state, formAction, pending] = useActionState(action, { status: "idle" });
+  const [state, formAction, pending] = useActionState(withFailure(action), { status: "idle" });
   const formRef = useRef<HTMLFormElement>(null);
   const values = state.values ?? initial;
   // Fields still to complete: a field leaves the list as soon as the user types in it.
@@ -98,7 +99,9 @@ export function TaskForm({
   }, [state.status, state.savedAt, onSaved]);
   // After a refused save, go to the first field to correct: screen readers then read its error message.
   useEffect(() => {
-    if (state.errors) formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+    if (state.status !== "error") return;
+    // Nothing to correct (the save itself failed): back to the button, to try again.
+    formRef.current?.querySelector<HTMLElement>(state.errors ? '[aria-invalid="true"]' : 'button[type="submit"]')?.focus();
   }, [state]);
 
   function errorOf(field: keyof TaskFormValues) {
@@ -198,6 +201,15 @@ export function TaskForm({
       </div>
     </form>
   );
+}
+
+/** Without network the call itself rejects: keep the form open with what the user typed, and say it was not saved. */
+function withFailure(action: FormAction): FormAction {
+  return (state, formData) => {
+    const text = (name: string) => String(formData.get(name) ?? "");
+    const values = { title: text("title"), description: text("description"), dueDate: text("dueDate"), category: text("category") };
+    return attempt(() => action(state, formData), { status: "error", values } satisfies TaskFormState);
+  };
 }
 
 /** Adds `name` to the set when `present`, removes it otherwise; same set when nothing changes (no re-render). */

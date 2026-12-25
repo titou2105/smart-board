@@ -1,13 +1,15 @@
 "use client";
 
-import { useTransition } from "react";
+import { useState, useTransition } from "react";
 import { resetDemo } from "@/app/[locale]/actions";
+import { attempt } from "@/lib/attempt";
 
 export interface DemoBarLabels {
   notice: string;
   reset: string;
   resetting: string;
   confirm: string;
+  failed: string;
 }
 
 /**
@@ -16,12 +18,15 @@ export interface DemoBarLabels {
  */
 export function DemoBar({ labels }: { labels: DemoBarLabels }) {
   const [pending, startTransition] = useTransition();
+  const [failed, setFailed] = useState(false);
 
   function reset() {
     // The browser's own confirmation box: simple, accessible, and enough for a demo.
     if (!window.confirm(labels.confirm)) return;
+    setFailed(false);
     startTransition(async () => {
-      await resetDemo();
+      const result = await attempt(resetDemo, { ok: false });
+      if (!result.ok) setFailed(true);
     });
   }
 
@@ -36,6 +41,11 @@ export function DemoBar({ labels }: { labels: DemoBarLabels }) {
       >
         {pending ? labels.resetting : labels.reset}
       </button>
+      {failed && (
+        <p role="alert" className="basis-full text-destructive">
+          {labels.failed}
+        </p>
+      )}
     </aside>
   );
 }
