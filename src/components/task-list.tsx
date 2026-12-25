@@ -10,7 +10,7 @@ import { addDays, APP_TIME_ZONE, DUE_GROUPS, groupByDueDate, todayIn, urgencyOf,
 import { UrgencyBadge } from "@/components/urgency-badge";
 import type { Task } from "@/core/task";
 import { redirect } from "next/navigation";
-import { AuthRequiredError, TaskSourceError } from "@/core/task-repository";
+import { AuthRequiredError } from "@/core/task-repository";
 import {
   CATEGORY_FILTERS,
   filterByCategory,
@@ -21,6 +21,7 @@ import {
 } from "@/core/week-summary";
 import { DemoBar, type DemoBarLabels } from "@/components/demo-bar";
 import { isAssistantAvailable } from "@/lib/assistant";
+import { sourceErrorText } from "@/lib/source-error";
 import { getTaskRepository, isDemoMode } from "@/lib/tasks";
 import { cn } from "@/lib/utils";
 
@@ -128,13 +129,16 @@ async function TaskRow({ task, today, showDate, openHref, t }: { task: Task; tod
     task.dueDate === today ? t("today") : task.dueDate === addDays(today, 1) ? t("tomorrow") : shortDate;
   const category = categoryLabel(task, t);
   const infoId = `task-info-${task.id}`;
+  const f = await getTranslations("Form");
 
   return (
-    <li className="flex items-start gap-1 py-1 pr-3 pl-1">
+    <li className="flex flex-wrap items-start gap-x-1 py-1 pr-3 pl-1">
       <CheckButton
         id={task.id}
         done={done}
         label={done ? t("reopen", { title: task.title }) : t("markDone", { title: task.title })}
+        failed={f("saveFailed")}
+        demoFull={f("demoFull")}
       />
       {/* The whole text area opens the task detail (US-2.3). */}
       <Link
@@ -187,14 +191,14 @@ export async function TaskList({ searchParams }: { searchParams: Promise<Record<
   } catch (error) {
     // No valid session for the real online tasks (US-5.2): sign in again.
     if (error instanceof AuthRequiredError) redirect("/api/auth/expired");
-    const details = error instanceof TaskSourceError ? error.details : [];
+    const cause = await sourceErrorText(error);
     return (
       <div role="alert" className="rounded-lg border border-destructive bg-card p-4 text-sm">
         <p className="font-medium text-destructive">{t("error")}</p>
-        <p className="mt-1 text-muted-foreground">{(error as Error).message}</p>
-        {details.length > 0 && (
+        <p className="mt-1 text-muted-foreground">{cause.message}</p>
+        {cause.details.length > 0 && (
           <ul className="mt-2 list-disc pl-5 text-muted-foreground">
-            {details.map((detail) => <li key={detail}>{detail}</li>)}
+            {cause.details.map((detail) => <li key={detail}>{detail}</li>)}
           </ul>
         )}
       </div>
@@ -314,7 +318,7 @@ async function TaskDetail({ task, today, closeHref }: { task: Task; today: strin
 async function Demo() {
   if (!isDemoMode()) return null;
   const d = await getTranslations("Demo");
-  const labels: DemoBarLabels = { notice: d("notice"), reset: d("reset"), resetting: d("resetting"), confirm: d("confirm") };
+  const labels: DemoBarLabels = { notice: d("notice"), reset: d("reset"), resetting: d("resetting"), confirm: d("confirm"), failed: d("failed") };
   return <DemoBar labels={labels} />;
 }
 
@@ -342,6 +346,7 @@ async function AddTask({ closeHref }: { closeHref: ReturnType<typeof listHref> }
         preparing: a("preparing"),
         manual: a("manual"),
         editSentence: a("editSentence"),
+        quotedSentence: a("quotedSentence"),
         continueManually: a("continueManually"),
         errors: {
           required: a("sentenceRequired"),

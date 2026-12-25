@@ -5,6 +5,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, useTransitio
 import { askAssistant, createAssistantTask, createTask, type AskAssistantResult, type PreparedCard } from "@/app/[locale]/actions";
 import { SHEET_CLASS } from "@/components/task-detail-dialog";
 import { TaskForm, type TaskFormLabels } from "@/components/task-form";
+import { attempt } from "@/lib/attempt";
 import { cn } from "@/lib/utils";
 
 /** Texts of the "one sentence" step (US-6.1). Absent when no assistant is available (D25). */
@@ -18,6 +19,8 @@ export interface AssistantLabels {
   continueManually: string;
   /** Back from the pre-filled card to the sentence, kept as typed (US-6.2). */
   editSentence: string;
+  /** The sentence between the quotation marks of the language; "#" is replaced by the sentence. */
+  quotedSentence: string;
   errors: Record<Extract<AskAssistantResult, { ok: false }>["error"], string>;
 }
 
@@ -107,7 +110,7 @@ export function AddTaskDialog({
           <>
             {assistant && (
               <p className="flex flex-wrap items-center gap-x-3 text-sm text-muted-foreground">
-                <span className="min-w-0 break-words italic">« {sentence.trim()} »</span>
+                <span className="min-w-0 break-words italic">{assistant.quotedSentence.replace("#", () => sentence.trim())}</span>
                 <button
                   type="button"
                   onClick={() => setCard(null)}
@@ -164,7 +167,7 @@ function SentenceStep({
     setError(null); // a new try clears the previous message
     setAssistantFailed(false);
     startTransition(async () => {
-      const result = await askAssistant(sentence);
+      const result = await attempt(() => askAssistant(sentence), { ok: false, error: "failed" } as const);
       if (result.ok) return onCard(result.turn);
       setError(labels.errors[result.error]);
       // No card is created: the user keeps the sentence and can go on by hand.
@@ -216,6 +219,10 @@ function SentenceStep({
           {cancel}
         </button>
       </div>
+      {/* Always there, even empty: a screen reader only reads what changes inside a region it already knows. */}
+      <p role="status" className="sr-only">
+        {pending ? labels.preparing : ""}
+      </p>
       <button type="button" onClick={() => onManual("")} className="min-h-11 self-start text-sm font-semibold text-muted-foreground underline underline-offset-4">
         {labels.manual}
       </button>

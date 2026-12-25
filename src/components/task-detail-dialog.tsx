@@ -7,6 +7,8 @@ import { TaskForm, type TaskFormLabels } from "@/components/task-form";
 import { UrgencyBadge } from "@/components/urgency-badge";
 import type { Urgency } from "@/core/due-groups";
 import type { TaskStatus } from "@/core/task";
+import { attempt } from "@/lib/attempt";
+import { useRefocus } from "@/lib/use-refocus";
 import { cn } from "@/lib/utils";
 
 /** Everything the dialog shows, already formatted and translated on the server. */
@@ -61,12 +63,23 @@ export function TaskDetailDialog({ task, closeHref, labels }: { task: TaskDetail
   const dialogRef = useRef<HTMLDialogElement>(null);
   const router = useRouter();
   const [pending, startTransition] = useTransition();
+  const rememberFocus = useRefocus(pending);
   // "Modifier" swaps the detail for the form (US-2.6); saving or cancelling swaps back.
   const [editing, setEditing] = useState(false);
   const stopEditing = useCallback(() => setEditing(false), []);
   // "Supprimer" first asks for a confirmation inside the sheet (US-4.1); nothing is deleted before.
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [deleteFailed, setDeleteFailed] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  // Leaving the form or the confirmation gives the focus back to the button that opened it.
+  const editButtonRef = useRef<HTMLButtonElement>(null);
+  const deleteButtonRef = useRef<HTMLButtonElement>(null);
+  const openStep = useRef<"edit" | "delete" | null>(null);
+  useEffect(() => {
+    if (!editing && openStep.current === "edit") editButtonRef.current?.focus();
+    if (!confirmingDelete && openStep.current === "delete") deleteButtonRef.current?.focus();
+    openStep.current = editing ? "edit" : confirmingDelete ? "delete" : null;
+  }, [editing, confirmingDelete]);
   // The server action receives the task id first, then the form state and data.
   const saveFields = useMemo(() => updateTaskFields.bind(null, task.id), [task.id]);
 
@@ -78,11 +91,14 @@ export function TaskDetailDialog({ task, closeHref, labels }: { task: TaskDetail
   // Closing (Escape, ✕, click outside, or after an action) removes ?task= from the URL.
   const onClose = () => router.replace(closeHref, { scroll: false });
 
-  function run(action: () => Promise<{ ok: boolean }>, onFailure?: () => void) {
+  function run(action: () => Promise<{ ok: boolean; demoFull?: boolean }>, onFailure?: () => void) {
+    rememberFocus();
+    setError(null);
     startTransition(async () => {
-      const result = await action();
+      const result = await attempt(action, { ok: false, demoFull: false });
       if (result.ok) dialogRef.current?.close();
-      else onFailure?.();
+      else if (onFailure) onFailure();
+      else setError(result.demoFull ? labels.form.demoFull : labels.form.saveFailed);
     });
   }
 
@@ -148,6 +164,12 @@ export function TaskDetailDialog({ task, closeHref, labels }: { task: TaskDetail
           </div>
         </dl>
 
+        {error && (
+          <p role="alert" className="text-sm text-destructive">
+            {error}
+          </p>
+        )}
+
         {/* One primary action (design system), the others secondary. */}
         <div className="flex flex-wrap gap-2 pt-2">
           {task.status === "done" ? (
@@ -169,11 +191,11 @@ export function TaskDetailDialog({ task, closeHref, labels }: { task: TaskDetail
               {labels.tomorrow}
             </button>
           )}
-          <button type="button" disabled={pending} onClick={() => setEditing(true)} className={cn(BUTTON, "bg-secondary")}>
+          <button type="button" ref={editButtonRef} disabled={pending} onClick={() => { setError(null); setEditing(true); }} className={cn(BUTTON, "bg-secondary")}>
             {labels.edit}
           </button>
           {!confirmingDelete && (
-            <button type="button" disabled={pending} onClick={() => setConfirmingDelete(true)} className={cn(BUTTON, "bg-secondary text-destructive")}>
+            <button type="button" ref={deleteButtonRef} disabled={pending} onClick={() => { setError(null); setConfirmingDelete(true); }} className={cn(BUTTON, "bg-secondary text-destructive")}>
               {labels.delete}
             </button>
           )}

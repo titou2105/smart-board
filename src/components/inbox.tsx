@@ -1,7 +1,6 @@
 import { connection } from "next/server";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { senderName, type TaskProposal } from "@/core/proposal";
-import { TaskSourceError } from "@/core/task-repository";
 import { ProposalInbox, type ProposalInboxLabels, type ProposalView } from "@/components/proposal-inbox";
 import { ScanMailsButton, type ScanMailsLabels } from "@/components/scan-mails-button";
 import { formLabels } from "@/components/task-list";
@@ -9,6 +8,7 @@ import { readAccessToken } from "@/lib/auth";
 import { authRequired } from "@/lib/auth/session";
 import { isMailScanAvailable } from "@/lib/detection";
 import { getProposalRepository } from "@/lib/proposals";
+import { sourceErrorText } from "@/lib/source-error";
 import { canConnectGmailInApp, getGmailTokenStore } from "@/lib/mail/token-store";
 
 /** The message shown after coming back from Google's page (US-7.6): /?gmail=connected, cancelled or failed. */
@@ -32,7 +32,7 @@ export async function Inbox({ searchParams }: { searchParams: Promise<Record<str
     return (
       <p role="alert" className="rounded-lg border border-destructive bg-card p-4 text-sm">
         <span className="block font-medium text-destructive">{t("error")}</span>
-        <span className="mt-1 block text-muted-foreground">{error instanceof TaskSourceError ? error.message : null}</span>
+        <span className="mt-1 block text-muted-foreground">{(await sourceErrorText(error)).message}</span>
       </p>
     );
   }
@@ -53,7 +53,7 @@ export async function Inbox({ searchParams }: { searchParams: Promise<Record<str
       ? format.dateTime(new Date(proposal.dueDate + "T00:00:00Z"), { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" })
       : "",
     fromLabel: t("from", { sender: senderName(proposal.origin.from) }),
-    subject: proposal.origin.subject,
+    mailSubject: t("openMailSubject", { subject: proposal.origin.subject }),
     url: proposal.origin.url,
   }));
 
@@ -94,7 +94,7 @@ export async function Inbox({ searchParams }: { searchParams: Promise<Record<str
   return (
     <section aria-labelledby="inbox-heading" className="flex flex-col gap-3">
       <div>
-        <h2 id="inbox-heading" className="text-xs font-semibold tracking-[.06em] text-primary uppercase">
+        <h2 id="inbox-heading" tabIndex={-1} className="text-xs font-semibold tracking-[.06em] text-primary uppercase">
           {t("heading")} · {proposals.length}
         </h2>
         <p className="mt-1 text-sm text-muted-foreground">{proposals.length > 0 ? t("intro") : t("emptyIntro")}</p>
@@ -126,7 +126,7 @@ export async function Inbox({ searchParams }: { searchParams: Promise<Record<str
           {t(GMAIL_OUTCOMES[gmail.outcome])}
         </p>
       )}
-      {proposals.length > 0 && <ProposalInbox proposals={views} labels={labels} />}
+      <ProposalInbox proposals={views} labels={labels} />
     </section>
   );
 }

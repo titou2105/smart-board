@@ -40,6 +40,7 @@
     "empty": "Aucune tâche pour l'instant. Ajoute la première avec « Ajouter une tâche ».",
     "emptyFilter": "Rien à faire ici pour ce filtre.",
     "error": "Impossible de charger tes tâches.",
+    "errorHint": "La cause est dans le journal du serveur.",
     "open": "Ouvrir « {title} »",
     "add": {
       "button": "Ajouter une tâche",
@@ -93,6 +94,7 @@
     "notice": "Démo : ces tâches sont fictives. Tes changements restent dans ce navigateur, grâce à un cookie fonctionnel (aucun pistage, effacé 30 jours après ton dernier changement).",
     "reset": "Réinitialiser",
     "resetting": "Réinitialisation…",
+    "failed": "La démo n'a pas pu être réinitialisée. Réessaie.",
     "confirm": "Effacer tes changements et revenir à la liste d'exemple ?"
   },
   "Login": {
@@ -124,6 +126,7 @@
     "limit": "Tu as atteint le plafond d'aujourd'hui pour l'assistant. Il revient demain : continue à la main.",
     "continueManually": "Continuer à la main",
     "editSentence": "Modifier ma phrase",
+    "quotedSentence": "« # »",
     "understoodDate": "Échéance comprise : {date}",
     "toComplete": "À compléter",
     "deduced": "Déduit, à vérifier",
@@ -138,6 +141,7 @@
     "intro": "Tâches repérées dans tes mails. Rien n'entre dans ta liste sans ton accord.",
     "from": "Mail de {sender}",
     "openMail": "Voir le mail",
+    "openMailSubject": " : {subject}",
     "due": "Échéance :",
     "accept": "Accepter",
     "accepting": "Ajout…",

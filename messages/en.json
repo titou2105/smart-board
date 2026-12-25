@@ -40,6 +40,7 @@
     "empty": "No task yet. Add the first one with “Add a task”.",
     "emptyFilter": "Nothing to do here for this filter.",
     "error": "Your tasks couldn't be loaded.",
+    "errorHint": "The server log says why.",
     "open": "Open “{title}”",
     "add": {
       "button": "Add a task",
@@ -93,6 +94,7 @@
     "notice": "Demo: these tasks are made up. Your changes stay in this browser, in a functional cookie (no tracking, deleted 30 days after your last change).",
     "reset": "Reset",
     "resetting": "Resetting…",
+    "failed": "The demo could not be reset. Try again.",
     "confirm": "Erase your changes and go back to the sample list?"
   },
   "Login": {
@@ -124,6 +126,7 @@
     "limit": "You have reached today's cap for the assistant. It will be back tomorrow: go on by hand.",
     "continueManually": "Go on by hand",
     "editSentence": "Edit my sentence",
+    "quotedSentence": "“#”",
     "understoodDate": "Due date understood: {date}",
     "toComplete": "To complete",
     "deduced": "Inferred, please check",
@@ -138,6 +141,7 @@
     "intro": "Tasks spotted in your emails. Nothing enters your list without your approval.",
     "from": "Email from {sender}",
     "openMail": "Open the email",
+    "openMailSubject": ": {subject}",
     "due": "Due:",
     "accept": "Accept",
     "accepting": "Adding…",

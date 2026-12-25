@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { scanMails, type ScanMailsResult } from "@/app/[locale]/actions";
+import { attempt } from "@/lib/attempt";
 
 export interface ScanMailsLabels {
   scan: string;
@@ -25,7 +26,7 @@ export function ScanMailsButton({ labels }: { labels: ScanMailsLabels }) {
   function scan() {
     setMessage(null);
     startTransition(async () => {
-      const result = await scanMails();
+      const result = await attempt(scanMails, { ok: false, error: "failed" } as const);
       if (!result.ok) return setMessage({ text: labels.errors[result.error], error: true });
       const text = result.added === 0 ? labels.none : result.added === 1 ? labels.one : labels.many.replace("#", String(result.added));
       setMessage({ text, error: false });
@@ -42,8 +43,12 @@ export function ScanMailsButton({ labels }: { labels: ScanMailsLabels }) {
       >
         {pending ? labels.scanning : labels.scan}
       </button>
-      {message && (
-        <p role={message.error ? "alert" : "status"} className={message.error ? "text-sm text-destructive" : "text-sm text-muted-foreground"}>
+      {/* Always there, even empty: a screen reader only reads what changes inside a region it already knows. */}
+      <p role="status" className={message && !message.error ? "text-sm text-muted-foreground" : "sr-only"}>
+        {pending ? labels.scanning : message && !message.error ? message.text : ""}
+      </p>
+      {message?.error && (
+        <p role="alert" className="text-sm text-destructive">
           {message.text}
         </p>
       )}
