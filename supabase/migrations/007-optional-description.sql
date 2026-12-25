@@ -1,6 +1,7 @@
 -- Smart Board: the description of a task becomes optional (US-19.6, D36).
 -- Paste this whole file into Supabase > SQL Editor > New query, then click "Run". It can be run again safely.
--- It only relaxes a rule: no task or proposal is changed, and the previous version of the app keeps working.
+-- It only relaxes a rule: no task or proposal is changed. The previous version of the app keeps working as long as
+-- no empty description is saved: it cannot read one. Before rolling the app back, fill in the empty descriptions.
 
 begin;
 
