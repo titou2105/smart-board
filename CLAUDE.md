@@ -65,7 +65,7 @@ Voir `.env.example`. Copier en `.env.local`. Ne jamais commiter `.env.local`.
 ## Où on en est
 2026-12-25 — M3 terminé, sans Yahoo (D33) : US-8.4 et 8.5 passées dans « Après l'horizon ». Relevé automatique des mails chaque matin à 6 h (US-7.7, docs/gmail.md). Audits terminés : technique (PR 105 à 108), fonctionnel et UX (`docs/audit-fonctionnel-ux.md`).
 À contrôler : le premier relevé réel, dans Vercel → Logs (`[daily scan]`). Démo : tâche `scan-mails` à désactiver dans Vercel (sinon un échec 401 par jour, sans effet).
-Prochaine étape : US-19.2 (confirmer et annuler), puis 19.3, 19.6, 17.4, 19.1, 19.4, 19.5 (EPIC E19). Cap (D34) : pas de nouvelle source avant 2 semaines d'usage réel.
+En cours : US-19.2 (confirmer et annuler), branche `us-19.2-confirmer-annuler`, plan validé dans `docs/plan-us-19.2.md`, code à écrire (étape 1). Ensuite 19.3, 19.6, 17.4, 19.1, 19.4, 19.5 (EPIC E19). Cap (D34) : pas de nouvelle source avant 2 semaines d'usage réel.
 Client Google Web « smart-board en ligne » : 2ᵉ compte Google, projet « My First Project ».
 Blocages : SMTP gratuit Supabase = environ 2 mails par heure. Supabase gratuit se met en pause après 7 jours sans usage. Gmail en mode Test : reconnexion tous les 7 jours.
 
