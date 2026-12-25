@@ -147,6 +147,14 @@
       "title": "Agir sur mes mails depuis la to-do",
       "description": "Depuis une tâche venue d'un mail : répondre, archiver ou supprimer le mail. Demande des droits d'écriture Gmail (gmail.modify, gmail.send), eux aussi restreints.",
       "issue": "https://github.com/titou2105/smart-board/issues/99"
+    },
+    {
+      "id": "E17",
+      "title": "Une app fiable et montrable",
+      "milestone": "LATER",
+      "description": "Propositions de l'audit du 25 décembre 2026 : pas de doublon, des échecs expliqués, un relevé visible, le nouveau design.",
+      "outcome": "Thomas fait confiance à l'app sans ouvrir les journaux, et peut la montrer à un recruteur.",
+      "doneWhen": "Les quatre situations repérées par l'audit ne se produisent plus, et les captures du README montrent le nouveau design."
     }
   ],
   "stories": [
@@ -764,6 +772,63 @@
       ],
       "note": "Bloquée tant que Yahoo n'a pas accordé l'accès (D31, option b : formulaire et revue chez Yahoo).",
       "issue": "https://github.com/titou2105/smart-board/issues/98"
+    },
+    {
+      "id": "US-17.1",
+      "epic": "E17",
+      "title": "Accepter une proposition sans jamais créer de doublon",
+      "size": "S",
+      "status": "todo",
+      "story": "En tant que Thomas, je veux qu'une proposition acceptée deux fois ne crée qu'une tâche, afin de garder une liste juste.",
+      "criteria": [
+        "Étant donné la même proposition ouverte dans deux onglets, quand je l'accepte dans les deux, alors une seule tâche existe.",
+        "Étant donné une tâche créée mais une proposition restée dans la boîte (panne au milieu), quand je l'accepte à nouveau, alors aucune seconde tâche n'est créée et la proposition disparaît.",
+        "Les deux cas sont couverts par un test automatique."
+      ],
+      "note": "Proposition de l'audit, à valider par Thomas. Aujourd'hui, la tâche est ajoutée puis la proposition retirée, en deux étapes séparées. Peut demander une migration Supabase (contrainte d'unicité), à lancer par Thomas."
+    },
+    {
+      "id": "US-17.2",
+      "epic": "E17",
+      "title": "Comprendre quoi faire quand une page échoue ou n'existe pas",
+      "size": "S",
+      "status": "todo",
+      "story": "En tant qu'utilisateur, je veux une page claire dans ma langue quand l'app échoue ou qu'une adresse n'existe pas, afin de reprendre sans être perdu.",
+      "criteria": [
+        "Une adresse inconnue affiche une page aux couleurs de l'app, en français ou en anglais, avec un lien vers mes tâches.",
+        "Une erreur inattendue affiche un message et un bouton « Réessayer », sans détail technique.",
+        "Sans réseau, « Se déconnecter » affiche un message au lieu de la page d'erreur par défaut."
+      ],
+      "note": "Proposition de l'audit, à valider par Thomas. Aujourd'hui, ce sont les pages par défaut de Next.js, en anglais."
+    },
+    {
+      "id": "US-17.3",
+      "epic": "E17",
+      "title": "Voir quand mes mails ont été relevés pour la dernière fois",
+      "size": "S",
+      "status": "todo",
+      "story": "En tant que Thomas, je veux voir la date et le résultat du dernier relevé automatique, afin de savoir qu'il marche sans ouvrir les journaux de Vercel.",
+      "criteria": [
+        "La boîte de réception affiche la date et l'heure du dernier relevé réussi, à l'heure de Paris.",
+        "Si le dernier relevé réussi date de plus de 36 heures, un avertissement le dit.",
+        "Seuls la date et des nombres sont enregistrés, jamais un contenu de mail."
+      ],
+      "note": "Proposition de l'audit, à valider par Thomas. La déconnexion de Gmail est déjà signalée (US-7.6), pas un relevé qui échoue ou ne part pas. Demande une migration Supabase, à lancer par Thomas."
+    },
+    {
+      "id": "US-17.4",
+      "epic": "E17",
+      "title": "Passer l'app au design « Verre & lumière »",
+      "size": "M",
+      "status": "todo",
+      "story": "En tant que porteur du projet, je veux que l'app suive le design commun actuel, afin d'avoir un portfolio cohérent.",
+      "criteria": [
+        "Le thème est régénéré avec le design system actuel, en gardant l'accent du projet, et docs/design.md est à jour.",
+        "Liste, boîte de réception, détail, formulaire et connexion sont vérifiés en clair et sombre, à 375 px et sur ordinateur.",
+        "Les textes gardent un contraste d'au moins 4,5:1.",
+        "Les captures du README montrent le nouveau design."
+      ],
+      "note": "Proposition de l'audit, à valider par Thomas. L'app utilise encore « Calme & précis », remplacé le 2026-11-18 dans le harnais. Choix visuel : à regarder avec Thomas."
     }
   ],
   "decisions": [
@@ -1129,6 +1194,21 @@
       "related": [
         "US-7.5",
         "US-7.6"
+      ]
+    },
+    {
+      "id": "D33",
+      "status": "open",
+      "question": "Comment finir M3 sans Yahoo ? L'US-8.4 est en pause (pas de mot de passe d'application sur ce compte) et l'US-8.5 attend l'accord de Yahoo.",
+      "options": [
+        "a) Sortir Yahoo du jalon : E8 se termine avec Gmail, les US-8.4 et 8.5 passent dans « Après l'horizon » (recommandé : M3 se clôt sans dépendre de Yahoo)",
+        "b) Réessayer l'US-8.4 après avoir activé la vérification en deux étapes chez Yahoo (sans garantie)",
+        "c) Garder M3 ouvert jusqu'à la réponse de Yahoo (délai inconnu)"
+      ],
+      "related": [
+        "E8",
+        "US-8.4",
+        "US-8.5"
       ]
     }
   ],
