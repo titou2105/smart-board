@@ -3,6 +3,7 @@ import { Inter } from "next/font/google";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { NoticeProvider, type NoticeLabels } from "@/components/notice";
 import { ThemeProvider } from "@/components/theme-provider";
 import { routing } from "@/i18n/routing";
 import { APP_COLORS } from "@/lib/app-colors";
@@ -46,6 +47,22 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
   if (!hasLocale(routing.locales, locale)) notFound();
   // Tells next-intl the language without reading request headers, so the page stays static.
   setRequestLocale(locale);
+  const n = await getTranslations("Notice");
+  const f = await getTranslations("Tasks.filters");
+  const noticeLabels: NoticeLabels = {
+    added: n("added"),
+    addedHidden: { perso: n("addedHidden", { filter: f("perso") }), pro: n("addedHidden", { filter: f("pro") }) },
+    done: n("done"),
+    started: n("started"),
+    reopened: n("reopened"),
+    postponed: n("postponed"),
+    rejected: n("rejected"),
+    undone: n("undone"),
+    undoFailed: n("undoFailed"),
+    see: n("see"),
+    undo: n("undo"),
+    close: n("close"),
+  };
 
   return (
     // suppressHydrationWarning: next-themes adds the "dark" class before React loads, on purpose.
@@ -53,7 +70,9 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
     <html lang={locale} className={`${inter.variable} h-full scroll-pb-[calc(6rem+env(safe-area-inset-bottom))] antialiased sm:scroll-pb-0`} suppressHydrationWarning>
       <body className="min-h-full flex flex-col">
         <ThemeProvider>
-          <NextIntlClientProvider>{children}</NextIntlClientProvider>
+          <NextIntlClientProvider>
+            <NoticeProvider labels={noticeLabels}>{children}</NoticeProvider>
+          </NextIntlClientProvider>
         </ThemeProvider>
       </body>
     </html>

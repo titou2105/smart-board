@@ -175,5 +175,19 @@
     "gmailConnected": "Gmail is connected, read-only. You can check your emails.",
     "gmailCancelled": "Gmail connection cancelled: nothing was saved.",
     "gmailFailed": "The Gmail connection failed. Try again."
+  },
+  "Notice": {
+    "added": "Task added",
+    "addedHidden": "Task added, hidden by the {filter} filter",
+    "done": "Task done",
+    "started": "Task started",
+    "reopened": "Task reopened",
+    "postponed": "Moved to tomorrow",
+    "rejected": "Suggestion rejected",
+    "undone": "Undone",
+    "undoFailed": "Undo didn't work. Try again.",
+    "see": "View",
+    "undo": "Undo",
+    "close": "Close message"
   }
 }

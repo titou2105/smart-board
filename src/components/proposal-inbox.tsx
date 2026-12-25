@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition } from "react";
-import { acceptEditedProposal, acceptProposal, rejectProposal } from "@/app/[locale]/actions";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { acceptEditedProposal, acceptProposal, rejectProposal, restoreProposal, type TaskFormState } from "@/app/[locale]/actions";
+import { useNotice } from "@/components/notice";
 import { TaskForm, type TaskFormLabels } from "@/components/task-form";
 import { attempt } from "@/lib/attempt";
 import { useRefocus } from "@/lib/use-refocus";
@@ -38,7 +39,9 @@ export interface ProposalInboxLabels {
   form: TaskFormLabels;
 }
 
-const FAILED = { ok: false };
+const FAILED = { ok: false } as const;
+/** An accepted or rejected card takes the focused button away: the message gets the focus, then this heading. */
+const HEADING = "inbox-heading";
 const BUTTON = "inline-flex min-h-11 flex-1 items-center justify-center rounded-md px-4 font-semibold disabled:opacity-60 sm:flex-none";
 
 /**
@@ -47,13 +50,6 @@ const BUTTON = "inline-flex min-h-11 flex-1 items-center justify-center rounded-
  */
 export function ProposalInbox({ proposals, labels }: { proposals: ProposalView[]; labels: ProposalInboxLabels }) {
   const [editingId, setEditingId] = useState<string | null>(null);
-  // An accepted or rejected card takes the focused button away with it: go back to the heading, which reads what is left.
-  const shownCount = useRef(proposals.length);
-  useEffect(() => {
-    const removed = proposals.length < shownCount.current;
-    shownCount.current = proposals.length;
-    if (removed && document.activeElement === document.body) document.getElementById("inbox-heading")?.focus();
-  }, [proposals.length]);
 
   if (proposals.length === 0) return null;
   return (
@@ -94,14 +90,32 @@ function ProposalCard({
     wasEditing.current = editing;
   }, [editing]);
 
+  const notify = useNotice();
+  // Announced here rather than in the form's onSaved: the refresh may remove this card, and its form, before that runs.
+  const acceptEdited = useMemo(
+    () => async (previous: TaskFormState, formData: FormData) => {
+      const state = await acceptEditedProposal(proposal.id, previous, formData);
+      if (state.task) notify({ kind: "added", task: state.task, returnTo: HEADING });
+      return state;
+    },
+    [proposal.id, notify],
+  );
+
   function run(kind: "accept" | "reject") {
     rememberFocus();
     setError(null);
     setAction(kind);
     startTransition(async () => {
-      const result = kind === "accept" ? await attempt(() => acceptProposal(proposal.id), FAILED) : await attempt(() => rejectProposal(proposal.id), FAILED);
       // On success the page refreshes without this card; on failure the card stays with a message.
-      if (!result.ok) setError("demoFull" in result && result.demoFull ? labels.demoFull : labels.failed);
+      if (kind === "accept") {
+        const result = await attempt(() => acceptProposal(proposal.id), FAILED);
+        if (result.ok) notify({ kind: "added", task: result.task, returnTo: HEADING });
+        else setError("demoFull" in result && result.demoFull ? labels.demoFull : labels.failed);
+      } else {
+        const result = await attempt(() => rejectProposal(proposal.id), FAILED);
+        if (result.ok) notify({ kind: "rejected", undo: () => restoreProposal(proposal.id), returnTo: HEADING });
+        else setError(labels.failed);
+      }
     });
   }
 
@@ -116,7 +130,7 @@ function ProposalCard({
       </p>
       {editing ? (
         <TaskForm
-          action={acceptEditedProposal.bind(null, proposal.id)}
+          action={acceptEdited}
           initial={{ title: proposal.title, description: proposal.description, dueDate: proposal.dueDate }}
           labels={labels.form}
           onCancel={() => onEdit(false)}

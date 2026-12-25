@@ -2,7 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useTransition } from "react";
-import { askAssistant, createAssistantTask, createTask, type AskAssistantResult, type PreparedCard } from "@/app/[locale]/actions";
+import { askAssistant, createAssistantTask, createTask, type AskAssistantResult, type PreparedCard, type SavedTask } from "@/app/[locale]/actions";
+import { useNotice } from "@/components/notice";
 import { SHEET_CLASS } from "@/components/task-detail-dialog";
 import { TaskForm, type TaskFormLabels } from "@/components/task-form";
 import { attempt } from "@/lib/attempt";
@@ -67,6 +68,14 @@ export function AddTaskDialog({
   }, []);
 
   const closeDialog = useCallback(() => dialogRef.current?.close(), []);
+  const notify = useNotice();
+  const onSaved = useCallback(
+    (task?: SavedTask) => {
+      dialogRef.current?.close(); // first: the message cannot be read behind an open dialog
+      if (task) notify({ kind: "added", task });
+    },
+    [notify],
+  );
   // Closing (Escape, ✕, Annuler, click outside, or after saving) removes ?new= from the URL.
   const onClose = () => router.replace(closeHref, { scroll: false });
 
@@ -105,7 +114,7 @@ export function AddTaskDialog({
             />
           )
         ) : card === "manual" ? (
-          <TaskForm action={createTask} initial={{ ...EMPTY_CARD, title: manualTitle }} labels={labels} onCancel={closeDialog} onSaved={closeDialog} />
+          <TaskForm action={createTask} initial={{ ...EMPTY_CARD, title: manualTitle }} labels={labels} onCancel={closeDialog} onSaved={onSaved} />
         ) : (
           <>
             {assistant && (
@@ -127,7 +136,7 @@ export function AddTaskDialog({
               assistant={card}
               labels={labels}
               onCancel={closeDialog}
-              onSaved={closeDialog}
+              onSaved={onSaved}
             />
           </>
         )}
