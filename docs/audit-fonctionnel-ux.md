@@ -24,14 +24,14 @@
 |---|---|---|
 | 4 | **« Demain » peut avancer une échéance.** Un passeport prévu le 15 janvier passe au 26 décembre, sans message ni annulation. | Détail d'une tâche « Plus tard » |
 | 5 | **La catégorie ne se corrige pas.** Elle n'existe qu'à l'ajout ; une tâche venue d'un mail n'en aura jamais. | Formulaires « Modifier » et « Accepter » |
-| 6 | **« Accepter » a deux effets.** Avec une date, la tâche est créée. Sans date, un formulaire s'ouvre sans dire pourquoi. | Boîte de réception |
+| 6 | **« Accepter » a deux effets.** Avec une date, la tâche est créée. Sans date, un formulaire s'ouvre, curseur sur le titre, sans mettre en évidence la date à remplir. | Boîte de réception |
 | 7 | **« Rejeter » est immédiat**, sans retour possible, et la proposition ne revient pas au relevé suivant. | Second relevé |
 
 ### Mineurs
 - « 0 / 0 faites cette semaine » quand la seule tâche est la semaine prochaine. Le bilan suit la semaine civile, la liste suit 7 jours.
 - Badge « En retard » ou « Aujourd'hui » répété sous le groupe du même nom.
 - Liste vide : « Relever mes mails » passe avant « Ajouter une tâche », et aucun exemple de phrase n'aide à démarrer.
-- Un mail fictif dit « jeudi, avant mercredi midi » mais propose dimanche (`src/mocks/proposals.ts`).
+- Un mail fictif dit « jeudi, avant mercredi midi » mais propose toujours « dans 2 jours », soit dimanche le jour de l'audit (`src/mocks/proposals.ts`).
 - Sur ordinateur, tout tient dans une colonne de 640 px ; la largeur restante ne sert pas.
 
 ### Ce qui marche bien
@@ -41,7 +41,7 @@ second relevé sans doublon, mode sombre, aucun débordement à 375 px.
 ## Contenu
 **Textes.** Le ton est bon : court, clair, tutoiement. À corriger :
 - **Promesse et écran divergent.** `docs/product.md` et le README annoncent des questions « une à la fois ». Depuis D26, l'app
-  montre une fiche pré-remplie. C'est vrai seulement dans `/tache`.
+  montre une fiche pré-remplie. Les questions une à une n'existent que dans `/tache`.
 - **Vocabulaire à unifier.** « Carte » ou « tâche », « Relever », « Accepter ». Proposé : « tâche », « Chercher dans mes mails », « Ajouter ».
 - **Erreurs trop techniques.** Certaines citent un fichier JSON, `ANTHROPIC_API_KEY` ou une commande npm. Proposé : dire quoi faire, garder le détail dans les journaux.
 
@@ -75,7 +75,7 @@ Le filtre Tout / Perso / Pro n'est pas dessiné ; il reste dans les trois direct
 | 19.2 | Confirmer chaque action, pouvoir annuler, « Demain » sans avancer une échéance | M | 3, 4, 7 |
 | 19.3 | Corriger la catégorie partout, expliquer la date manquante à l'acceptation | S | 5, 6 |
 | 19.4 | L'assistant de la démo comprend les dates courantes, en français et en anglais | S | 2 |
-| 19.5 | Accorder textes, erreurs, README et vision | S | Contenu |
+| 19.5 | Accorder textes, erreurs, README et vision | S | Contenu, mineurs |
 | 19.6 | Rendre la description facultative | M | Contenu |
 
 Ordre conseillé : 19.2, 19.3, 19.6, 17.4, 19.1, 19.4, 19.5. Les US 17.1 à 17.3 restent utiles, sans changement.

@@ -148,7 +148,7 @@ const late=[row("Appeler le plombier","Hier · Perso")],
  week=[row("Réserver l'hôtel de Lyon","Lundi · Perso"),row("Rendre l'autorisation de sortie","Mardi · Perso"),row("Envoyer le compte rendu","Mercredi · Pro")],
  later=[row("Renouveler le passeport","15 janvier · Perso")];
 const mails=[["Répondre à Claire pour le dîner","Lundi 28 décembre","Claire Martin"],["Payer la facture d'énergie","Lundi 4 janvier","Énergie Plus"],["Confirmer le rendez-vous chez le dentiste","Date à préciser","Cabinet du Parc"]]
- .map(([t,d,f])=>`<div class="mail"><div><b>${t}</b><p class="sm muted">${d} · mail de ${f}</p></div><div class="acts"><button class="soft">${d.startsWith("Date")?"Choisir la date":"Ajouter"}</button><button class="plain">Modifier</button><button class="plain">Ignorer</button></div></div>`).join("");
+ .map(([t,d,f])=>`<div class="mail"><div><b>${t}</b><p class="sm muted">${d} · mail de ${f}</p></div><div class="acts"><button class="soft">${d.startsWith("Date")?"Choisir la date":"Ajouter"}</button><button class="plain">Modifier</button><button class="plain">Rejeter</button></div></div>`).join("");
 const cap=c=>`<button class="capture glass ${c||""}"><span class="muted">Dis ta tâche…</span><b class="go">Ajouter</b></button>`;
 const head=(t,s)=>`<div><h1>${t}</h1><p class="muted">${s}</p></div>`;
 const banner=`<button class="banner glass" data-open aria-expanded="false"><b class="num">3</b><span><b>À trier depuis tes mails</b></span><b class="toggle">Voir</b></button>`;
