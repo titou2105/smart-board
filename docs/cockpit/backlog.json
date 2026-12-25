@@ -943,7 +943,7 @@
       "epic": "E19",
       "title": "Noter une tâche sans description",
       "size": "M",
-      "status": "todo",
+      "status": "in_progress",
       "story": "En tant que Thomas, je veux enregistrer une tâche avec un titre et une échéance, afin de noter « Acheter du pain » sans effort.",
       "criteria": [
         "L'app, /tache et l'acceptation d'une proposition acceptent une description vide ; titre et échéance restent obligatoires.",
@@ -951,7 +951,7 @@
         "Les tâches existantes restent lisibles, en fichier local comme dans Supabase.",
         "docs/product.md (principes et modèle de données) est à jour."
       ],
-      "note": "Issue de l'audit fonctionnel et UX du 2026-12-25. D36. Demande une migration Supabase (les tables des tâches et des propositions refusent une description vide), à lancer par Thomas.",
+      "note": "Issue de l'audit fonctionnel et UX du 2026-12-25. D36. Demande une migration Supabase (les tables des tâches et des propositions refusent une description vide), à lancer par Thomas. Plan validé le 2026-12-25 : une description absente vaut \"\" (format des données inchangé) ; REQUIRED_FIELDS = titre et échéance, l'assistant remplit encore la description si la phrase donne un détail (étiquette « Déduit, à vérifier ») mais ne la demande plus ; tasks:add accepte le champ absent ; un mail repéré sans description donne quand même une proposition ; libellé « Description (facultatif) » EN/FR, description masquée si vide dans le détail et la boîte de réception ; skill /tache, README, docs/product.md, docs/supabase.md, docs/decisions.md et supabase/schema.sql à jour ; migration supabase/migrations/007-optional-description.sql (retire les contrôles « non vide » de tasks et proposals, garde la limite de 2 000 caractères des propositions). Ordre : CI verte et relecture faite, puis Thomas lance la migration (étapes numérotées, attendre son « fait »), puis fusion et npm run issues:sync.",
       "issue": "https://github.com/titou2105/smart-board/issues/124"
     }
   ],
