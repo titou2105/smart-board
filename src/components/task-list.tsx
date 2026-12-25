@@ -292,6 +292,7 @@ async function TaskDetail({ task, today, closeHref }: { task: Task; today: strin
     canPostpone: canPostponeToTomorrow(task, today),
     statusLabel: d(`statuses.${task.status}`),
     originLabel: d(`origins.${ORIGIN_KEY[task.source]}`),
+    category: task.category,
     categoryLabel: categoryLabel(task, t),
   };
   const labels: TaskDetailLabels = {
@@ -310,7 +311,7 @@ async function TaskDetail({ task, today, closeHref }: { task: Task; today: strin
     deleteConfirm: d("deleteConfirm"),
     deleteCancel: d("deleteCancel"),
     deleteFailed: d("deleteFailed"),
-    form: formLabels(f),
+    form: formLabels(f, t),
   };
   return <TaskDetailDialog task={view} closeHref={hrefString(closeHref)} labels={labels} />;
 }
@@ -323,18 +324,13 @@ async function Demo() {
   return <DemoBar labels={labels} />;
 }
 
-/** Labels of the add form (US-2.2): the correct form's labels plus the category, and the assistant's (US-6.1). */
+/** Labels of the add form (US-2.2): the correct form's labels plus the assistant's (US-6.1). */
 async function AddTask({ closeHref }: { closeHref: ReturnType<typeof listHref> }) {
   const t = await getTranslations("Tasks");
   const f = await getTranslations("Form");
   const a = await getTranslations("Assistant");
   const labels: TaskFormLabels = {
-    ...formLabels(f),
-    category: {
-      label: f("category"),
-      none: f("noCategory"),
-      options: { perso: t("filters.perso"), pro: t("filters.pro") },
-    },
+    ...formLabels(f, t),
     toComplete: a("toComplete"),
     deduced: a("deduced"),
   };
@@ -366,7 +362,8 @@ async function AddTask({ closeHref }: { closeHref: ReturnType<typeof listHref> }
   return <AddTaskDialog heading={t("add.heading")} close={f("close")} closeHref={hrefString(closeHref)} labels={labels} assistant={assistant} />;
 }
 
-export function formLabels(f:Awaited<ReturnType<typeof getTranslations<"Form">>>): TaskFormLabels {
+/** `t` ("Tasks") names the categories like the filters do. */
+export function formLabels(f: Awaited<ReturnType<typeof getTranslations<"Form">>>, t: T): TaskFormLabels {
   return {
     title: f("title"),
     description: f("description"),
@@ -377,6 +374,11 @@ export function formLabels(f:Awaited<ReturnType<typeof getTranslations<"Form">>>
     saveFailed: f("saveFailed"),
     demoFull: f("demoFull"),
     errors: { required: f("errors.required"), invalidDate: f("errors.invalidDate") },
+    category: {
+      label: f("category"),
+      none: f("noCategory"),
+      options: { perso: t("filters.perso"), pro: t("filters.pro") },
+    },
   };
 }
 

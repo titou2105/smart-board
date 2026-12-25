@@ -141,7 +141,7 @@ export function addTasks(file: TaskFile, inputs: NewTaskInput[], now: Date): Add
   return result.ok ? { ok: true, file: result.file, added } : result;
 }
 
-/** Fields that can be changed on an existing task (id, source and creation date never change). */
+/** Fields that can be changed on an existing task (id, source and creation date never change). An empty category removes it (US-19.3). */
 export type TaskChanges = Partial<Pick<Task, "title" | "description" | "dueDate" | "status" | "category">>;
 
 export type UpdateTaskResult = { ok: true; file: TaskFile; before: Task; after: Task } | { ok: false; errors: string[] };
@@ -157,6 +157,8 @@ export function updateTask(file: TaskFile, id: string, changes: TaskChanges, now
 
   const before = file.tasks[index];
   const after: Task = { ...before, ...changes, updatedAt: now.toISOString() };
+  // Not a text (JSON from a script): left as is, validation below refuses it with a clear message.
+  if (typeof after.category === "string" && !after.category.trim()) delete after.category; // "no category" is an absent field, not an empty text
   const tasks = file.tasks.map((task, i) => (i === index ? after : task));
 
   const result = validateTaskFile({ ...file, tasks });

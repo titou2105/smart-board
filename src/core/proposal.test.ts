@@ -132,6 +132,10 @@ describe("proposalToTask", () => {
     expect(task).toMatchObject({ title: "Appeler le dentiste", dueDate: "2026-12-17", source: "mail" });
   });
 
+  it("saves the category the user picked (US-19.3)", () => {
+    expect(proposalToTask(proposal(), { category: "pro" })).toMatchObject({ category: "pro", source: "mail" });
+  });
+
   it("returns null when an edit leaves a field empty or invalid", () => {
     expect(proposalToTask(proposal(), { title: "" })).toBeNull();
     expect(proposalToTask(proposal(), { dueDate: "2026-02-30" })).toBeNull();

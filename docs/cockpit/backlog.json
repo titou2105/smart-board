@@ -893,7 +893,7 @@
       "epic": "E19",
       "title": "Corriger la catégorie d'une tâche",
       "size": "S",
-      "status": "todo",
+      "status": "done",
       "story": "En tant que Thomas, je veux choisir Perso ou Pro en modifiant une tâche ou une proposition, afin que mes filtres soient justes.",
       "criteria": [
         "La catégorie est modifiable dans « Modifier », y compris pour l'enlever.",
@@ -901,7 +901,8 @@
         "Pour une proposition sans date, le bouton annonce qu'il faut choisir une date et le champ est mis en évidence."
       ],
       "note": "Issue de l'audit fonctionnel et UX du 2026-12-25. Constats 5 et 6.",
-      "issue": "https://github.com/titou2105/smart-board/issues/121"
+      "issue": "https://github.com/titou2105/smart-board/issues/121",
+      "doneAt": "2026-12-25"
     },
     {
       "id": "US-19.4",

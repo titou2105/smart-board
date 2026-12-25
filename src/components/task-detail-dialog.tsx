@@ -26,6 +26,8 @@ export interface TaskDetailView {
   canPostpone: boolean;
   statusLabel: string;
   originLabel: string;
+  /** For the edit form (US-19.3); absent when the task has none. */
+  category?: string;
   categoryLabel: string | null;
 }
 
@@ -141,7 +143,7 @@ export function TaskDetailDialog({ task, closeHref, labels }: { task: TaskDetail
         {editing ? (
           <TaskForm
             action={saveFields}
-            initial={{ title: task.title, description: task.description, dueDate: task.dueDate }}
+            initial={{ title: task.title, description: task.description, dueDate: task.dueDate, category: task.category }}
             labels={labels.form}
             onCancel={stopEditing}
             onSaved={stopEditing}

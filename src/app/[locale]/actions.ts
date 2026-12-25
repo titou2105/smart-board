@@ -7,7 +7,7 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import { classifyAssistantError, type AssistantFailure, type AssistantTurn } from "@/core/assistant";
 import { addDays, APP_TIME_ZONE, canPostponeToTomorrow, todayIn } from "@/core/due-groups";
 import { proposalToTask } from "@/core/proposal";
-import { isIsoDate, isTaskCategory, TASK_STATUSES, type TaskDraft, type TaskSource, type TaskStatus } from "@/core/task";
+import { isIsoDate, isTaskCategory, TASK_STATUSES, type TaskCategory, type TaskDraft, type TaskSource, type TaskStatus } from "@/core/task";
 import type { TaskChanges } from "@/core/task-file";
 import { hasFieldErrors, validateTaskFields, type TaskFieldErrors } from "@/core/task-validation";
 import { getTaskAssistant, isAssistantAvailable, isRealAssistant } from "@/lib/assistant";
@@ -84,7 +84,7 @@ export interface TaskFormState {
 }
 
 /**
- * Corrects the title, description or due date of a task (US-2.6).
+ * Corrects the title, description, due date (US-2.6) or category (US-19.3) of a task.
  * The fields are validated again here: never trust what the browser sends.
  */
 export async function updateTaskFields(id: string, _previous: TaskFormState, formData: FormData): Promise<TaskFormState> {
@@ -92,11 +92,15 @@ export async function updateTaskFields(id: string, _previous: TaskFormState, for
     title: String(formData.get("title") ?? "").trim(),
     description: String(formData.get("description") ?? "").trim(),
     dueDate: String(formData.get("dueDate") ?? "").trim(),
+    category: String(formData.get("category") ?? "").trim(),
   };
   const errors = validateTaskFields(values);
   if (hasFieldErrors(errors)) return { status: "error", errors, values };
 
-  const result = await applyChange(id, values);
+  // "" removes the category. Another label than perso / pro is the one /tache gave the task, offered as "keep it":
+  // it is left out of the changes, so the browser can never write a label of its own.
+  const { category, ...fields } = values;
+  const result = await applyChange(id, category === "" || isTaskCategory(category) ? values : fields);
   return result.ok ? { status: "saved", savedAt: Date.now() } : { status: "error", values, demoFull: result.demoFull };
 }
 
@@ -203,7 +207,7 @@ type AcceptResult = { ok: true; task: SavedTask } | { ok: false; demoFull?: bool
  * Accepts a proposal from the inbox (US-7.1): adds the task (source "mail"), then removes the proposal.
  * The proposal is read again here, by its id: the browser never sends the proposed values themselves.
  */
-async function acceptWith(id: string, edits: TaskDraft): Promise<AcceptResult> {
+async function acceptWith(id: string, edits: TaskDraft & { category?: TaskCategory }): Promise<AcceptResult> {
   if (typeof id !== "string" || !id.trim()) return { ok: false };
   const proposals = getProposalRepository();
   let task: SavedTask;
@@ -226,9 +230,10 @@ async function acceptWith(id: string, edits: TaskDraft): Promise<AcceptResult> {
   return { ok: true, task };
 }
 
-/** "Accepter" on a proposal, as proposed (US-7.1). */
-export async function acceptProposal(id: string): Promise<AcceptResult> {
-  return acceptWith(id, {});
+/** "Accepter" on a proposal, as proposed (US-7.1), with the category picked on the card (US-19.3; "" means none). */
+export async function acceptProposal(id: string, category: string): Promise<AcceptResult> {
+  if (category === "") return acceptWith(id, {});
+  return typeof category === "string" && isTaskCategory(category) ? acceptWith(id, { category }) : { ok: false };
 }
 
 /** "Modifier" then "Accepter" (US-7.1): the edited fields are checked like any task form. */
@@ -237,11 +242,14 @@ export async function acceptEditedProposal(id: string, _previous: TaskFormState,
     title: String(formData.get("title") ?? "").trim(),
     description: String(formData.get("description") ?? "").trim(),
     dueDate: String(formData.get("dueDate") ?? "").trim(),
+    category: String(formData.get("category") ?? "").trim(),
   };
   const errors = validateTaskFields(values);
   if (hasFieldErrors(errors)) return { status: "error", errors, values };
+  const { category, ...fields } = values;
+  if (category !== "" && !isTaskCategory(category)) return { status: "error", values };
 
-  const result = await acceptWith(id, values);
+  const result = await acceptWith(id, { ...fields, category: category || undefined });
   return result.ok ? { status: "saved", savedAt: Date.now(), task: result.task } : { status: "error", values, demoFull: result.demoFull };
 }
 

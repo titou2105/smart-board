@@ -108,6 +108,25 @@ describe("updateTask", () => {
     expect(result.ok && result.file.tasks[0].dueDate).toBe("2026-11-20");
   });
 
+  it("sets, replaces and removes the category (US-19.3)", () => {
+    const pro = updateTask(file, "t1", { category: "pro" }, now);
+    expect(pro.ok && pro.after.category).toBe("pro");
+    if (!pro.ok) return;
+    const none = updateTask(pro.file, "t1", { category: "" }, now);
+    expect(none.ok && "category" in none.after).toBe(false);
+  });
+
+  it("refuses a category that is not a text", () => {
+    const changes = { category: 5 } as unknown as Parameters<typeof updateTask>[2];
+    expect(updateTask(file, "t1", changes, now).ok).toBe(false);
+  });
+
+  it("keeps the category when another field changes", () => {
+    const custom = { schemaVersion: 1, tasks: [{ ...validTask, category: "santé" }] } as TaskFile;
+    const result = updateTask(custom, "t1", { title: "Autre titre" }, now);
+    expect(result.ok && result.after.category).toBe("santé");
+  });
+
   it("changes nothing when the change is invalid", () => {
     const result = updateTask(file, "t1", { dueDate: "lundi" }, now);
     expect(result.ok).toBe(false);

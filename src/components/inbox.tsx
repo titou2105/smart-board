@@ -63,13 +63,20 @@ export async function Inbox({ searchParams }: { searchParams: Promise<Record<str
     noDue: t("noDue"),
     openMail: t("openMail"),
     accept: t("accept"),
+    chooseDate: t("chooseDate"),
     accepting: t("accepting"),
     edit: t("edit"),
     reject: t("reject"),
     rejecting: t("rejecting"),
     failed: t("failed"),
     demoFull: f("demoFull"),
-    form: { ...formLabels(f), save: t("accept"), saving: t("accepting"), saveFailed: t("failed") },
+    form: {
+      ...formLabels(f, await getTranslations("Tasks")),
+      save: t("accept"),
+      saving: t("accepting"),
+      saveFailed: t("failed"),
+      toComplete: (await getTranslations("Assistant"))("toComplete"),
+    },
   };
 
   const scanLabels: ScanMailsLabels = {
