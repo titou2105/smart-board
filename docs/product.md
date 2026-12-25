@@ -95,6 +95,8 @@ app mobile native (Expo).
 3. **M3 — mes tâches partout, et l'assistant dans l'app** : les tâches passent dans le cloud (ajout depuis le téléphone),
    puis l'assistant arrive dans l'app (Claude Code en local, puis l'API Claude). Depuis D29, la boîte de réception et
    les premières tâches tirées des mails (Gmail, via Claude Code en local) arrivent aussi dans M3, avant les relances.
+4. **Ensuite — l'usage quotidien d'abord** (D34) : aucune nouvelle source de tâches avant 2 semaines d'usage réel.
+   Constats et suite : `docs/audit-fonctionnel-ux.md`, EPIC E19.
 
 ### Où vivent les données
 - **M1-M2, sur le PC de Thomas** : un fichier `data/tasks.json`, écrit par Claude Code (`/tache`) et par l'app.

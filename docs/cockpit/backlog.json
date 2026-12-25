@@ -161,6 +161,14 @@
       "milestone": "LATER",
       "title": "Mails perso : Yahoo",
       "description": "Relever aussi ma boîte Yahoo. Sorti du M3 (D33) : dépend de Yahoo (mot de passe d'application indisponible, accès OAuth à obtenir)."
+    },
+    {
+      "id": "E19",
+      "title": "Une app que j'ouvre chaque jour",
+      "milestone": "LATER",
+      "description": "Suite de l'audit fonctionnel et UX du 25 décembre 2026 (docs/audit-fonctionnel-ux.md) : tâches visibles d'abord, actions confirmées, saisie plus légère, démo parlante.",
+      "outcome": "Thomas voit ses tâches dès l'ouverture et note une tâche sans friction.",
+      "doneWhen": "Thomas a utilisé Smart Board pour ses vraies tâches pendant 2 semaines d'affilée."
     }
   ],
   "stories": [
@@ -835,6 +843,101 @@
         "Les captures du README montrent le nouveau design."
       ],
       "note": "Proposition de l'audit, à valider par Thomas. L'app utilise encore « Calme & précis », remplacé le 2026-11-18 dans le harnais. Choix visuel : à regarder avec Thomas."
+    },
+    {
+      "id": "US-19.1",
+      "epic": "E19",
+      "title": "Voir mes tâches dès l'ouverture",
+      "size": "M",
+      "status": "todo",
+      "story": "En tant que Thomas, je veux que l'accueil montre d'abord mes tâches et le champ d'ajout, afin de faire le point en un coup d'œil.",
+      "criteria": [
+        "À 375 × 812 px, avec 5 propositions en attente, la première tâche est visible sans défiler.",
+        "Le champ « Dis ta tâche… » reste visible en bas sur téléphone et se trouve en haut sur ordinateur.",
+        "Les propositions tiennent en une ligne avec leur nombre ; un appui les ouvre et les referme.",
+        "Le filtre Tout / Perso / Pro reste disponible.",
+        "Sur ordinateur, la liste et les propositions sont côte à côte.",
+        "Le relevé des mails, la connexion Gmail et l'alerte « Gmail n'est pas connecté » restent accessibles, même sans proposition ; l'alerte est visible sans ouvrir la ligne des mails.",
+        "Sans assistant (LLM_PROVIDER=none), le champ d'ajout est remplacé par un bouton qui ouvre le formulaire.",
+        "Vérifié en français et en anglais, en clair et en sombre, à 375 px et sur ordinateur."
+      ],
+      "note": "Issue de l'audit fonctionnel et UX du 2026-12-25. Direction A (D35), maquette : docs/design/atelier-accueil.html. À faire après l'US-17.4."
+    },
+    {
+      "id": "US-19.2",
+      "epic": "E19",
+      "title": "Savoir que mon action a marché, et pouvoir l'annuler",
+      "size": "M",
+      "status": "todo",
+      "story": "En tant que Thomas, je veux une confirmation après chaque action et un moyen de revenir en arrière, afin de faire confiance à l'app.",
+      "criteria": [
+        "Ajouter, accepter, rejeter, terminer et reporter affichent un message court, annoncé aux lecteurs d'écran.",
+        "Rejeter, terminer et reporter proposent « Annuler », qui remet l'état précédent.",
+        "Quand la tâche ajoutée ou acceptée est masquée par le filtre, le message le dit et permet de la voir.",
+        "« Demain » n'est pas proposé quand il avancerait l'échéance."
+      ],
+      "note": "Issue de l'audit fonctionnel et UX du 2026-12-25. Constats 3, 4 et 7."
+    },
+    {
+      "id": "US-19.3",
+      "epic": "E19",
+      "title": "Corriger la catégorie d'une tâche",
+      "size": "S",
+      "status": "todo",
+      "story": "En tant que Thomas, je veux choisir Perso ou Pro en modifiant une tâche ou une proposition, afin que mes filtres soient justes.",
+      "criteria": [
+        "La catégorie est modifiable dans « Modifier », y compris pour l'enlever.",
+        "Elle est modifiable en acceptant ou en modifiant une proposition, et enregistrée avec la tâche.",
+        "Pour une proposition sans date, le bouton annonce qu'il faut choisir une date et le champ est mis en évidence."
+      ],
+      "note": "Issue de l'audit fonctionnel et UX du 2026-12-25. Constats 5 et 6."
+    },
+    {
+      "id": "US-19.4",
+      "epic": "E19",
+      "title": "Une démo où l'assistant comprend les dates",
+      "size": "S",
+      "status": "todo",
+      "story": "En tant que visiteur de la démo, je veux que ma phrase remplisse la date et le titre, afin de comprendre la promesse en un essai.",
+      "criteria": [
+        "« Appeler le garage vendredi prochain pour la révision » donne un titre sans la date, et la bonne échéance.",
+        "Aujourd'hui, demain, un jour de la semaine et une date précise sont compris, en français et en anglais.",
+        "Une phrase sans date laisse l'échéance vide et pose la question.",
+        "Ces cas sont couverts par des tests, sans appel à une API payante."
+      ],
+      "note": "Issue de l'audit fonctionnel et UX du 2026-12-25. Constat 2. Concerne l'assistant fictif seulement."
+    },
+    {
+      "id": "US-19.5",
+      "epic": "E19",
+      "title": "Des textes qui disent la même chose partout",
+      "size": "S",
+      "status": "todo",
+      "story": "En tant qu'utilisateur, je veux des mots simples et constants, afin de comprendre l'app sans vocabulaire technique.",
+      "criteria": [
+        "L'interface dit « tâche » partout, et « Ajouter » et « Chercher dans mes mails » remplacent « Accepter » et « Relever mes mails ».",
+        "Les messages d'erreur ne citent ni variable, ni fichier, ni commande : ils disent quoi faire. Le détail reste dans les journaux.",
+        "Le README et docs/product.md décrivent la fiche pré-remplie (D26), et non des questions une à la fois dans l'app.",
+        "La liste vide met l'ajout en premier, avec un exemple de phrase.",
+        "Dans la liste, le badge « En retard » ou « Aujourd'hui » n'est plus répété sous le groupe du même nom (remplace ce point de l'US-4.2 ; le détail garde le badge), et le bilan n'affiche plus « 0 / 0 ».",
+        "Dans la démo, la date du mail fictif du dentiste est cohérente avec son texte, quel que soit le jour."
+      ],
+      "note": "Issue de l'audit fonctionnel et UX du 2026-12-25. Section Contenu et constats mineurs."
+    },
+    {
+      "id": "US-19.6",
+      "epic": "E19",
+      "title": "Noter une tâche sans description",
+      "size": "M",
+      "status": "todo",
+      "story": "En tant que Thomas, je veux enregistrer une tâche avec un titre et une échéance, afin de noter « Acheter du pain » sans effort.",
+      "criteria": [
+        "L'app, /tache et l'acceptation d'une proposition acceptent une description vide ; titre et échéance restent obligatoires.",
+        "L'assistant ne demande jamais la description ; elle reste modifiable.",
+        "Les tâches existantes restent lisibles, en fichier local comme dans Supabase.",
+        "docs/product.md (principes et modèle de données) est à jour."
+      ],
+      "note": "Issue de l'audit fonctionnel et UX du 2026-12-25. D36. Demande une migration Supabase (les tables des tâches et des propositions refusent une description vide), à lancer par Thomas."
     }
   ],
   "decisions": [
@@ -1219,6 +1322,52 @@
       ],
       "date": "2026-12-25",
       "decision": "Option a : Yahoo sort du M3. E8 se termine avec Gmail ; les US-8.4 et 8.5 passent dans « Après l'horizon » (EPIC E18)."
+    },
+    {
+      "id": "D34",
+      "status": "decided",
+      "question": "Quel cap après l'audit fonctionnel et UX ?",
+      "options": [
+        "a) L'usage quotidien d'abord, aucune nouvelle source de tâches avant 2 semaines d'usage réel (recommandé)",
+        "b) Continuer à ajouter des sources"
+      ],
+      "related": [
+        "E19",
+        "E18"
+      ],
+      "date": "2026-12-25",
+      "decision": "Option a : on garde la promesse et on améliore l'usage quotidien. Aucune nouvelle source (Yahoo, agenda, partage) avant 2 semaines d'usage réel. D33 est confirmée : Yahoo reste « Après l'horizon »."
+    },
+    {
+      "id": "D35",
+      "status": "decided",
+      "question": "Quelle structure pour l'accueil ? Précise D14.",
+      "options": [
+        "a) Capture d'abord : champ toujours visible, mails repliés en une ligne, liste par échéance (recommandé)",
+        "b) Ma journée : une tâche en avant, le reste replié",
+        "c) Deux onglets : « Tâches » et « À trier »",
+        "d) Retouches seulement"
+      ],
+      "related": [
+        "US-19.1",
+        "US-17.4"
+      ],
+      "date": "2026-12-25",
+      "decision": "Option a : Capture d'abord (direction A de docs/design/atelier-accueil.html). La liste par échéance de D14 est conservée."
+    },
+    {
+      "id": "D36",
+      "status": "decided",
+      "question": "La description d'une tâche doit-elle rester obligatoire ? Revoit D2.",
+      "options": [
+        "a) Facultative, échéance toujours obligatoire (recommandé)",
+        "b) Obligatoire, comme aujourd'hui"
+      ],
+      "related": [
+        "US-19.6"
+      ],
+      "date": "2026-12-25",
+      "decision": "Option a : la description devient facultative. Titre et échéance restent obligatoires. S'applique avec l'US-19.6."
     }
   ],
   "risks": [
