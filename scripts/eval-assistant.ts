@@ -10,7 +10,7 @@
 import { existsSync } from "node:fs";
 import { formatRate, runEval, summarize, type CaseResult } from "../src/core/assistant-eval";
 import type { AssistantQuestions, TaskAssistant } from "../src/core/assistant";
-import { REQUIRED_FIELDS } from "../src/core/task";
+import { CARD_FIELDS } from "../src/core/task";
 import { createClaudeAssistant, readClaudeModel } from "../src/lib/assistant/claude";
 import { createClaudeCodeAssistant } from "../src/lib/assistant/claude-code";
 import { createMockAssistant } from "../src/lib/assistant/mock";
@@ -24,7 +24,7 @@ const PROVIDERS = ["mock", "claude-code", "claude"] as const;
 type EvalProvider = (typeof PROVIDERS)[number];
 
 /** The questions do not count in the score: any text will do. */
-const QUESTIONS: AssistantQuestions = { title: "Quoi ?", description: "Détails ?", dueDate: "Pour quand ?" };
+const QUESTIONS: AssistantQuestions = { title: "Quoi ?", dueDate: "Pour quand ?" };
 
 /** Claude Code and API calls run 4 at a time: about a minute for the 20 sentences. */
 const CLAUDE_CONCURRENCY = 4;
@@ -68,13 +68,13 @@ function printCost(model: string) {
 }
 
 function printCase(result: CaseResult, index: number) {
-  const marks = REQUIRED_FIELDS.map((field) => `${result.scores[field] ? "✓" : "✗"} ${field}`).join("  ");
+  const marks = CARD_FIELDS.map((field) => `${result.scores[field] ? "✓" : "✗"} ${field}`).join("  ");
   console.log(`${String(index + 1).padStart(2)}. ${marks}  « ${result.sentence} »`);
   if (result.error) {
     console.log(`    ⚠️  ${result.error}`);
     return;
   }
-  for (const field of REQUIRED_FIELDS) {
+  for (const field of CARD_FIELDS) {
     if (!result.scores[field]) console.log(`    ${field} obtenu : ${JSON.stringify(result.draft[field] ?? "")}`);
   }
 }
@@ -91,7 +91,7 @@ async function main() {
 
   const summary = summarize(results.map((result) => result.scores));
   console.log("\nChamps correctement extraits :");
-  for (const field of REQUIRED_FIELDS) console.log(`  ${field.padEnd(12)} ${formatRate(summary.byField[field])}`);
+  for (const field of CARD_FIELDS) console.log(`  ${field.padEnd(12)} ${formatRate(summary.byField[field])}`);
   console.log(`  ${"total".padEnd(12)} ${formatRate(summary.overall)}`);
   if (provider === "claude") printCost(readClaudeModel(process.env));
   const failures = results.filter((result) => result.error).length;

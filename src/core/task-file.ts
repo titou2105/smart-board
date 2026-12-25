@@ -46,6 +46,7 @@ function validateTask(raw: unknown, index: number, seenIds: Set<string>): string
     const value = raw[field];
     if (typeof value !== "string" || !value.trim()) errors.push(`${label} : « ${field} » est obligatoire.`);
   }
+  if (typeof raw.description !== "string") errors.push(`${label} : « description » doit être un texte (vide si besoin).`);
   if (typeof raw.dueDate === "string" && raw.dueDate.trim() && !isIsoDate(raw.dueDate)) {
     errors.push(`${label} : « dueDate » doit être une date AAAA-MM-JJ (reçu « ${raw.dueDate} »).`);
   }
@@ -88,7 +89,8 @@ export function emptyTaskFile(): TaskFile {
 /** What Claude Code (or a form) provides: the mechanical fields are filled by addTasks. */
 export interface NewTaskInput {
   title: string;
-  description: string;
+  /** Optional (US-19.6): saved as "" when absent. */
+  description?: string;
   dueDate: string;
   category?: string;
   source?: TaskSource;
@@ -125,7 +127,7 @@ export function addTasks(file: TaskFile, inputs: NewTaskInput[], now: Date): Add
     const task: Task = {
       id,
       title: input.title.trim(),
-      description: input.description.trim(),
+      description: input.description?.trim() ?? "",
       dueDate: input.dueDate.trim(),
       status: "todo",
       source: input.source ?? "claude-code",
@@ -157,6 +159,8 @@ export function updateTask(file: TaskFile, id: string, changes: TaskChanges, now
 
   const before = file.tasks[index];
   const after: Task = { ...before, ...changes, updatedAt: now.toISOString() };
+  // A blank description is saved as "", like when adding (US-19.6).
+  if (typeof after.description === "string") after.description = after.description.trim();
   // Not a text (JSON from a script): left as is, validation below refuses it with a clear message.
   if (typeof after.category === "string" && !after.category.trim()) delete after.category; // "no category" is an absent field, not an empty text
   const tasks = file.tasks.map((task, i) => (i === index ? after : task));

@@ -151,10 +151,12 @@ export function TaskDetailDialog({ task, closeHref, labels }: { task: TaskDetail
         ) : (
         <>
         <dl className="flex flex-col gap-3">
-          <div>
-            <dt className="text-xs font-semibold tracking-[.06em] text-muted-foreground uppercase">{labels.description}</dt>
-            <dd className="mt-1 break-words">{task.description}</dd>
-          </div>
+          {task.description && (
+            <div>
+              <dt className="text-xs font-semibold tracking-[.06em] text-muted-foreground uppercase">{labels.description}</dt>
+              <dd className="mt-1 break-words">{task.description}</dd>
+            </div>
+          )}
           <div>
             <dt className="text-xs font-semibold tracking-[.06em] text-muted-foreground uppercase">{labels.dueDate}</dt>
             <dd className="mt-1 flex flex-wrap items-center gap-2">

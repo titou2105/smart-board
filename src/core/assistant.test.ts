@@ -10,7 +10,7 @@ import {
   parseAssistantDraft,
 } from "./assistant";
 
-const questions = { title: "Quoi ?", description: "Détails ?", dueDate: "Quand ?" };
+const questions = { title: "Quoi ?", dueDate: "Quand ?" };
 
 describe("parseAssistantDraft", () => {
   it("keeps a valid answer, trimmed", () => {
@@ -37,18 +37,23 @@ describe("parseAssistantDraft", () => {
 
 describe("buildTurn", () => {
   it("asks for the missing field and lists what the assistant filled", () => {
-    expect(buildTurn({ title: "a", dueDate: "2026-12-18" }, questions)).toEqual({
-      draft: { title: "a", dueDate: "2026-12-18" },
-      missingFields: ["description"],
-      questions: { description: "Détails ?" },
-      deducedFields: ["title", "dueDate"],
+    expect(buildTurn({ title: "a", description: "b" }, questions)).toEqual({
+      draft: { title: "a", description: "b" },
+      missingFields: ["dueDate"],
+      questions: { dueDate: "Quand ?" },
+      deducedFields: ["title", "description"],
     });
   });
 
+  it("never asks for an empty description, nor says it was deduced (US-19.6)", () => {
+    const turn = buildTurn({ title: "a", dueDate: "2026-12-18" }, questions);
+    expect(turn).toMatchObject({ missingFields: [], questions: {}, deducedFields: ["title", "dueDate"] });
+  });
+
   it("asks every missing question at once, on the card (D26, US-6.2)", () => {
-    const turn = buildTurn({ title: "a" }, questions);
-    expect(turn.questions).toEqual({ description: questions.description, dueDate: questions.dueDate });
-    expect(turn.deducedFields).toEqual(["title"]);
+    const turn = buildTurn({ description: "b" }, questions);
+    expect(turn.questions).toEqual(questions);
+    expect(turn.deducedFields).toEqual(["description"]);
   });
 
   it("asks nothing when the card is complete", () => {

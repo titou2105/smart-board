@@ -49,7 +49,7 @@ export function proposalIdForMail(mailId: string): string {
  * - not { tasks: [...] }: the whole answer is refused (error);
  * - a task about an email that was not sent, or a second task for the same email: ignored;
  * - each task goes through the same rules as a card (text trimmed and cut to a sane length, bad date dropped);
- *   a task left without a title or a description is ignored.
+ *   a task left without a title is ignored; its description may be empty (US-19.6).
  */
 export function parseDetectedTasks(raw: unknown, mails: Mail[]): DetectedTask[] {
   if (typeof raw !== "object" || raw === null || !Array.isArray((raw as { tasks?: unknown }).tasks)) {
@@ -68,9 +68,9 @@ export function parseDetectedTasks(raw: unknown, mails: Mail[]): DetectedTask[] 
     } catch {
       continue; // one broken task does not sink the others
     }
-    if (!draft.title || !draft.description) continue;
+    if (!draft.title) continue;
     seen.add(mailId);
-    tasks.push({ mailId, title: draft.title, description: draft.description, dueDate: draft.dueDate ?? "" });
+    tasks.push({ mailId, title: draft.title, description: draft.description ?? "", dueDate: draft.dueDate ?? "" });
   }
   return tasks;
 }

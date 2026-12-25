@@ -19,7 +19,7 @@ Supprimer une tâche ne se fait pas d'ici, mais dans l'app (ouvrir la tâche, pu
 | Champ | Obligatoire | Règle |
 |---|---|---|
 | `title` | oui | Court, commence par un verbe à l'infinitif (« Refaire le passeport »). |
-| `description` | oui | 1 à 2 phrases actionnables : le contexte, la prochaine action concrète, le résultat attendu. |
+| `description` | non | Si Thomas donne un détail : 1 à 2 phrases actionnables (contexte, prochaine action, résultat attendu). Sinon, absente du JSON : ne la demande pas, ne l'invente pas. |
 | `dueDate` | oui | `AAAA-MM-JJ`. Jamais inventée en silence. |
 | `category` | non | `perso` ou `pro` (ou ce que Thomas emploie). Déduis-la et affiche-la. |
 
@@ -31,7 +31,7 @@ L'`id`, le statut, la source et les dates de création sont remplis par le code 
 2. **Découper** : une tâche = une action avec un résultat. Si deux actions se font ensemble
    (ex. passeport + carte d'identité au même rendez-vous), propose de les fusionner ; si une demande cache
    plusieurs actions, propose de la découper. Thomas tranche.
-3. **Compléter** : pour chaque tâche, repère ce qui manque. Pose **toutes** les questions en **un seul
+3. **Compléter** : pour chaque tâche, repère ce qui manque (titre ou échéance, jamais la description). Pose **toutes** les questions en **un seul
    message**, regroupées par tâche et numérotées (Thomas répond en vrac, ex. « 1. … 2. … »).
    - Propose toujours une valeur par défaut quand c'est possible (« je propose ven. 20 nov. »).
    - « Au plus vite », « bientôt » → propose une date concrète, jamais d'échéance floue.
@@ -46,6 +46,7 @@ L'`id`, le statut, la source et les dates de création sont remplis par le code 
      officiel plutôt que d'affirmer un tarif ou un délai précis.
    Propose, ne modifie pas d'office : Thomas peut refuser une alerte (« sans l'alerte »).
 6. **Aperçu** : montre un tableau `Catégorie | Titre | Description | Échéance`, puis demande « ok ? ».
+   Sans description, laisse la case vide.
    Toute correction → nouvel aperçu. **N'écris qu'après un accord explicite.**
 7. **Écrire** avec le script (jamais d'édition à la main des tâches) :
    ```bash
@@ -53,7 +54,7 @@ L'`id`, le statut, la source et les dates de création sont remplis par le code 
    [{"title": "…", "description": "…", "dueDate": "AAAA-MM-JJ", "category": "perso"}]
    EOF
    ```
-   Le script valide tout et n'ajoute **rien** si une tâche est incomplète : corrige et relance.
+   Le script valide tout et n'ajoute **rien** si une tâche est incomplète (titre ou échéance) : corrige et relance.
 8. **Confirmer** : affiche la liste complète des tâches non terminées, triée par échéance, en signalant
    celles en retard et celles du jour.
 
@@ -67,6 +68,7 @@ L'`id`, le statut, la source et les dates de création sont remplis par le code 
    | « à refaire », « pas fini en fait » | `status: "todo"` |
    | « décale à lundi », « pour vendredi », « repousse d'une semaine » | `dueDate` convertie (règles de la section Dates) |
    | « renomme en… », « précise que… » | `title` ou `description` reformulés |
+   | « enlève la description » | `description: ""` |
    | « c'est pro / perso » | `category` |
 3. **Retrouver la tâche** à partir des mots de Thomas (« passeport », « hôtel »), parmi les tâches **non faites**
    d'abord. Ignore les majuscules et les accents.

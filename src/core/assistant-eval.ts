@@ -1,5 +1,5 @@
 import type { TaskAssistant } from "./assistant";
-import { REQUIRED_FIELDS, type RequiredField, type TaskDraft } from "./task";
+import { CARD_FIELDS, type CardField, type TaskDraft } from "./task";
 
 /**
  * Scoring of the assistant against sentences whose expected card is known (US-6.4).
@@ -32,7 +32,7 @@ export interface EvalSet {
   cases: EvalCase[];
 }
 
-export type FieldScores = Record<RequiredField, boolean>;
+export type FieldScores = Record<CardField, boolean>;
 
 /** Lower case, no accents, single spaces: "Préparer  l'Hôtel" and "preparer l'hotel" compare equal. */
 export function normalize(text: string): string {
@@ -68,7 +68,7 @@ export const ALL_WRONG: FieldScores = { title: false, description: false, dueDat
 export interface EvalSummary {
   cases: number;
   /** Share of correct fields, between 0 and 1, per field. */
-  byField: Record<RequiredField, number>;
+  byField: Record<CardField, number>;
   /** Share of correct fields over all the fields of all the cases. */
   overall: number;
 }
@@ -76,14 +76,14 @@ export interface EvalSummary {
 export function summarize(scores: FieldScores[]): EvalSummary {
   const cases = scores.length;
   const rate = (count: number, total: number) => (total === 0 ? 0 : count / total);
-  const byField = {} as Record<RequiredField, number>;
+  const byField = {} as Record<CardField, number>;
   let correct = 0;
-  for (const field of REQUIRED_FIELDS) {
+  for (const field of CARD_FIELDS) {
     const fieldCorrect = scores.filter((score) => score[field]).length;
     byField[field] = rate(fieldCorrect, cases);
     correct += fieldCorrect;
   }
-  return { cases, byField, overall: rate(correct, cases * REQUIRED_FIELDS.length) };
+  return { cases, byField, overall: rate(correct, cases * CARD_FIELDS.length) };
 }
 
 /** "85 %" */

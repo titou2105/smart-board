@@ -4,7 +4,7 @@
 
 ## En une phrase
 Un tableau de to-do façon Trello, pour un actif débordé (Thomas d'abord) : on dit sa tâche en une phrase,
-l'assistant pose les questions qui manquent (titre, description, échéance) et range une carte complète dans le tableau.
+l'assistant pose les questions qui manquent (titre, échéance) et range une carte complète dans le tableau.
 
 ## Stack
 - Next.js 16 (App Router) + TypeScript + Tailwind 4 + shadcn/ui

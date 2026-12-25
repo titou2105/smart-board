@@ -103,7 +103,9 @@ function validateProposal(raw: unknown, index: number, seenIds: Set<string>): st
   const label = isText(raw.id) ? `${where} (${raw.id})` : where;
   for (const field of ["title", "description"] as const) {
     const value = raw[field];
-    if (!isText(value)) errors.push(`${label} : « ${field} » est obligatoire.`);
+    // The description may be empty (US-19.6), never absent.
+    if (typeof value !== "string") errors.push(`${label} : « ${field} » doit être un texte.`);
+    else if (field === "title" && !value.trim()) errors.push(`${label} : « title » est obligatoire.`);
     else if (value.length > MAX_FIELD_LENGTH[field]) {
       errors.push(`${label} : « ${field} » dépasse ${MAX_FIELD_LENGTH[field]} caractères.`);
     }

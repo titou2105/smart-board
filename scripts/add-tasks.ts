@@ -2,6 +2,7 @@
  * Adds tasks validated by Thomas. Used by the /tache skill.
  * Reads a JSON array (or a single object) of tasks from standard input:
  *   [{ "title": "...", "description": "...", "dueDate": "YYYY-MM-DD", "category": "perso" }]
+ * The description is optional (US-19.6): leave it out when there is none.
  * The id, status, source and timestamps are filled by the code (src/core/task-file.ts).
  * Writes where DATA_PROVIDER points (.env.local): Supabase if "supabase", otherwise data/tasks.json.
  * Run: npm run --silent tasks:add < tasks.json   (TASKS_FILE=... to target another file, e.g. in tests)

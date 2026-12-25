@@ -27,7 +27,9 @@ Lance ensuite, de la même façon, les autres fichiers de `supabase/migrations/`
 - [`005-gmail-tokens.sql`](../supabase/migrations/005-gmail-tokens.sql) : ta connexion Gmail, pour relever tes mails
   depuis l'app en ligne (US-7.6). Vérifie : `gmail_tokens` existe, avec « RLS enabled » ;
 - [`006-daily-scan.sql`](../supabase/migrations/006-daily-scan.sql) : une fonction qui compte l'appel payant du relevé
-  automatique (US-7.7). Aucune table ne change.
+  automatique (US-7.7). Aucune table ne change ;
+- [`007-optional-description.sql`](../supabase/migrations/007-optional-description.sql) : la description devient facultative
+  (US-19.6). Aucune tâche ne change. Vérifie : le résultat affiche une seule ligne, `proposals_description_check`.
 
 ## 3. Copier l'adresse et les clés dans `.env.local`
 1. **Project Settings** → **Data API** (ou le bouton **Connect**) : copie l'**URL** du projet (`https://….supabase.co`).

@@ -91,6 +91,12 @@ describe("validateProposalFile", () => {
     expect(validateProposalFile({ schemaVersion: 1, proposals: [proposal({ title: "x".repeat(201) })] }).ok).toBe(false);
   });
 
+  it("accepts an empty description, but not an absent or too long one (US-19.6)", () => {
+    expect(validateProposalFile({ schemaVersion: 1, proposals: [proposal({ description: "" })] }).ok).toBe(true);
+    expect(validateProposalFile({ schemaVersion: 1, proposals: [{ ...proposal(), description: undefined }] }).ok).toBe(false);
+    expect(validateProposalFile({ schemaVersion: 1, proposals: [proposal({ description: "x".repeat(2001) })] }).ok).toBe(false);
+  });
+
   it("refuses duplicate ids and a wrong version", () => {
     expect(validateProposalFile({ schemaVersion: 1, proposals: [proposal(), proposal()] }).ok).toBe(false);
     expect(validateProposalFile({ schemaVersion: 2, proposals: [] }).ok).toBe(false);
@@ -136,7 +142,12 @@ describe("proposalToTask", () => {
     expect(proposalToTask(proposal(), { category: "pro" })).toMatchObject({ category: "pro", source: "mail" });
   });
 
-  it("returns null when an edit leaves a field empty or invalid", () => {
+  it("accepts a proposal without description, or whose description was emptied (US-19.6)", () => {
+    expect(proposalToTask(proposal({ description: "" }))).toMatchObject({ description: "", source: "mail" });
+    expect(proposalToTask(proposal(), { description: " " })).toMatchObject({ description: "" });
+  });
+
+  it("returns null when an edit leaves a required field empty or invalid", () => {
     expect(proposalToTask(proposal(), { title: "" })).toBeNull();
     expect(proposalToTask(proposal(), { dueDate: "2026-02-30" })).toBeNull();
   });

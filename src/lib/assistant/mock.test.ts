@@ -7,22 +7,15 @@ import { createMockAssistant } from "./mock";
 const mockAssistant = createMockAssistant(fr.Assistant.questions);
 
 describe("mockAssistant", () => {
-  it("collects title, description and due date one question at a time", async () => {
+  it("asks for the due date only, never for a description (US-19.6)", async () => {
     let turn = await mockAssistant.reply("Appeler le plombier", {});
-    expect(turn.missingFields).toEqual(["description", "dueDate"]);
-    expect(turn.questions).toEqual({ description: fr.Assistant.questions.description, dueDate: fr.Assistant.questions.dueDate });
-
-    turn = await mockAssistant.reply("Fuite sous l'évier", turn.draft);
     expect(turn.missingFields).toEqual(["dueDate"]);
+    expect(turn.questions).toEqual({ dueDate: fr.Assistant.questions.dueDate });
 
     turn = await mockAssistant.reply("2026-11-20", turn.draft);
     expect(turn.missingFields).toEqual([]);
     expect(turn.questions).toEqual({});
-    expect(turn.draft).toEqual({
-      title: "Appeler le plombier",
-      description: "Fuite sous l'évier",
-      dueDate: "2026-11-20",
-    });
+    expect(turn.draft).toEqual({ title: "Appeler le plombier", dueDate: "2026-11-20" });
   });
 
   it("asks again when the date is invalid", async () => {
@@ -32,8 +25,8 @@ describe("mockAssistant", () => {
 
   it("asks its questions in the interface language (D27)", async () => {
     const turn = await createMockAssistant(en.Assistant.questions).reply("Call the plumber", {});
-    expect(turn.questions.description).toBe(en.Assistant.questions.description);
-    expect(turn.questions.description).not.toBe(fr.Assistant.questions.description);
+    expect(turn.questions.dueDate).toBe(en.Assistant.questions.dueDate);
+    expect(turn.questions.dueDate).not.toBe(fr.Assistant.questions.dueDate);
   });
 });
 

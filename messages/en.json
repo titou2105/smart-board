@@ -75,7 +75,7 @@
   },
   "Form": {
     "title": "Title",
-    "description": "Description",
+    "description": "Description (optional)",
     "dueDate": "Due date",
     "save": "Save",
     "saving": "Saving…",
@@ -132,7 +132,6 @@
     "deduced": "Inferred, please check",
     "questions": {
       "title": "What do you need to do, in a few words?",
-      "description": "Can you add a little detail (context, useful notes)?",
       "dueDate": "When is it due?"
     }
   },

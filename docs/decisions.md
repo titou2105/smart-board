@@ -164,3 +164,8 @@
   route efface le jeton mort : son absence suffit à afficher « Gmail n'est pas connecté », sans colonne de plus.
   Pourquoi : un jeton de session expire et ne peut pas servir la nuit. Risque accepté : cette clé contourne les règles RLS ;
   elle reste côté serveur, en Production, sur le seul projet de l'app, et se remplace dans Supabase en cas de doute.
+- 2026-12-25 — Description facultative (US-19.6, D36) : une description absente vaut `""` partout (fichier, cookie, Supabase), jamais
+  `null` ; le format et `schemaVersion` ne changent pas. `REQUIRED_FIELDS` (titre, échéance) dit ce qu'on exige et ce que
+  l'assistant demande, `CARD_FIELDS` ce qu'il peut remplir. La migration 007 passe **avant** la mise en ligne : elle ne fait
+  qu'assouplir une règle, donc l'ancienne version continue de marcher ; l'ordre inverse ferait refuser par Supabase une
+  tâche acceptée par l'app. Pourquoi : aucune tâche à convertir, un seul cas à gérer dans les écrans.

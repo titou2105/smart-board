@@ -11,7 +11,6 @@ export type TaskFieldErrors = Partial<Record<RequiredField, FieldError>>;
 export function validateTaskFields(draft: TaskDraft): TaskFieldErrors {
   const errors: TaskFieldErrors = {};
   if (!draft.title?.trim()) errors.title = "required";
-  if (!draft.description?.trim()) errors.description = "required";
   const dueDate = draft.dueDate?.trim();
   if (!dueDate) errors.dueDate = "required";
   else if (!isIsoDate(dueDate)) errors.dueDate = "invalidDate";

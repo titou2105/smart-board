@@ -145,7 +145,7 @@ function ProposalCard({
         <>
           <div>
             <h3 className="font-medium break-words">{proposal.title}</h3>
-            <p className="mt-1 text-sm break-words text-muted-foreground">{proposal.description}</p>
+            {proposal.description && <p className="mt-1 text-sm break-words text-muted-foreground">{proposal.description}</p>}
             <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1">
               <p className="text-sm">{proposal.dueDate ? `${labels.due} ${proposal.dueLong}` : labels.noDue}</p>
               <label className="flex items-center gap-2 text-sm">

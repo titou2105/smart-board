@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect, useRef, useState } from "react";
 import type { SavedTask, TaskFormState } from "@/app/[locale]/actions";
-import { isTaskCategory, TASK_CATEGORIES, type RequiredField, type TaskCategory } from "@/core/task";
+import { isTaskCategory, TASK_CATEGORIES, type CardField, type RequiredField, type TaskCategory } from "@/core/task";
 import type { FieldError } from "@/core/task-validation";
 import { attempt } from "@/lib/attempt";
 import { cn } from "@/lib/utils";
@@ -30,7 +30,7 @@ export interface AssistantCardHints {
   /** One question per field it could not fill, shown under that field. */
   questions: Partial<Record<RequiredField, string>>;
   /** Fields it filled itself: tagged so the user checks them before saving. */
-  deducedFields: RequiredField[];
+  deducedFields: CardField[];
   /** The due date it understood, written out ("Échéance comprise : vendredi 18 décembre"). */
   dueLabel: string | null;
 }
@@ -83,9 +83,9 @@ export function TaskForm({
   const formRef = useRef<HTMLFormElement>(null);
   const values = state.values ?? initial;
   // Fields still to complete: a field leaves the list as soon as the user types in it.
-  const [toComplete, setToComplete] = useState<ReadonlySet<RequiredField>>(() => new Set(highlight));
+  const [toComplete, setToComplete] = useState<ReadonlySet<CardField>>(() => new Set(highlight));
   // Fields the user has changed: an assistant guess the user corrected is no longer the assistant's (US-6.2).
-  const [changed, setChanged] = useState<ReadonlySet<RequiredField>>(() => new Set());
+  const [changed, setChanged] = useState<ReadonlySet<CardField>>(() => new Set());
 
   // Focus where the user has something to do: the first field to complete, otherwise the title.
   useEffect(() => {
@@ -104,34 +104,34 @@ export function TaskForm({
     formRef.current?.querySelector<HTMLElement>(state.errors ? '[aria-invalid="true"]' : 'button[type="submit"]')?.focus();
   }, [state]);
 
-  function errorOf(field: keyof TaskFormValues) {
-    if (field === "category") return null; // optional, nothing to correct
+  function errorOf(field: CardField) {
+    if (field === "description") return null; // optional, nothing to correct (US-19.6)
     const code = state.errors?.[field];
     return code ? labels.errors[code] : null;
   }
 
   /** True while an assistant-highlighted field is still empty (and has no error, which wins). */
-  const pendingField = (name: RequiredField) => toComplete.has(name) && !errorOf(name);
+  const pendingField = (name: CardField) => toComplete.has(name) && !errorOf(name);
   /** True while a field filled by the assistant still holds its guess (US-6.2). */
-  const deducedField = (name: RequiredField) => !!assistant?.deducedFields.includes(name) && !changed.has(name);
-  const tagOf = (name: RequiredField) =>
+  const deducedField = (name: CardField) => !!assistant?.deducedFields.includes(name) && !changed.has(name);
+  const tagOf = (name: CardField) =>
     pendingField(name) ? labels.toComplete : deducedField(name) && !errorOf(name) ? labels.deduced : undefined;
   /** The assistant's question under a field it could not fill, until the user fills it (D26, US-6.2). */
   const hintOf = (name: RequiredField) => (pendingField(name) ? (assistant?.questions[name] ?? null) : null);
   // The understood date stays under the field only while the date is the assistant's: once corrected, it would be wrong.
   const dueLabel = deducedField("dueDate") ? (assistant?.dueLabel ?? null) : null;
 
-  const describedBy = (name: keyof TaskFormValues) => {
+  const describedBy = (name: RequiredField) => {
     const ids = [];
-    if (name !== "category" && (hintOf(name) || (name === "dueDate" && dueLabel))) ids.push(`task-${name}-hint`);
+    if (hintOf(name) || (name === "dueDate" && dueLabel)) ids.push(`task-${name}-hint`);
     if (errorOf(name)) ids.push(`task-${name}-error`);
     return ids.length > 0 ? ids.join(" ") : undefined;
   };
 
-  const trackInput = (name: RequiredField) => (event: React.FormEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+  const trackInput = (name: CardField) => (event: React.FormEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const value = event.currentTarget.value;
     setChanged((current) => toggle(current, name, value !== (initial[name] ?? "")));
-    if (highlight.includes(name)) setToComplete((current) => toggle(current, name, value.trim() === ""));
+    if ((highlight as CardField[]).includes(name)) setToComplete((current) => toggle(current, name, value.trim() === ""));
   };
 
   return (
@@ -148,16 +148,14 @@ export function TaskForm({
           className={cn(FIELD, pendingField("title") && TO_COMPLETE, errorOf("title") && "border-destructive")}
         />
       </Field>
-      <Field name="description" label={labels.description} error={errorOf("description")} tag={tagOf("description")} hint={hintOf("description")}>
+      <Field name="description" label={labels.description} error={null} tag={tagOf("description")}>
         <textarea
           id="task-description"
           name="description"
           rows={3}
           defaultValue={values.description}
-          aria-invalid={!!errorOf("description")}
-          aria-describedby={describedBy("description")}
           onInput={trackInput("description")}
-          className={cn(FIELD, pendingField("description") && TO_COMPLETE, errorOf("description") && "border-destructive")}
+          className={FIELD}
         />
       </Field>
       <Field name="dueDate" label={labels.dueDate} error={errorOf("dueDate")} tag={tagOf("dueDate")} hint={hintOf("dueDate") ?? dueLabel}>

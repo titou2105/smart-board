@@ -75,7 +75,7 @@
   },
   "Form": {
     "title": "Titre",
-    "description": "Description",
+    "description": "Description (facultatif)",
     "dueDate": "Échéance",
     "save": "Enregistrer",
     "saving": "Enregistrement…",
@@ -132,7 +132,6 @@
     "deduced": "Déduit, à vérifier",
     "questions": {
       "title": "Que dois-tu faire, en quelques mots ?",
-      "description": "Peux-tu préciser un peu (contexte, détails utiles) ?",
       "dueDate": "Pour quand ?"
     }
   },

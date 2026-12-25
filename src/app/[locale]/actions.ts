@@ -165,7 +165,7 @@ export async function askAssistant(sentence: string): Promise<AskAssistantResult
   if (!isAssistantAvailable()) return { ok: false, error: "unavailable" };
 
   const t = await getTranslations("Assistant");
-  const questions = { title: t("questions.title"), description: t("questions.description"), dueDate: t("questions.dueDate") };
+  const questions = { title: t("questions.title"), dueDate: t("questions.dueDate") };
   try {
     const turn = await getTaskAssistant(questions).reply(sentence, {});
     // Written out on the server, in the interface language: the user checks the date Claude understood at a glance.
