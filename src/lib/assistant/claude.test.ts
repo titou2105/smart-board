@@ -12,7 +12,7 @@ import { resolveAssistantProvider } from "./index";
 
 // Saturday 12 December 2026, 10:00 in Paris: "avant vendredi" means Friday 18 December.
 const SATURDAY = () => new Date("2026-12-12T09:00:00Z");
-const QUESTIONS = { title: "Quoi ?", description: "Détails ?", dueDate: "Pour quand ?" };
+const QUESTIONS = { title: "Quoi ?", dueDate: "Pour quand ?" };
 
 /** An answer of the API, as the SDK returns it. Only the fields the assistant reads matter. */
 function answer(text: string, stop_reason: string = "end_turn"): Anthropic.Beta.BetaMessage {
@@ -50,8 +50,8 @@ describe("createClaudeAssistant (US-6.3)", () => {
   it("asks the questions of the fields Claude left empty", async () => {
     const api = fakeApi(answer(JSON.stringify({ title: "Réserver l'hôtel", description: "", dueDate: "" })));
     const turn = await createClaudeAssistant(QUESTIONS, { call: api.call, now: SATURDAY }).reply("réserver l'hôtel", {});
-    expect(turn.missingFields).toEqual(["description", "dueDate"]);
-    expect(turn.questions).toEqual({ description: "Détails ?", dueDate: "Pour quand ?" });
+    expect(turn.missingFields).toEqual(["dueDate"]);
+    expect(turn.questions).toEqual({ dueDate: "Pour quand ?" });
   });
 
   it("tells the tokens used, for the evaluation's cost", async () => {

@@ -1,7 +1,7 @@
 # Smart Board
 
 > **Say it, it's sorted.** A to-do board where you describe a task in one sentence, and an assistant asks
-> for whatever is missing (title, description, due date) before filing a complete card.
+> for whatever is missing (a title, a due date) before filing a complete card.
 
 **[Live demo →](https://smart-board-puce.vercel.app)** · no sign-up, sample data, your changes stay in your browser.
 · **[Product cockpit →](https://titou2105.github.io/smart-board/cockpit/)**
@@ -11,7 +11,7 @@
 ## Why
 
 Quick notes like "call the plumber" or "passport" end up as vague, undated lines that nobody acts on.
-Smart Board refuses incomplete tasks: every card has an actionable title, a short description and a due date.
+Smart Board refuses incomplete tasks: every card has an actionable title and a due date, plus a short description when it helps.
 Instead of a form, an assistant fills the gaps by asking one question at a time.
 
 It is a personal side project, built in short evening sessions, to practise building AI-assisted products end to end.

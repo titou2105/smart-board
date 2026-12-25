@@ -1,4 +1,4 @@
-import { findMissingFields, isIsoDate, REQUIRED_FIELDS, type RequiredField, type TaskDraft } from "./task";
+import { CARD_FIELDS, findMissingFields, isIsoDate, type CardField, type RequiredField, type TaskDraft } from "./task";
 
 /**
  * Contract of the assistant that turns a sentence into a complete card.
@@ -16,7 +16,7 @@ export interface AssistantTurn {
    */
   questions: Partial<Record<RequiredField, string>>;
   /** Fields the assistant filled itself: the user checks them, and can correct them, before saving (US-6.2). */
-  deducedFields: RequiredField[];
+  deducedFields: CardField[];
 }
 
 export interface TaskAssistant {
@@ -33,13 +33,13 @@ export type AssistantQuestions = Record<RequiredField, string>;
 /**
  * Builds the turn shown to the user from a draft: what is still missing, the question for each gap,
  * and what the assistant filled itself. The questions come from messages/, never from the AI,
- * so they are always in the interface language (D27).
+ * so they are always in the interface language (D27). An empty description is neither missing nor deduced (US-19.6).
  */
 export function buildTurn(draft: TaskDraft, questions: AssistantQuestions): AssistantTurn {
   const missingFields = findMissingFields(draft);
   const asked: Partial<Record<RequiredField, string>> = {};
   for (const field of missingFields) asked[field] = questions[field];
-  const deducedFields = REQUIRED_FIELDS.filter((field) => !missingFields.includes(field));
+  const deducedFields = CARD_FIELDS.filter((field) => draft[field]?.trim() && !(missingFields as CardField[]).includes(field));
   return { draft, missingFields, questions: asked, deducedFields };
 }
 
@@ -84,7 +84,7 @@ export function classifyAssistantError(error: unknown): AssistantFailure | "fail
 /**
  * Checks what an AI returned before it reaches the card (US-6.5): it comes from outside, so it is not trusted.
  * - not an object, or a field that is not text: the whole answer is refused (error);
- * - an empty field, a date that is not a real YYYY-MM-DD date: the field is left out, so the user is asked for it;
+ * - an empty field, a date that is not a real YYYY-MM-DD date: the field is left out, so the user is asked for it if required;
  * - unknown keys are ignored; text is trimmed and cut to a sane length.
  */
 export function parseAssistantDraft(raw: unknown): TaskDraft {
@@ -93,7 +93,7 @@ export function parseAssistantDraft(raw: unknown): TaskDraft {
   }
   const source = raw as Record<string, unknown>;
   const draft: TaskDraft = {};
-  for (const field of REQUIRED_FIELDS) {
+  for (const field of CARD_FIELDS) {
     const value = source[field];
     if (value === undefined || value === null) continue;
     if (typeof value !== "string") throw new InvalidAssistantReplyError(`le champ ${field} n'est pas du texte`);

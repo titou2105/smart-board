@@ -6,7 +6,7 @@ create table if not exists public.tasks (
   user_id     uuid not null default auth.uid() references auth.users (id) on delete cascade, -- the account it belongs to
   id          text not null,                    -- e.g. t-20261115-1, numbered within each user's list
   title       text not null check (length(trim(title)) > 0),
-  description text not null check (length(trim(description)) > 0),
+  description text not null default '',           -- optional since US-19.6: '' when there is none
   due_date    date not null,
   status      text not null check (status in ('todo', 'in_progress', 'done')),
   source      text not null check (source in ('claude-code', 'manual', 'mail')),
@@ -37,3 +37,4 @@ grant select, insert, update, delete on public.tasks to authenticated, service_r
 -- Tasks proposed from emails (US-7.5): see supabase/migrations/004-proposals.sql, to run as well.
 -- Gmail connection for the online app (US-7.6): see supabase/migrations/005-gmail-tokens.sql, to run as well.
 -- Daily email scan (US-7.7): see supabase/migrations/006-daily-scan.sql, to run as well.
+-- Optional description of the proposals (US-19.6): see supabase/migrations/007-optional-description.sql, to run as well.

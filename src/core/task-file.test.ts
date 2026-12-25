@@ -31,7 +31,7 @@ describe("validateTaskFile", () => {
   it("explains every problem of an invalid task", () => {
     const result = validateTaskFile({
       schemaVersion: 1,
-      tasks: [{ ...validTask, description: "", dueDate: "vendredi", status: "waiting" }],
+      tasks: [{ ...validTask, description: undefined, dueDate: "vendredi", status: "waiting" }],
     });
     expect(result.ok).toBe(false);
     if (!result.ok) {
@@ -40,6 +40,10 @@ describe("validateTaskFile", () => {
       expect(result.errors.join(" ")).toContain("vendredi");
       expect(result.errors.join(" ")).toContain("status");
     }
+  });
+
+  it("accepts an empty description (US-19.6)", () => {
+    expect(validateTaskFile({ schemaVersion: 1, tasks: [{ ...validTask, description: "" }] }).ok).toBe(true);
   });
 
   it("rejects duplicate ids", () => {
@@ -84,6 +88,16 @@ describe("addTasks", () => {
     if (!result.ok) expect(result.errors[0]).toContain("n°2");
   });
 
+  it("saves an absent or blank description as an empty text (US-19.6)", () => {
+    const inputs = [
+      { title: "Acheter du pain", dueDate: "2026-12-26" },
+      { title: "Rappeler maman", description: "  ", dueDate: "2026-12-26" },
+    ];
+    const result = addTasks(emptyTaskFile(), inputs, new Date("2026-12-25T10:00:00Z"));
+    expect(result.ok && result.added.map((task) => task.description)).toEqual(["", ""]);
+    expect(result.ok && validateTaskFile(result.file).ok).toBe(true);
+  });
+
   it("does not mutate the original file", () => {
     const file = emptyTaskFile();
     addTasks(file, [input], now);
@@ -106,6 +120,11 @@ describe("updateTask", () => {
   it("moves a due date", () => {
     const result = updateTask(file, "t1", { dueDate: "2026-11-20" }, now);
     expect(result.ok && result.file.tasks[0].dueDate).toBe("2026-11-20");
+  });
+
+  it("empties the description, blanks included (US-19.6)", () => {
+    const result = updateTask(file, "t1", { description: "  " }, now);
+    expect(result.ok && result.after.description).toBe("");
   });
 
   it("sets, replaces and removes the category (US-19.3)", () => {

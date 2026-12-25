@@ -39,6 +39,11 @@ describe("parseDetectedTasks", () => {
     ]);
   });
 
+  it("keeps a task without description, not one without title (US-19.6)", () => {
+    const raw = { tasks: [{ mailId: "m1", title: "Payer la facture", description: "" }, { mailId: "m2", title: "", description: "Détail" }] };
+    expect(parseDetectedTasks(raw, mails)).toEqual([{ mailId: "m1", title: "Payer la facture", description: "", dueDate: "" }]);
+  });
+
   it("cuts a text that is too long instead of saving it", () => {
     const [task] = parseDetectedTasks({ tasks: [{ mailId: "m1", title: "x".repeat(500), description: "y".repeat(5000) }] }, mails);
     expect(task.title).toHaveLength(200);

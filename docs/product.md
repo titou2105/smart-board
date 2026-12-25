@@ -54,7 +54,7 @@ app mobile native (Expo).
 - ❌ Fonctions payantes, tant que c'est un side project.
 
 ### Principes produit
-1. **Pas de tâche incomplète** : titre, description et échéance sont obligatoires. L'assistant insiste, poliment.
+1. **Pas de tâche incomplète** : titre et échéance sont obligatoires, l'assistant insiste, poliment. La description est facultative : il ne la demande jamais.
 2. **L'assistant propose, tu valides** : s'il déduit une info (ex. « vendredi » → une date), il la montre avant d'enregistrer.
 3. **Une question à la fois** : jamais un formulaire déguisé.
 4. **Une tâche, ce sont des données ; l'écran n'est qu'une vue** : les regroupements (par statut, par échéance…)
@@ -107,7 +107,7 @@ app mobile native (Expo).
 - Le code passe toujours par une interface `TaskRepository` (fichier / navigateur / Supabase) : changer de stockage ne touche pas les écrans.
 
 ### Un modèle de données simple mais extensible
-- **Aujourd'hui** : titre, description, échéance (obligatoires), statut (`à faire` / `en cours` / `fait`), source, dates de création et de mise à jour.
+- **Aujourd'hui** : titre et échéance (obligatoires), description (facultative), statut (`à faire` / `en cours` / `fait`), source, dates de création et de mise à jour.
 - **Demain** : ajouter un champ (projet, priorité, lien…) = un champ **optionnel** de plus, sans casser les tâches existantes.
 - Le fichier porte un numéro de version (`schemaVersion`) pour faire évoluer le format proprement.
 

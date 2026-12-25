@@ -8,10 +8,9 @@ describe("validateTaskFields", () => {
     expect(hasFieldErrors(errors)).toBe(false);
   });
 
-  it("flags every empty field, blanks included", () => {
+  it("flags every empty required field, blanks included, but not the description (US-19.6)", () => {
     expect(validateTaskFields({ title: "  ", description: "", dueDate: "" })).toEqual({
       title: "required",
-      description: "required",
       dueDate: "required",
     });
   });

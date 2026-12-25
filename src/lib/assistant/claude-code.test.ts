@@ -27,15 +27,15 @@ describe("createClaudeCodeAssistant", () => {
     const { run, calls } = fakeClaude({
       type: "result",
       is_error: false,
-      structured_output: { title: "Appeler le plombier", description: "", dueDate: "2026-12-18" },
+      structured_output: { title: "Appeler le plombier", description: "Fuite sous l'évier", dueDate: "" },
     });
     const turn = await createClaudeCodeAssistant(fr.Assistant.questions, run, SATURDAY).reply("Appeler le plombier avant vendredi", {});
 
     expect(turn).toEqual({
-      draft: { title: "Appeler le plombier", dueDate: "2026-12-18" },
-      missingFields: ["description"],
-      questions: { description: fr.Assistant.questions.description },
-      deducedFields: ["title", "dueDate"],
+      draft: { title: "Appeler le plombier", description: "Fuite sous l'évier" },
+      missingFields: ["dueDate"],
+      questions: { dueDate: fr.Assistant.questions.dueDate },
+      deducedFields: ["title", "description"],
     });
     expect(calls[0].input).toContain("Appeler le plombier avant vendredi");
     expect(calls[0].args.join(" ")).toContain("Saturday 2026-12-12");
