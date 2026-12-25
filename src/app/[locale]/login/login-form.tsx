@@ -1,8 +1,14 @@
 "use client";
 
 import { useActionState } from "react";
+import { attempt } from "@/lib/attempt";
 import { cn } from "@/lib/utils";
 import { requestMagicLink, type LoginState } from "./actions";
+
+/** Without network the call itself rejects: show it as an error, with the address still filled in. */
+function sendLink(state: LoginState, formData: FormData): Promise<LoginState> {
+  return attempt<LoginState, LoginState>(() => requestMagicLink(state, formData), { status: "error", email: String(formData.get("email") ?? "") });
+}
 
 export interface LoginFormLabels {
   email: string;
@@ -22,7 +28,7 @@ const LABEL = "text-xs font-semibold tracking-[.06em] text-muted-foreground uppe
 const BUTTON = "inline-flex min-h-11 items-center justify-center rounded-md px-4 font-semibold disabled:opacity-60";
 
 export function LoginForm({ labels }: { labels: LoginFormLabels }) {
-  const [state, formAction, pending] = useActionState<LoginState, FormData>(requestMagicLink, { status: "idle" });
+  const [state, formAction, pending] = useActionState<LoginState, FormData>(sendLink, { status: "idle" });
 
   const sent = state.status === "sent";
   const message =

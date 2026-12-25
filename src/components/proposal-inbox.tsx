@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { acceptEditedProposal, acceptProposal, rejectProposal } from "@/app/[locale]/actions";
 import { TaskForm, type TaskFormLabels } from "@/components/task-form";
 import { attempt } from "@/lib/attempt";
+import { useRefocus } from "@/lib/use-refocus";
 import { cn } from "@/lib/utils";
 
 /** One proposal, already formatted and translated on the server. */
@@ -82,6 +83,7 @@ function ProposalCard({
   onEdit: (editing: boolean) => void;
 }) {
   const [pending, startTransition] = useTransition();
+  const rememberFocus = useRefocus(pending);
   const [action, setAction] = useState<"accept" | "reject" | null>(null);
   const [error, setError] = useState<string | null>(null);
   const editButtonRef = useRef<HTMLButtonElement>(null);
@@ -93,6 +95,7 @@ function ProposalCard({
   }, [editing]);
 
   function run(kind: "accept" | "reject") {
+    rememberFocus();
     setError(null);
     setAction(kind);
     startTransition(async () => {

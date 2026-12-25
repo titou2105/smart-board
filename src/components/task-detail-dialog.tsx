@@ -8,6 +8,7 @@ import { UrgencyBadge } from "@/components/urgency-badge";
 import type { Urgency } from "@/core/due-groups";
 import type { TaskStatus } from "@/core/task";
 import { attempt } from "@/lib/attempt";
+import { useRefocus } from "@/lib/use-refocus";
 import { cn } from "@/lib/utils";
 
 /** Everything the dialog shows, already formatted and translated on the server. */
@@ -62,6 +63,7 @@ export function TaskDetailDialog({ task, closeHref, labels }: { task: TaskDetail
   const dialogRef = useRef<HTMLDialogElement>(null);
   const router = useRouter();
   const [pending, startTransition] = useTransition();
+  const rememberFocus = useRefocus(pending);
   // "Modifier" swaps the detail for the form (US-2.6); saving or cancelling swaps back.
   const [editing, setEditing] = useState(false);
   const stopEditing = useCallback(() => setEditing(false), []);
@@ -90,6 +92,7 @@ export function TaskDetailDialog({ task, closeHref, labels }: { task: TaskDetail
   const onClose = () => router.replace(closeHref, { scroll: false });
 
   function run(action: () => Promise<{ ok: boolean; demoFull?: boolean }>, onFailure?: () => void) {
+    rememberFocus();
     setError(null);
     startTransition(async () => {
       const result = await attempt(action, { ok: false, demoFull: false });
