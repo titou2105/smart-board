@@ -154,13 +154,15 @@
       "milestone": "LATER",
       "description": "Propositions de l'audit du 25 décembre 2026 : pas de doublon, des échecs expliqués, un relevé visible, le nouveau design.",
       "outcome": "Thomas fait confiance à l'app sans ouvrir les journaux, et peut la montrer à un recruteur.",
-      "doneWhen": "Les quatre situations repérées par l'audit ne se produisent plus, et les captures du README montrent le nouveau design."
+      "doneWhen": "Les quatre situations repérées par l'audit ne se produisent plus, et les captures du README montrent le nouveau design.",
+      "issue": "https://github.com/titou2105/smart-board/issues/112"
     },
     {
       "id": "E18",
       "milestone": "LATER",
       "title": "Mails perso : Yahoo",
-      "description": "Relever aussi ma boîte Yahoo. Sorti du M3 (D33) : dépend de Yahoo (mot de passe d'application indisponible, accès OAuth à obtenir)."
+      "description": "Relever aussi ma boîte Yahoo. Sorti du M3 (D33) : dépend de Yahoo (mot de passe d'application indisponible, accès OAuth à obtenir).",
+      "issue": "https://github.com/titou2105/smart-board/issues/117"
     },
     {
       "id": "E19",
@@ -168,7 +170,8 @@
       "milestone": "LATER",
       "description": "Suite de l'audit fonctionnel et UX du 25 décembre 2026 (docs/audit-fonctionnel-ux.md) : tâches visibles d'abord, actions confirmées, saisie plus légère, démo parlante.",
       "outcome": "Thomas voit ses tâches dès l'ouverture et note une tâche sans friction.",
-      "doneWhen": "Thomas a utilisé Smart Board pour ses vraies tâches pendant 2 semaines d'affilée."
+      "doneWhen": "Thomas a utilisé Smart Board pour ses vraies tâches pendant 2 semaines d'affilée.",
+      "issue": "https://github.com/titou2105/smart-board/issues/118"
     }
   ],
   "stories": [
@@ -799,7 +802,8 @@
         "Étant donné une tâche créée mais une proposition restée dans la boîte (panne au milieu), quand je l'accepte à nouveau, alors aucune seconde tâche n'est créée et la proposition disparaît.",
         "Les deux cas sont couverts par un test automatique."
       ],
-      "note": "Proposition de l'audit, à valider par Thomas. Aujourd'hui, la tâche est ajoutée puis la proposition retirée, en deux étapes séparées. Peut demander une migration Supabase (contrainte d'unicité), à lancer par Thomas."
+      "note": "Proposition de l'audit, à valider par Thomas. Aujourd'hui, la tâche est ajoutée puis la proposition retirée, en deux étapes séparées. Peut demander une migration Supabase (contrainte d'unicité), à lancer par Thomas.",
+      "issue": "https://github.com/titou2105/smart-board/issues/113"
     },
     {
       "id": "US-17.2",
@@ -813,7 +817,8 @@
         "Une erreur inattendue affiche un message et un bouton « Réessayer », sans détail technique.",
         "Sans réseau, « Se déconnecter » affiche un message au lieu de la page d'erreur par défaut."
       ],
-      "note": "Proposition de l'audit, à valider par Thomas. Aujourd'hui, ce sont les pages par défaut de Next.js, en anglais."
+      "note": "Proposition de l'audit, à valider par Thomas. Aujourd'hui, ce sont les pages par défaut de Next.js, en anglais.",
+      "issue": "https://github.com/titou2105/smart-board/issues/114"
     },
     {
       "id": "US-17.3",
@@ -827,7 +832,8 @@
         "Si le dernier relevé réussi date de plus de 36 heures, un avertissement le dit.",
         "Seuls la date et des nombres sont enregistrés, jamais un contenu de mail."
       ],
-      "note": "Proposition de l'audit, à valider par Thomas. La déconnexion de Gmail est déjà signalée (US-7.6), pas un relevé qui échoue ou ne part pas. Demande une migration Supabase, à lancer par Thomas."
+      "note": "Proposition de l'audit, à valider par Thomas. La déconnexion de Gmail est déjà signalée (US-7.6), pas un relevé qui échoue ou ne part pas. Demande une migration Supabase, à lancer par Thomas.",
+      "issue": "https://github.com/titou2105/smart-board/issues/115"
     },
     {
       "id": "US-17.4",
@@ -842,7 +848,8 @@
         "Les textes gardent un contraste d'au moins 4,5:1.",
         "Les captures du README montrent le nouveau design."
       ],
-      "note": "Proposition de l'audit, à valider par Thomas. L'app utilise encore « Calme & précis », remplacé le 2026-11-18 dans le harnais. Choix visuel : à regarder avec Thomas."
+      "note": "Proposition de l'audit, à valider par Thomas. L'app utilise encore « Calme & précis », remplacé le 2026-11-18 dans le harnais. Choix visuel : à regarder avec Thomas.",
+      "issue": "https://github.com/titou2105/smart-board/issues/116"
     },
     {
       "id": "US-19.1",
@@ -861,7 +868,8 @@
         "Sans assistant (LLM_PROVIDER=none), le champ d'ajout est remplacé par un bouton qui ouvre le formulaire.",
         "Vérifié en français et en anglais, en clair et en sombre, à 375 px et sur ordinateur."
       ],
-      "note": "Issue de l'audit fonctionnel et UX du 2026-12-25. Direction A (D35), maquette : docs/design/atelier-accueil.html. À faire après l'US-17.4."
+      "note": "Issue de l'audit fonctionnel et UX du 2026-12-25. Direction A (D35), maquette : docs/design/atelier-accueil.html. À faire après l'US-17.4.",
+      "issue": "https://github.com/titou2105/smart-board/issues/119"
     },
     {
       "id": "US-19.2",
@@ -876,7 +884,8 @@
         "Quand la tâche ajoutée ou acceptée est masquée par le filtre, le message le dit et permet de la voir.",
         "« Demain » n'est pas proposé quand il avancerait l'échéance."
       ],
-      "note": "Issue de l'audit fonctionnel et UX du 2026-12-25. Constats 3, 4 et 7."
+      "note": "Issue de l'audit fonctionnel et UX du 2026-12-25. Constats 3, 4 et 7.",
+      "issue": "https://github.com/titou2105/smart-board/issues/120"
     },
     {
       "id": "US-19.3",
@@ -890,7 +899,8 @@
         "Elle est modifiable en acceptant ou en modifiant une proposition, et enregistrée avec la tâche.",
         "Pour une proposition sans date, le bouton annonce qu'il faut choisir une date et le champ est mis en évidence."
       ],
-      "note": "Issue de l'audit fonctionnel et UX du 2026-12-25. Constats 5 et 6."
+      "note": "Issue de l'audit fonctionnel et UX du 2026-12-25. Constats 5 et 6.",
+      "issue": "https://github.com/titou2105/smart-board/issues/121"
     },
     {
       "id": "US-19.4",
@@ -905,7 +915,8 @@
         "Une phrase sans date laisse l'échéance vide et pose la question.",
         "Ces cas sont couverts par des tests, sans appel à une API payante."
       ],
-      "note": "Issue de l'audit fonctionnel et UX du 2026-12-25. Constat 2. Concerne l'assistant fictif seulement."
+      "note": "Issue de l'audit fonctionnel et UX du 2026-12-25. Constat 2. Concerne l'assistant fictif seulement.",
+      "issue": "https://github.com/titou2105/smart-board/issues/122"
     },
     {
       "id": "US-19.5",
@@ -922,7 +933,8 @@
         "Dans la liste, le badge « En retard » ou « Aujourd'hui » n'est plus répété sous le groupe du même nom (remplace ce point de l'US-4.2 ; le détail garde le badge), et le bilan n'affiche plus « 0 / 0 ».",
         "Dans la démo, la date du mail fictif du dentiste est cohérente avec son texte, quel que soit le jour."
       ],
-      "note": "Issue de l'audit fonctionnel et UX du 2026-12-25. Section Contenu et constats mineurs."
+      "note": "Issue de l'audit fonctionnel et UX du 2026-12-25. Section Contenu et constats mineurs.",
+      "issue": "https://github.com/titou2105/smart-board/issues/123"
     },
     {
       "id": "US-19.6",
@@ -937,7 +949,8 @@
         "Les tâches existantes restent lisibles, en fichier local comme dans Supabase.",
         "docs/product.md (principes et modèle de données) est à jour."
       ],
-      "note": "Issue de l'audit fonctionnel et UX du 2026-12-25. D36. Demande une migration Supabase (les tables des tâches et des propositions refusent une description vide), à lancer par Thomas."
+      "note": "Issue de l'audit fonctionnel et UX du 2026-12-25. D36. Demande une migration Supabase (les tables des tâches et des propositions refusent une description vide), à lancer par Thomas.",
+      "issue": "https://github.com/titou2105/smart-board/issues/124"
     }
   ],
   "decisions": [
