@@ -5,9 +5,9 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { classifyAssistantError, type AssistantFailure, type AssistantTurn } from "@/core/assistant";
-import { addDays, APP_TIME_ZONE, todayIn } from "@/core/due-groups";
+import { addDays, APP_TIME_ZONE, canPostponeToTomorrow, todayIn } from "@/core/due-groups";
 import { proposalToTask } from "@/core/proposal";
-import { isTaskCategory, TASK_STATUSES, type TaskDraft, type TaskSource, type TaskStatus } from "@/core/task";
+import { isIsoDate, isTaskCategory, TASK_STATUSES, type TaskDraft, type TaskSource, type TaskStatus } from "@/core/task";
 import type { TaskChanges } from "@/core/task-file";
 import { hasFieldErrors, validateTaskFields, type TaskFieldErrors } from "@/core/task-validation";
 import { getTaskAssistant, isAssistantAvailable, isRealAssistant } from "@/lib/assistant";
@@ -30,6 +30,12 @@ import { DemoFullError } from "@/lib/tasks/demo-repository";
 interface ActionResult {
   ok: boolean;
   demoFull?: boolean;
+}
+
+/** What the confirmation message needs to know about the task just added (US-19.2). */
+export interface SavedTask {
+  id: string;
+  category?: string;
 }
 
 async function applyChange(id: string, changes: TaskChanges): Promise<ActionResult> {
@@ -57,7 +63,7 @@ export async function setTaskDone(id: string, done: boolean): Promise<ActionResu
   return applyChange(id, { status: done ? "done" : "todo" });
 }
 
-/** "Commencer", "Marquer comme faite", "Rouvrir" from the task detail (US-2.3). */
+/** "Commencer", "Marquer comme faite", "Rouvrir" from the task detail (US-2.3), and "Annuler" after them (US-19.2). */
 export async function setTaskStatus(id: string, status: TaskStatus): Promise<ActionResult> {
   if (!TASK_STATUSES.includes(status)) return { ok: false };
   return applyChange(id, { status });
@@ -71,6 +77,8 @@ export interface TaskFormState {
   values?: { title: string; description: string; dueDate: string; category?: string };
   /** Changes on each successful save, so the form knows it can switch back to the detail. */
   savedAt?: number;
+  /** The task just added, for the confirmation message (US-19.2). */
+  task?: SavedTask;
   /** The online demo has no room left (US-3.2): the form suggests resetting it. */
   demoFull?: boolean;
 }
@@ -121,13 +129,15 @@ async function addTask(formData: FormData, source: TaskSource): Promise<TaskForm
   if (hasFieldErrors(errors)) return { status: "error", errors, values };
   if (values.category && !isTaskCategory(values.category)) return { status: "error", values };
 
+  let task: SavedTask;
   try {
-    await getTaskRepository().add({ ...values, category: values.category || undefined, source });
+    const { id, category } = await getTaskRepository().add({ ...values, category: values.category || undefined, source });
+    task = { id, category };
   } catch (error) {
     return { status: "error", values, demoFull: error instanceof DemoFullError };
   }
   refresh();
-  return { status: "saved", savedAt: Date.now() };
+  return { status: "saved", savedAt: Date.now(), task };
 }
 
 /** Longest sentence sent to the assistant: one sentence, not a whole email. */
@@ -187,18 +197,22 @@ export async function deleteTask(id: string): Promise<{ ok: boolean }> {
   return { ok: true };
 }
 
+type AcceptResult = { ok: true; task: SavedTask } | { ok: false; demoFull?: boolean };
+
 /**
  * Accepts a proposal from the inbox (US-7.1): adds the task (source "mail"), then removes the proposal.
  * The proposal is read again here, by its id: the browser never sends the proposed values themselves.
  */
-async function acceptWith(id: string, edits: TaskDraft): Promise<{ ok: boolean; demoFull?: boolean }> {
+async function acceptWith(id: string, edits: TaskDraft): Promise<AcceptResult> {
   if (typeof id !== "string" || !id.trim()) return { ok: false };
   const proposals = getProposalRepository();
+  let task: SavedTask;
   try {
     const proposal = (await proposals.list()).find((candidate) => candidate.id === id);
     const input = proposal && proposalToTask(proposal, edits);
     if (!input) return { ok: false };
-    await getTaskRepository().add(input);
+    const { id: taskId, category } = await getTaskRepository().add(input);
+    task = { id: taskId, category };
   } catch (error) {
     return { ok: false, demoFull: error instanceof DemoFullError };
   }
@@ -209,11 +223,11 @@ async function acceptWith(id: string, edits: TaskDraft): Promise<{ ok: boolean; 
     console.error("[inbox]", error instanceof Error ? error.message : error);
   }
   refresh();
-  return { ok: true };
+  return { ok: true, task };
 }
 
 /** "Accepter" on a proposal, as proposed (US-7.1). */
-export async function acceptProposal(id: string): Promise<{ ok: boolean; demoFull?: boolean }> {
+export async function acceptProposal(id: string): Promise<AcceptResult> {
   return acceptWith(id, {});
 }
 
@@ -228,16 +242,25 @@ export async function acceptEditedProposal(id: string, _previous: TaskFormState,
   if (hasFieldErrors(errors)) return { status: "error", errors, values };
 
   const result = await acceptWith(id, values);
-  return result.ok ? { status: "saved", savedAt: Date.now() } : { status: "error", values, demoFull: result.demoFull };
+  return result.ok ? { status: "saved", savedAt: Date.now(), task: result.task } : { status: "error", values, demoFull: result.demoFull };
 }
 
 /** "Rejeter" (US-7.1): the proposal leaves the inbox, nothing enters the list. */
 export async function rejectProposal(id: string): Promise<{ ok: boolean }> {
+  return changeInbox(id, "remove");
+}
+
+/** "Annuler" after a rejection (US-19.2): the proposal waits in the inbox again. */
+export async function restoreProposal(id: string): Promise<{ ok: boolean }> {
+  return changeInbox(id, "restore");
+}
+
+async function changeInbox(id: string, change: "remove" | "restore"): Promise<{ ok: boolean }> {
   if (typeof id !== "string" || !id.trim()) return { ok: false };
   // Accepting is guarded by the tasks' own login (US-5.2); rejecting touches no task, so it checks the session itself.
   if (authRequired(process.env.DATA_PROVIDER) && !(await readAccessToken())) return { ok: false };
   try {
-    await getProposalRepository().remove(id);
+    await getProposalRepository()[change](id);
   } catch {
     return { ok: false };
   }
@@ -277,9 +300,26 @@ export async function scanMails(): Promise<ScanMailsResult> {
   }
 }
 
-/** "Demain": moves the due date to tomorrow, in Paris time (US-2.3). */
+/** "Demain": moves the due date to tomorrow, in Paris time (US-2.3). Refused when that would bring it closer (US-19.2). */
 export async function postponeToTomorrow(id: string): Promise<ActionResult> {
-  return applyChange(id, { dueDate: addDays(todayIn(APP_TIME_ZONE), 1) });
+  const today = todayIn(APP_TIME_ZONE);
+  try {
+    // The button is hidden in that case; checked again here, as the page may have been open since yesterday.
+    const task = (await getTaskRepository().list()).find((candidate) => candidate.id === id);
+    if (!task || !canPostponeToTomorrow(task, today)) {
+      refresh(); // the page is out of date: show the task as it is now, without the button
+      return { ok: false };
+    }
+  } catch {
+    return { ok: false };
+  }
+  return applyChange(id, { dueDate: addDays(today, 1) });
+}
+
+/** "Annuler" after "Demain" (US-19.2): back to the due date the task had. */
+export async function restoreDueDate(id: string, dueDate: string): Promise<ActionResult> {
+  if (typeof dueDate !== "string" || !isIsoDate(dueDate)) return { ok: false };
+  return applyChange(id, { dueDate });
 }
 
 /** "Se déconnecter" (US-5.2): ends the session on Supabase's side, forgets the cookies, back to the login page. */

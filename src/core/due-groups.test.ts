@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addDays, groupByDueDate, todayIn, urgencyOf } from "./due-groups";
+import { addDays, canPostponeToTomorrow, groupByDueDate, todayIn, urgencyOf } from "./due-groups";
 import type { Task } from "./task";
 
 function task(id: string, dueDate: string, status: Task["status"] = "todo"): Task {
@@ -16,6 +16,17 @@ function task(id: string, dueDate: string, status: Task["status"] = "todo"): Tas
 }
 
 const ids = (tasks: Task[]) => tasks.map((t) => t.id);
+
+describe("canPostponeToTomorrow (US-19.2)", () => {
+  it("only offers it when it delays an unfinished task", () => {
+    const today = "2026-11-15";
+    expect(canPostponeToTomorrow(task("late", "2026-11-10"), today)).toBe(true);
+    expect(canPostponeToTomorrow(task("now", "2026-11-15", "in_progress"), today)).toBe(true);
+    expect(canPostponeToTomorrow(task("tomorrow", "2026-11-16"), today)).toBe(false);
+    expect(canPostponeToTomorrow(task("later", "2026-11-20"), today)).toBe(false);
+    expect(canPostponeToTomorrow(task("done", "2026-11-10", "done"), today)).toBe(false);
+  });
+});
 
 describe("groupByDueDate", () => {
   const today = "2026-11-15";

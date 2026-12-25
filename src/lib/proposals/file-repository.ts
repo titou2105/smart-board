@@ -4,6 +4,7 @@ import {
   addProposals,
   emptyProposalFile,
   removeProposal,
+  restoreProposal,
   sortProposals,
   validateProposalFile,
   type ProposalFile,
@@ -43,6 +44,11 @@ export function createFileProposalRepository(path: string): ProposalRepository {
     async remove(id) {
       const result = removeProposal(await load(), id);
       if (!result.ok) throw new TaskSourceError("La proposition n'a pas été retirée.", result.errors);
+      await saveProposalFile(path, result.file);
+    },
+    async restore(id) {
+      const result = restoreProposal(await load(), id);
+      if (!result.ok) throw new TaskSourceError("La proposition n'a pas été remise en attente.", result.errors);
       await saveProposalFile(path, result.file);
     },
     async add(proposals, scannedMailIds = []) {

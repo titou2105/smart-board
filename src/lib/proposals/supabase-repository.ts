@@ -97,6 +97,17 @@ export function createSupabaseProposalRepository(config: SupabaseConfig, fetchFn
       }
     },
 
+    async restore(id) {
+      const response = await proposals.call(
+        `?id=eq.${encodeURIComponent(id)}&handled_at=not.is.null${proposals.ownerFilter}&select=id`,
+        { method: "PATCH", body: JSON.stringify({ handled_at: null }) },
+        "return=representation",
+      );
+      if (((await response.json()) as unknown[]).length === 0) {
+        throw new TaskSourceError("La proposition n'a pas été remise en attente.", [`Aucune proposition récente avec l'id « ${id} ».`]);
+      }
+    },
+
     async add(list, scannedMailIds = []) {
       let added = 0;
       if (list.length > 0) {

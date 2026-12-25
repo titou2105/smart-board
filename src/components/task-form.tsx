@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState } from "react";
-import type { TaskFormState } from "@/app/[locale]/actions";
+import type { SavedTask, TaskFormState } from "@/app/[locale]/actions";
 import { TASK_CATEGORIES, type RequiredField, type TaskCategory } from "@/core/task";
 import type { FieldError } from "@/core/task-validation";
 import { attempt } from "@/lib/attempt";
@@ -73,7 +73,8 @@ export function TaskForm({
   initial: TaskFormValues;
   labels: TaskFormLabels;
   onCancel: () => void;
-  onSaved: () => void;
+  /** Receives the new task when the form added one (US-19.2). */
+  onSaved: (task?: SavedTask) => void;
   /** Fields the assistant left empty (US-6.1, D26): shown until the user fills them. */
   highlight?: RequiredField[];
   /** What the assistant understood and asks (US-6.2): its questions under the fields, its guesses tagged. */
@@ -95,8 +96,8 @@ export function TaskForm({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useEffect(() => {
-    if (state.status === "saved") onSaved();
-  }, [state.status, state.savedAt, onSaved]);
+    if (state.status === "saved") onSaved(state.task);
+  }, [state.status, state.savedAt, state.task, onSaved]);
   // After a refused save, go to the first field to correct: screen readers then read its error message.
   useEffect(() => {
     if (state.status !== "error") return;

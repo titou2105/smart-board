@@ -2,7 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
-import { deleteTask, postponeToTomorrow, setTaskStatus, updateTaskFields } from "@/app/[locale]/actions";
+import { deleteTask, postponeToTomorrow, restoreDueDate, setTaskStatus, updateTaskFields } from "@/app/[locale]/actions";
+import { STATUS_NOTICE, useNotice, type Notice } from "@/components/notice";
 import { TaskForm, type TaskFormLabels } from "@/components/task-form";
 import { UrgencyBadge } from "@/components/urgency-badge";
 import type { Urgency } from "@/core/due-groups";
@@ -21,6 +22,8 @@ export interface TaskDetailView {
   status: TaskStatus;
   dueLong: string;
   urgency: Urgency | null;
+  /** "Demain" is only offered when it delays the task (US-19.2). */
+  canPostpone: boolean;
   statusLabel: string;
   originLabel: string;
   categoryLabel: string | null;
@@ -64,6 +67,7 @@ export function TaskDetailDialog({ task, closeHref, labels }: { task: TaskDetail
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const rememberFocus = useRefocus(pending);
+  const notify = useNotice();
   // "Modifier" swaps the detail for the form (US-2.6); saving or cancelling swaps back.
   const [editing, setEditing] = useState(false);
   const stopEditing = useCallback(() => setEditing(false), []);
@@ -91,15 +95,22 @@ export function TaskDetailDialog({ task, closeHref, labels }: { task: TaskDetail
   // Closing (Escape, ✕, click outside, or after an action) removes ?task= from the URL.
   const onClose = () => router.replace(closeHref, { scroll: false });
 
-  function run(action: () => Promise<{ ok: boolean; demoFull?: boolean }>, onFailure?: () => void) {
+  function run(action: () => Promise<{ ok: boolean; demoFull?: boolean }>, { notice, onFailure }: { notice?: Notice; onFailure?: () => void }) {
     rememberFocus();
     setError(null);
     startTransition(async () => {
       const result = await attempt(action, { ok: false, demoFull: false });
-      if (result.ok) dialogRef.current?.close();
-      else if (onFailure) onFailure();
+      if (result.ok) {
+        dialogRef.current?.close(); // first: the message cannot be read behind an open dialog
+        if (notice) notify(notice);
+      } else if (onFailure) onFailure();
       else setError(result.demoFull ? labels.form.demoFull : labels.form.saveFailed);
     });
+  }
+
+  /** "Commencer", "Marquer comme faite", "Rouvrir": the message can put the previous status back (US-19.2). */
+  function changeStatus(status: TaskStatus) {
+    run(() => setTaskStatus(task.id, status), { notice: { kind: STATUS_NOTICE[status], undo: () => setTaskStatus(task.id, task.status) } });
   }
 
   return (
@@ -173,21 +184,26 @@ export function TaskDetailDialog({ task, closeHref, labels }: { task: TaskDetail
         {/* One primary action (design system), the others secondary. */}
         <div className="flex flex-wrap gap-2 pt-2">
           {task.status === "done" ? (
-            <button type="button" disabled={pending} onClick={() => run(() => setTaskStatus(task.id, "todo"))} className={cn(BUTTON, "bg-primary text-primary-foreground")}>
+            <button type="button" disabled={pending} onClick={() => changeStatus("todo")} className={cn(BUTTON, "bg-primary text-primary-foreground")}>
               {labels.reopen}
             </button>
           ) : (
-            <button type="button" disabled={pending} onClick={() => run(() => setTaskStatus(task.id, "done"))} className={cn(BUTTON, "bg-primary text-primary-foreground")}>
+            <button type="button" disabled={pending} onClick={() => changeStatus("done")} className={cn(BUTTON, "bg-primary text-primary-foreground")}>
               {labels.markDone}
             </button>
           )}
           {task.status === "todo" && (
-            <button type="button" disabled={pending} onClick={() => run(() => setTaskStatus(task.id, "in_progress"))} className={cn(BUTTON, "bg-secondary")}>
+            <button type="button" disabled={pending} onClick={() => changeStatus("in_progress")} className={cn(BUTTON, "bg-secondary")}>
               {labels.start}
             </button>
           )}
-          {task.status !== "done" && (
-            <button type="button" disabled={pending} onClick={() => run(() => postponeToTomorrow(task.id))} className={cn(BUTTON, "bg-secondary")}>
+          {task.canPostpone && (
+            <button
+              type="button"
+              disabled={pending}
+              onClick={() => run(() => postponeToTomorrow(task.id), { notice: { kind: "postponed", undo: () => restoreDueDate(task.id, task.dueDate) } })}
+              className={cn(BUTTON, "bg-secondary")}
+            >
               {labels.tomorrow}
             </button>
           )}
@@ -210,7 +226,7 @@ export function TaskDetailDialog({ task, closeHref, labels }: { task: TaskDetail
               <button
                 type="button"
                 disabled={pending}
-                onClick={() => run(() => deleteTask(task.id), () => setDeleteFailed(true))}
+                onClick={() => run(() => deleteTask(task.id), { onFailure: () => setDeleteFailed(true) })}
                 className={cn(BUTTON, "bg-destructive text-destructive-foreground")}
               >
                 {labels.delete}

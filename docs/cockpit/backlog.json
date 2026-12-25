@@ -876,7 +876,7 @@
       "epic": "E19",
       "title": "Savoir que mon action a marché, et pouvoir l'annuler",
       "size": "M",
-      "status": "todo",
+      "status": "done",
       "story": "En tant que Thomas, je veux une confirmation après chaque action et un moyen de revenir en arrière, afin de faire confiance à l'app.",
       "criteria": [
         "Ajouter, accepter, rejeter, terminer et reporter affichent un message court, annoncé aux lecteurs d'écran.",
@@ -884,8 +884,9 @@
         "Quand la tâche ajoutée ou acceptée est masquée par le filtre, le message le dit et permet de la voir.",
         "« Demain » n'est pas proposé quand il avancerait l'échéance."
       ],
-      "note": "Issue de l'audit fonctionnel et UX du 2026-12-25. Constats 3, 4 et 7.",
-      "issue": "https://github.com/titou2105/smart-board/issues/120"
+      "note": "Issue de l'audit fonctionnel et UX du 2026-12-25. Constats 3, 4 et 7. Limite connue : annuler « Rouvrir » sur une ancienne tâche la compte dans « faites cette semaine » (la date de fin est celle de la dernière modification).",
+      "issue": "https://github.com/titou2105/smart-board/issues/120",
+      "doneAt": "2026-12-25"
     },
     {
       "id": "US-19.3",

@@ -44,7 +44,15 @@ export function urgencyOf(task: Pick<Task, "status" | "dueDate">, today: string)
   return null;
 }
 
-const byDueDate =(a: Task, b: Task) => a.dueDate.localeCompare(b.dueDate) || a.createdAt.localeCompare(b.createdAt);
+/**
+ * "Demain" only makes sense when it delays the task (US-19.2): late or due today, not finished.
+ * A task due later would be moved closer, not postponed.
+ */
+export function canPostponeToTomorrow(task: Pick<Task, "status" | "dueDate">, today: string): boolean {
+  return urgencyOf(task, today) !== null;
+}
+
+const byDueDate = (a: Task, b: Task) => a.dueDate.localeCompare(b.dueDate) || a.createdAt.localeCompare(b.createdAt);
 
 /** Splits tasks into urgency groups (each sorted by due date); finished tasks go apart in "done". */
 export function groupByDueDate(tasks: Task[], today: string): GroupedTasks {

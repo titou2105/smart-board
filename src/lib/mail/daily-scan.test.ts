@@ -19,6 +19,7 @@ function fakeParts(overrides: Partial<DailyScanParts> = {}) {
     proposals: {
       list: async () => saved,
       remove: async () => {},
+      restore: async () => {},
       add: async (proposals: TaskProposal[], ids: string[] = []) => {
         saved.push(...proposals);
         scanned.push(...ids);

@@ -38,6 +38,8 @@ export interface ProposalRepository {
   list(): Promise<TaskProposal[]>;
   /** Removes one proposal (accepted or rejected). Throws a TaskSourceError if the id is unknown. */
   remove(id: string): Promise<void>;
+  /** Undoes a recent `remove` (US-19.2): the proposal waits again. Throws a TaskSourceError if it cannot be found. */
+  restore(id: string): Promise<void>;
   /**
    * Adds new proposals (US-7.2), already checked by buildProposalsFromMails. A proposal whose id is already
    * waiting is skipped. Returns how many were added. Throws a TaskSourceError where proposals cannot be saved (demo).
@@ -64,10 +66,15 @@ export interface ProposalFile {
    * is not sent to the assistant again at each scan. Optional, so older files stay valid. Only the most recent are kept.
    */
   scannedMailIds?: string[];
+  /** The last proposals accepted or rejected, kept whole so "Annuler" can bring one back (US-19.2). Optional too. */
+  recentlyHandled?: TaskProposal[];
 }
 
 /** How many handled (or scanned) ids the file remembers: far more than the 20 emails read at each scan. */
 export const MAX_HANDLED_IDS = 500;
+
+/** How many handled proposals stay in the file for "Annuler": it is only offered for a few seconds. */
+export const MAX_RECENTLY_HANDLED = 10;
 
 export type ProposalFileResult = { ok: true; file: ProposalFile } | { ok: false; errors: string[] };
 
@@ -142,6 +149,15 @@ export function validateProposalFile(data: unknown): ProposalFileResult {
 
   const seenIds = new Set<string>();
   const errors = data.proposals.flatMap((proposal, index) => validateProposal(proposal, index, seenIds));
+  if (data.recentlyHandled !== undefined) {
+    if (!Array.isArray(data.recentlyHandled)) return { ok: false, errors: ["« recentlyHandled » doit être une liste."] };
+    // Checked like the others (a restored one goes back on screen), sharing the ids: none is both waiting and handled.
+    errors.push(
+      ...data.recentlyHandled.flatMap((proposal, index) =>
+        validateProposal(proposal, index, seenIds).map((error) => `recentlyHandled, ${error}`),
+      ),
+    );
+  }
   return errors.length > 0 ? { ok: false, errors } : { ok: true, file: data as unknown as ProposalFile };
 }
 
@@ -149,15 +165,33 @@ export function emptyProposalFile(): ProposalFile {
   return { schemaVersion: CURRENT_PROPOSAL_SCHEMA_VERSION, proposals: [] };
 }
 
-export type RemoveProposalResult = { ok: true; file: ProposalFile } | { ok: false; errors: string[] };
+export type HandleProposalResult = { ok: true; file: ProposalFile } | { ok: false; errors: string[] };
 
 /** Removes one proposal and remembers it was handled, without mutating the file. */
-export function removeProposal(file: ProposalFile, id: string): RemoveProposalResult {
-  if (!file.proposals.some((proposal) => proposal.id === id)) {
+export function removeProposal(file: ProposalFile, id: string): HandleProposalResult {
+  const removed = file.proposals.find((proposal) => proposal.id === id);
+  if (!removed) {
     return { ok: false, errors: [`Aucune proposition avec l'id « ${id} ».`] };
   }
   const handledIds = [...(file.handledIds ?? []).filter((handled) => handled !== id), id].slice(-MAX_HANDLED_IDS);
-  return { ok: true, file: { ...file, proposals: file.proposals.filter((proposal) => proposal.id !== id), handledIds } };
+  const recentlyHandled = [...(file.recentlyHandled ?? []), removed].slice(-MAX_RECENTLY_HANDLED);
+  const proposals = file.proposals.filter((proposal) => proposal.id !== id);
+  return { ok: true, file: { ...file, proposals, handledIds, recentlyHandled } };
+}
+
+/** Puts a recently handled proposal back in the inbox (US-19.2), without mutating the file. */
+export function restoreProposal(file: ProposalFile, id: string): HandleProposalResult {
+  const restored = file.recentlyHandled?.find((proposal) => proposal.id === id);
+  if (!restored) return { ok: false, errors: [`Aucune proposition récente avec l'id « ${id} ».`] };
+  return {
+    ok: true,
+    file: {
+      ...file,
+      proposals: [...file.proposals, restored],
+      handledIds: (file.handledIds ?? []).filter((handled) => handled !== id),
+      recentlyHandled: file.recentlyHandled?.filter((proposal) => proposal.id !== id),
+    },
+  };
 }
 
 /**

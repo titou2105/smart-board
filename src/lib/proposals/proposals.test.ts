@@ -52,6 +52,16 @@ describe("createFileProposalRepository", () => {
     await expect(repository.remove("mail-m03")).rejects.toBeInstanceOf(TaskSourceError);
   });
 
+  it("puts a rejected proposal back, exactly as it was (US-19.2)", async () => {
+    const repository = createFileProposalRepository(join(dir, "restored.json"));
+    await repository.add(samples());
+    const before = await repository.list();
+    await repository.remove("mail-m03");
+    await repository.restore("mail-m03");
+    expect(await repository.list()).toEqual(before);
+    await expect(repository.restore("mail-m03")).rejects.toBeInstanceOf(TaskSourceError);
+  });
+
   it("adds new proposals once, and refuses to write a broken one (US-7.2)", async () => {
     const path = join(dir, "added.json");
     const repository = createFileProposalRepository(path);
@@ -113,6 +123,15 @@ describe("createDemoProposalRepository", () => {
     expect((await repository.list()).map((p) => p.id)).toEqual(["mail-m08", "mail-m06", "mail-m03"]);
     await expect(repository.remove("mail-m01")).rejects.toBeInstanceOf(TaskSourceError);
     await expect(repository.add(samples())).rejects.toBeInstanceOf(TaskSourceError);
+  });
+
+  it("puts a rejected proposal back (US-19.2)", async () => {
+    const jar = fakeJar("mail-m01,mail-m04");
+    const repository = createDemoProposalRepository(jar, async () => samples());
+    await repository.restore("mail-m01");
+    expect(jar.value).toBe("mail-m04");
+    expect((await repository.list()).map((p) => p.id)).toContain("mail-m01");
+    await expect(repository.restore("mail-m01")).rejects.toBeInstanceOf(TaskSourceError);
   });
 
   it("ignores a damaged or edited cookie", () => {

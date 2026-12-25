@@ -60,6 +60,17 @@ describe("createSupabaseProposalRepository (US-7.5)", () => {
     await expect(repository.remove("mail-m03")).rejects.toBeInstanceOf(TaskSourceError);
   });
 
+  it("puts a rejected proposal back in the inbox, and refuses one still waiting (US-19.2)", async () => {
+    const fetchFn = fakeFetch([{ id: "mail-m03" }], []);
+    const repository = userRepository(fetchFn);
+    await repository.restore("mail-m03");
+    const { url, init, body } = call(fetchFn, 0);
+    expect(init.method).toBe("PATCH");
+    expect(url).toContain("id=eq.mail-m03&handled_at=not.is.null");
+    expect(body).toEqual({ handled_at: null });
+    await expect(repository.restore("mail-m03")).rejects.toBeInstanceOf(TaskSourceError);
+  });
+
   it("adds only the new proposals, then remembers the emails analysed", async () => {
     const fetchFn = fakeFetch([{ id: "mail-m01" }, { id: "mail-m03" }], []);
     const added = await userRepository(fetchFn).add(samples(), ["m01", "m02", "m01"]);

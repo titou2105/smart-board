@@ -16,7 +16,8 @@ export default async function HomePage({ params, searchParams }: PageProps<"/[lo
     <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-4 pt-[calc(2rem+env(safe-area-inset-top))] pb-28 sm:pb-8">
       <header className="flex items-start justify-between gap-4">
         <div className="flex flex-col gap-1">
-          <h1 className="text-2xl font-semibold">{t("title")}</h1>
+          {/* tabIndex: takes the focus back when a message closes (US-19.2). */}
+          <h1 id="page-title" tabIndex={-1} className="text-2xl font-semibold">{t("title")}</h1>
           <p className="text-muted-foreground">{t("tagline")}</p>
         </div>
         {/* Only the real online tasks have an account (US-5.2): the demo and the local file stay open. */}

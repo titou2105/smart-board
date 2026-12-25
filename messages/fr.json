@@ -175,5 +175,19 @@
     "gmailConnected": "Gmail est connecté, en lecture seule. Tu peux relever tes mails.",
     "gmailCancelled": "Connexion à Gmail annulée : rien n'a été enregistré.",
     "gmailFailed": "La connexion à Gmail a échoué. Réessaie."
+  },
+  "Notice": {
+    "added": "Tâche ajoutée",
+    "addedHidden": "Tâche ajoutée, masquée par le filtre {filter}",
+    "done": "Tâche terminée",
+    "started": "Tâche commencée",
+    "reopened": "Tâche rouverte",
+    "postponed": "Reportée à demain",
+    "rejected": "Proposition rejetée",
+    "undone": "C'est annulé",
+    "undoFailed": "L'annulation n'a pas marché. Réessaie.",
+    "see": "Voir",
+    "undo": "Annuler",
+    "close": "Fermer le message"
   }
 }

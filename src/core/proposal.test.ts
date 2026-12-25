@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
   MAX_HANDLED_IDS,
+  MAX_RECENTLY_HANDLED,
   addProposals,
   emptyProposalFile,
   proposalToTask,
   removeProposal,
+  restoreProposal,
   senderName,
   sortProposals,
   validateProposalFile,
@@ -27,6 +29,46 @@ function proposal(overrides: Partial<TaskProposal> = {}): TaskProposal {
     ...overrides,
   };
 }
+
+describe("restoreProposal (US-19.2)", () => {
+  const file = { schemaVersion: 1, proposals: [proposal(), proposal({ id: "p2" })] };
+
+  it("brings a removed proposal back as it was, and a later scan does not duplicate it", () => {
+    const removed = removeProposal(file, "p1");
+    if (!removed.ok) throw new Error("not removed");
+    expect(validateProposalFile(removed.file).ok).toBe(true);
+    const restored = restoreProposal(removed.file, "p1");
+    if (!restored.ok) throw new Error("not restored");
+    expect(restored.file.proposals).toContainEqual(proposal());
+    expect(restored.file.handledIds).toEqual([]);
+    expect(restored.file.recentlyHandled).toEqual([]);
+    expect(addProposals(restored.file, [proposal()]).added).toBe(0);
+    expect(removeProposal(restored.file, "p1").ok).toBe(true);
+  });
+
+  it("refuses a proposal that was not removed", () => {
+    expect(restoreProposal(file, "p1").ok).toBe(false);
+  });
+
+  it("only keeps the most recent ones", () => {
+    let current: Parameters<typeof removeProposal>[0] = {
+      schemaVersion: 1,
+      proposals: Array.from({ length: MAX_RECENTLY_HANDLED + 1 }, (_, i) => proposal({ id: `q${i}` })),
+    };
+    for (const { id } of current.proposals) {
+      const result = removeProposal(current, id);
+      if (result.ok) current = result.file;
+    }
+    expect(current.recentlyHandled).toHaveLength(MAX_RECENTLY_HANDLED);
+    expect(restoreProposal(current, "q0").ok).toBe(false);
+  });
+
+  it("refuses a file whose handled proposals are broken", () => {
+    const broken = { ...proposal(), origin: { ...proposal().origin, url: "javascript:alert(1)" } };
+    expect(validateProposalFile({ schemaVersion: 1, proposals: [], recentlyHandled: [broken] }).ok).toBe(false);
+    expect(validateProposalFile({ schemaVersion: 1, proposals: [], recentlyHandled: "p1" }).ok).toBe(false);
+  });
+});
 
 describe("validateProposalFile", () => {
   it("accepts a valid file", () => {

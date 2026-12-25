@@ -6,7 +6,7 @@ import { CheckButton } from "@/components/check-button";
 import { AddTaskDialog, type AssistantLabels } from "@/components/add-task-dialog";
 import { TaskDetailDialog, type TaskDetailLabels, type TaskDetailView } from "@/components/task-detail-dialog";
 import type { TaskFormLabels } from "@/components/task-form";
-import { addDays, APP_TIME_ZONE, DUE_GROUPS, groupByDueDate, todayIn, urgencyOf, type DueGroup } from "@/core/due-groups";
+import { addDays, APP_TIME_ZONE, canPostponeToTomorrow, DUE_GROUPS, groupByDueDate, todayIn, urgencyOf, type DueGroup } from "@/core/due-groups";
 import { UrgencyBadge } from "@/components/urgency-badge";
 import type { Task } from "@/core/task";
 import { redirect } from "next/navigation";
@@ -135,7 +135,7 @@ async function TaskRow({ task, today, showDate, openHref, t }: { task: Task; tod
     <li className="flex flex-wrap items-start gap-x-1 py-1 pr-3 pl-1">
       <CheckButton
         id={task.id}
-        done={done}
+        status={task.status}
         label={done ? t("reopen", { title: task.title }) : t("markDone", { title: task.title })}
         failed={f("saveFailed")}
         demoFull={f("demoFull")}
@@ -289,6 +289,7 @@ async function TaskDetail({ task, today, closeHref }: { task: Task; today: strin
     status: task.status,
     dueLong: format.dateTime(new Date(task.dueDate + "T00:00:00Z"), { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }),
     urgency: urgencyOf(task, today),
+    canPostpone: canPostponeToTomorrow(task, today),
     statusLabel: d(`statuses.${task.status}`),
     originLabel: d(`origins.${ORIGIN_KEY[task.source]}`),
     categoryLabel: categoryLabel(task, t),
