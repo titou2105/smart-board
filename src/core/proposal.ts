@@ -4,7 +4,7 @@
  * Pure TypeScript (no Node or React import), so the mobile app can reuse it.
  */
 import { MAX_FIELD_LENGTH } from "./assistant";
-import { findMissingFields, isIsoDate, type TaskDraft } from "./task";
+import { findMissingFields, isIsoDate, type TaskCategory, type TaskDraft } from "./task";
 import type { NewTaskInput } from "./task-file";
 
 /** The email a proposal comes from, so the user can check it before accepting. */
@@ -225,14 +225,14 @@ export function sortProposals(proposals: TaskProposal[]): TaskProposal[] {
  * The task created when a proposal is accepted: the user's edits (if any) win over what was proposed,
  * and its source is always "mail". Returns null if the result would be incomplete: nothing is saved then.
  */
-export function proposalToTask(proposal: TaskProposal, edits: TaskDraft = {}): NewTaskInput | null {
+export function proposalToTask(proposal: TaskProposal, edits: TaskDraft & { category?: TaskCategory } = {}): NewTaskInput | null {
   const draft = {
     title: (edits.title ?? proposal.title).trim(),
     description: (edits.description ?? proposal.description).trim(),
     dueDate: (edits.dueDate ?? proposal.dueDate).trim(),
   };
   if (findMissingFields(draft).length > 0) return null;
-  return { ...draft, source: "mail" };
+  return { ...draft, ...(edits.category && { category: edits.category }), source: "mail" };
 }
 
 /** "Cabinet dentaire du Parc <rdv@…>" → "Cabinet dentaire du Parc"; a bare address stays as is. */

@@ -893,7 +893,7 @@
       "epic": "E19",
       "title": "Corriger la catégorie d'une tâche",
       "size": "S",
-      "status": "todo",
+      "status": "in_progress",
       "story": "En tant que Thomas, je veux choisir Perso ou Pro en modifiant une tâche ou une proposition, afin que mes filtres soient justes.",
       "criteria": [
         "La catégorie est modifiable dans « Modifier », y compris pour l'enlever.",

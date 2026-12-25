@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect, useRef, useState } from "react";
 import type { SavedTask, TaskFormState } from "@/app/[locale]/actions";
-import { TASK_CATEGORIES, type RequiredField, type TaskCategory } from "@/core/task";
+import { isTaskCategory, TASK_CATEGORIES, type RequiredField, type TaskCategory } from "@/core/task";
 import type { FieldError } from "@/core/task-validation";
 import { attempt } from "@/lib/attempt";
 import { cn } from "@/lib/utils";
@@ -18,8 +18,7 @@ export interface TaskFormLabels {
   saveFailed: string;
   /** Online demo only (US-3.2): shown instead of saveFailed when the visitor's demo is full. */
   demoFull: string;
-  /** Only the add form shows the category (US-2.2); the correct form leaves it out. */
-  category?: { label: string; none: string; options: Record<TaskCategory, string> };
+  category: { label: string; none: string; options: Record<TaskCategory, string> };
   /** Tag on the fields the assistant could not fill (US-6.1). Only needed with `highlight`. */
   toComplete?: string;
   /** Tag on the fields the assistant filled itself, until the user changes them (US-6.2). Only needed with `assistant`. */
@@ -56,7 +55,7 @@ const LABEL = "text-xs font-semibold tracking-[.06em] text-muted-foreground uppe
 const BUTTON = "inline-flex min-h-11 flex-1 items-center justify-center rounded-md px-4 font-semibold disabled:opacity-60 sm:flex-none";
 
 /**
- * Task form: title, description, due date (correct a task: US-2.6, add a task: US-2.2).
+ * Task form: title, description, due date, category (correct a task: US-2.6, add a task: US-2.2).
  * Errors come back from the server action and show under each field, in the user's language.
  * noValidate: the browser's own messages are skipped, ours are translated and consistent.
  */
@@ -173,18 +172,11 @@ export function TaskForm({
           className={cn(FIELD, pendingField("dueDate") && TO_COMPLETE, errorOf("dueDate") && "border-destructive")}
         />
       </Field>
-      {labels.category && (
-        <Field name="category" label={labels.category.label} error={null}>
-          <select id="task-category" name="category" defaultValue={values.category ?? ""} className={cn(FIELD, "min-h-11")}>
-            <option value="">{labels.category.none}</option>
-            {TASK_CATEGORIES.map((category) => (
-              <option key={category} value={category}>
-                {labels.category?.options[category]}
-              </option>
-            ))}
-          </select>
-        </Field>
-      )}
+      <Field name="category" label={labels.category.label} error={null}>
+        <select id="task-category" name="category" defaultValue={values.category ?? ""} className={FIELD}>
+          <CategoryOptions labels={labels.category} current={initial.category} />
+        </select>
+      </Field>
 
       {state.status === "error" && !state.errors && (
         <p role="alert" className="text-sm text-destructive">
@@ -201,6 +193,21 @@ export function TaskForm({
         </button>
       </div>
     </form>
+  );
+}
+
+/** "Aucune", "Perso", "Pro", plus the task's own label when /tache gave it another one: correcting a title must not erase it. */
+export function CategoryOptions({ labels, current }: { labels: TaskFormLabels["category"]; current?: string }) {
+  return (
+    <>
+      <option value="">{labels.none}</option>
+      {TASK_CATEGORIES.map((category) => (
+        <option key={category} value={category}>
+          {labels.options[category]}
+        </option>
+      ))}
+      {current && !isTaskCategory(current) && <option value={current}>{current}</option>}
+    </>
   );
 }
 
