@@ -43,6 +43,13 @@ export function createDemoProposalRepository(jar: DemoCookieJar, samples: () => 
       handled.add(id);
       await jar.write(encodeHandledIds(handled));
     },
+    async restore(id) {
+      const { handled } = await pending();
+      if (!handled.delete(id)) {
+        throw new TaskSourceError("La proposition n'a pas été remise en attente.", [`Aucune proposition récente avec l'id « ${id} ».`]);
+      }
+      await jar.write(encodeHandledIds(handled));
+    },
     async add() {
       // The demo inbox is the sample detector's answer, rebuilt on each visit: there is nothing to scan.
       throw new TaskSourceError("La démo ne relève pas de mails.");
