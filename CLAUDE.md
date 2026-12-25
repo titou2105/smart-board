@@ -63,10 +63,11 @@ Voir `.env.example`. Copier en `.env.local`. Ne jamais commiter `.env.local`.
   puis vérifier avec `npm run lock:check`.
 
 ## Où on en est
-2026-12-24 — M3 en cours (38/40 US). US-7.7 livrée : relevé automatique chaque matin à 6 h (Vercel Schedules, docs/gmail.md) ; migration 006 et variables Vercel posées par Thomas.
+2026-12-25 — M3 terminé, sans Yahoo (D33). US-7.7 livrée : relevé automatique chaque matin à 6 h (Vercel Schedules, docs/gmail.md) ; migration 006 et variables Vercel posées par Thomas.
 À contrôler : le premier relevé réel, dans Vercel → Logs (`[daily scan]`). Démo : tâche `scan-mails` à désactiver dans Vercel (sinon un échec 401 par jour, sans effet).
 US-8.4 (Yahoo) en pause : Yahoo ne propose pas de mot de passe d'application sur ce compte (détail dans le backlog). US-8.5 attend l'accord de Yahoo (D31).
-Prochaine étape : choisir la suite de M3 sans Yahoo (réessayer, attendre l'OAuth ou sortir Yahoo du jalon).
+US-8.4 et 8.5 passées dans « Après l'horizon ».
+Prochaine étape : choisir la suite, par exemple parmi les US de l'EPIC E17 (audit).
 Client Google Web « smart-board en ligne » : 2ᵉ compte Google, projet « My First Project ».
 Blocages : SMTP gratuit Supabase = environ 2 mails par heure. Supabase gratuit se met en pause après 7 jours sans usage. Gmail en mode Test : reconnexion tous les 7 jours.
 

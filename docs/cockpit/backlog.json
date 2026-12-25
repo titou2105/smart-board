@@ -3,7 +3,7 @@
   "project": {
     "name": "Smart Board",
     "tagline": "« Dis-le, c'est rangé. » Une to-do où l'assistant te pose les questions qui manquent.",
-    "updatedAt": "2026-12-24"
+    "updatedAt": "2026-12-25"
   },
   "milestones": [
     {
@@ -89,7 +89,7 @@
       "id": "E8",
       "milestone": "M3",
       "title": "Mails perso : connexion",
-      "description": "Lire ma boîte mail perso en lecture seule (Gmail, puis Yahoo), et pouvoir couper l'accès. Le repérage des tâches dans les mails est dans E7 (US-7.2).",
+      "description": "Lire ma boîte mail perso en lecture seule (Gmail), et pouvoir couper l'accès. Le repérage des tâches dans les mails est dans E7 (US-7.2).",
       "issue": "https://github.com/titou2105/smart-board/issues/57"
     },
     {
@@ -155,6 +155,12 @@
       "description": "Propositions de l'audit du 25 décembre 2026 : pas de doublon, des échecs expliqués, un relevé visible, le nouveau design.",
       "outcome": "Thomas fait confiance à l'app sans ouvrir les journaux, et peut la montrer à un recruteur.",
       "doneWhen": "Les quatre situations repérées par l'audit ne se produisent plus, et les captures du README montrent le nouveau design."
+    },
+    {
+      "id": "E18",
+      "milestone": "LATER",
+      "title": "Mails perso : Yahoo",
+      "description": "Relever aussi ma boîte Yahoo. Sorti du M3 (D33) : dépend de Yahoo (mot de passe d'application indisponible, accès OAuth à obtenir)."
     }
   ],
   "stories": [
@@ -747,7 +753,7 @@
     },
     {
       "id": "US-8.4",
-      "epic": "E8",
+      "epic": "E18",
       "title": "Connecter Yahoo en lecture (mot de passe d'application)",
       "size": "M",
       "status": "todo",
@@ -762,7 +768,7 @@
     },
     {
       "id": "US-8.5",
-      "epic": "E8",
+      "epic": "E18",
       "title": "Passer Yahoo en OAuth",
       "size": "M",
       "status": "todo",
@@ -1198,7 +1204,7 @@
     },
     {
       "id": "D33",
-      "status": "open",
+      "status": "decided",
       "question": "Comment finir M3 sans Yahoo ? L'US-8.4 est en pause (pas de mot de passe d'application sur ce compte) et l'US-8.5 attend l'accord de Yahoo.",
       "options": [
         "a) Sortir Yahoo du jalon : E8 se termine avec Gmail, les US-8.4 et 8.5 passent dans « Après l'horizon » (recommandé : M3 se clôt sans dépendre de Yahoo)",
@@ -1208,8 +1214,11 @@
       "related": [
         "E8",
         "US-8.4",
-        "US-8.5"
-      ]
+        "US-8.5",
+        "E18"
+      ],
+      "date": "2026-12-25",
+      "decision": "Option a : Yahoo sort du M3. E8 se termine avec Gmail ; les US-8.4 et 8.5 passent dans « Après l'horizon » (EPIC E18)."
     }
   ],
   "risks": [
