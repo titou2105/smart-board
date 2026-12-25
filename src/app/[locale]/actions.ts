@@ -306,7 +306,10 @@ export async function postponeToTomorrow(id: string): Promise<ActionResult> {
   try {
     // The button is hidden in that case; checked again here, as the page may have been open since yesterday.
     const task = (await getTaskRepository().list()).find((candidate) => candidate.id === id);
-    if (!task || !canPostponeToTomorrow(task, today)) return { ok: false };
+    if (!task || !canPostponeToTomorrow(task, today)) {
+      refresh(); // the page is out of date: show the task as it is now, without the button
+      return { ok: false };
+    }
   } catch {
     return { ok: false };
   }
