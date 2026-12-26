@@ -43,9 +43,9 @@ function readProvider(args: string[]): EvalProvider {
 }
 
 function buildAssistant(provider: EvalProvider): TaskAssistant {
-  if (provider === "mock") return createMockAssistant(QUESTIONS);
   // The reference day is given as "now", so "demain" has one right answer whatever the day the script runs.
   const referenceNoon = new Date(`${ASSISTANT_EVAL_SET.today}T12:00:00Z`);
+  if (provider === "mock") return createMockAssistant(QUESTIONS, () => referenceNoon);
   if (provider === "claude-code") return createClaudeCodeAssistant(QUESTIONS, undefined, () => referenceNoon);
   // No daily cap here: the evaluation is a deliberate run of 20 calls, and it prints what they cost.
   return createClaudeAssistant(QUESTIONS, {

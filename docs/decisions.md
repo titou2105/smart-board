@@ -170,3 +170,7 @@
   qu'assouplir une règle, donc l'ancienne version continue de marcher **tant qu'aucune description vide n'est enregistrée** ;
   l'ordre inverse ferait refuser par Supabase une tâche acceptée par l'app. En cas de retour à une version précédente dans
   Vercel, remplir d'abord les descriptions vides : l'ancien code refuse toute la liste s'il en trouve une. Pourquoi : aucune tâche à convertir, un seul cas à gérer dans les écrans.
+- 2026-12-27 — Dates de l'assistant fictif (US-19.4) : des expressions régulières dans `src/lib/assistant/date-phrase.ts`, sans
+  bibliothèque ; seul le mock s'en sert, les vrais assistants laissent Claude lire la phrase. « Vendredi prochain » / « next Friday » =
+  le premier vendredi à venir, comme dans le jeu d'évaluation. `12/05` se lit jour/mois. Dans le doute (« chaque lundi », « samedi ou
+  dimanche », « du 21 au 24 », date passée depuis moins de 60 jours), aucune date : l'app pose la question. Pourquoi : une date fausse est pire qu'une question.

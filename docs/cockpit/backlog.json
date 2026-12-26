@@ -3,7 +3,7 @@
   "project": {
     "name": "Smart Board",
     "tagline": "« Dis-le, c'est rangé. » Une to-do où l'assistant te pose les questions qui manquent.",
-    "updatedAt": "2026-12-25"
+    "updatedAt": "2026-12-27"
   },
   "milestones": [
     {
@@ -909,7 +909,7 @@
       "epic": "E19",
       "title": "Une démo où l'assistant comprend les dates",
       "size": "S",
-      "status": "todo",
+      "status": "done",
       "story": "En tant que visiteur de la démo, je veux que ma phrase remplisse la date et le titre, afin de comprendre la promesse en un essai.",
       "criteria": [
         "« Appeler le garage vendredi prochain pour la révision » donne un titre sans la date, et la bonne échéance.",
@@ -917,8 +917,9 @@
         "Une phrase sans date laisse l'échéance vide et pose la question.",
         "Ces cas sont couverts par des tests, sans appel à une API payante."
       ],
-      "note": "Issue de l'audit fonctionnel et UX du 2026-12-25. Constat 2. Concerne l'assistant fictif seulement.",
-      "issue": "https://github.com/titou2105/smart-board/issues/122"
+      "note": "Issue de l'audit fonctionnel et UX du 2026-12-25. Constat 2. Concerne l'assistant fictif seulement. Plan (autonomie accordée par Thomas le 2026-12-26) : un module pur repère la date en français et en anglais et la retire du titre ; « vendredi prochain » = le premier vendredi à venir, comme dans le jeu d'évaluation ; dans le doute (« chaque lundi », « vendredi dernier »), l'échéance reste vide et la question est posée. Aucun changement d'écran ni des vrais assistants.",
+      "issue": "https://github.com/titou2105/smart-board/issues/122",
+      "doneAt": "2026-12-27"
     },
     {
       "id": "US-19.5",
