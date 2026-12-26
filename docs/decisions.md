@@ -173,4 +173,4 @@
 - 2026-12-27 — Dates de l'assistant fictif (US-19.4) : des expressions régulières dans `src/lib/assistant/date-phrase.ts`, sans
   bibliothèque ; seul le mock s'en sert, les vrais assistants laissent Claude lire la phrase. « Vendredi prochain » / « next Friday » =
   le premier vendredi à venir, comme dans le jeu d'évaluation. `12/05` se lit jour/mois. Dans le doute (« chaque lundi », « samedi ou
-  dimanche », date passée), aucune date : l'app pose la question. Pourquoi : une date fausse est pire qu'une question.
+  dimanche », « du 21 au 24 », date passée depuis moins de 60 jours), aucune date : l'app pose la question. Pourquoi : une date fausse est pire qu'une question.

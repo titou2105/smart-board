@@ -30,6 +30,11 @@ describe("extractDatePhrase", () => {
     ["Poster les vœux avant le 1er janvier 2027", "2027-01-01", "Poster les vœux"],
     ["Partir en vacances le 3 août", "2027-08-03", "Partir en vacances"],
     ["Voir le dentiste vendredi 18 décembre", "2026-12-18", "Voir le dentiste"],
+    ["Voir le dentiste vendredi le 8 janvier", "2027-01-08", "Voir le dentiste"],
+    ["Appeler le garage la semaine prochaine vendredi", "2026-12-25", "Appeler le garage"],
+    ["Réserver pour le week-end du 20 décembre", "2026-12-20", "Réserver pour le week-end"],
+    ["Rendre le dossier avant la fin de vendredi", "2026-12-18", "Rendre le dossier"],
+    ["Rendre le dossier le 20 déc. à midi", "2026-12-20", "Rendre le dossier à midi"],
     ["Valider les congés avant le 23/12", "2026-12-23", "Valider les congés"],
     ["Valider les congés le 5/1/2027", "2027-01-05", "Valider les congés"],
     ["Fêter l'anniversaire le 29 février", "2028-02-29", "Fêter l'anniversaire"],
@@ -48,6 +53,8 @@ describe("extractDatePhrase", () => {
     ["Buy a gift by the 20th of December", "2026-12-20", "Buy a gift"],
     ["Renew the passport before Friday, January 8th, 2027", "2027-01-08", "Renew the passport"],
     ["Renew the passport by 2027-01-08", "2027-01-08", "Renew the passport"],
+    ["Call Bob next week on Friday", "2026-12-25", "Call Bob"],
+    ["Call Bob on Dec. 20", "2026-12-20", "Call Bob"],
     ["Finish the slides by the end of Friday", "2026-12-18", "Finish the slides"],
     ["Pay the invoice by 12/23", "2026-12-23", "Pay the invoice"],
   ])("reads English: %s", (sentence, dueDate, rest) => {
@@ -69,6 +76,21 @@ describe("extractDatePhrase", () => {
     "Appeler Léa samedi ou dimanche",
     "Passer au garage entre lundi et mercredi",
     "Partir entre le 20 décembre et le 3 janvier",
+    "Déplacer la réunion de vendredi à lundi",
+    "Poser congés du 21 au 24 décembre",
+    "Poser congés du 21 décembre au 2 janvier",
+    "Appeler lundi, mardi ou mercredi",
+    "Appeler lundi/mardi",
+    "Appeler demain ou après-demain",
+    "Arroser un lundi sur deux",
+    "Voir le dentiste vendredi le 8",
+    "Appeler vendredi de la semaine d'après",
+    "Payer la facture du 3 décembre",
+    "Vacation from Dec 20 to Jan 3",
+    "Holiday December 20-27",
+    "Call Bob Friday the 8th",
+    "Call Bob the Friday after next",
+    "Pay rent every other Friday",
     "Water the plants every Monday",
     "Prepare Friday's meeting",
     "Set up the 24/7 support",
@@ -83,11 +105,9 @@ describe("extractDatePhrase", () => {
     });
   });
 
-  it("takes the new date when something is moved from one day to another", () => {
-    expect(extractDatePhrase("Déplacer la réunion de vendredi à lundi", TODAY)).toEqual({
-      dueDate: "2026-12-21",
-      rest: "Déplacer la réunion de vendredi",
-    });
+  it("sees a recent past across the new year", () => {
+    expect(extractDatePhrase("Payer la facture du 20 décembre", "2027-01-10").dueDate).toBeNull();
+    expect(extractDatePhrase("Payer le loyer le 5 janvier", "2026-12-27").dueDate).toBe("2027-01-05");
   });
 
   it("leaves nothing for the title when the sentence is only a date", () => {

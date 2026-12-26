@@ -36,7 +36,7 @@ const MONTHS = [
   ["juin", "june"],
   ["juillet", "juil", "july"],
   ["août", "aout", "august", "aug"],
-  ["septembre", "september", "sept", "sep"],
+  ["septembre", "september", "sep"],
   ["octobre", "october", "oct"],
   ["novembre", "november", "nov"],
   ["décembre", "decembre", "déc", "december", "dec"],
@@ -44,9 +44,11 @@ const MONTHS = [
 
 const WEEKDAY = `(?:${WEEKDAYS.flat().join("|")})`;
 const MONTH = `(?:${MONTHS.flat().join("|")})`;
+/** "déc." */
+const NAMED_MONTH = `(?<month>${MONTH})\\.?`;
 
-// "\b" does not know accented letters ("août"), hence these word limits.
-const START = "(?<![\\p{L}\\p{N}])";
+// "\b" does not know accented letters ("août"), hence these word limits. The "end" of "week-end" is not a word either.
+const START = "(?<![\\p{L}\\p{N}]|[\\p{L}\\p{N}]-)";
 const END = "(?![\\p{L}\\p{N}])";
 const AFTERNOON = "(?:apr[èe]s-midi)";
 /** "demain matin", "Friday night": goes away with the date. */
@@ -54,7 +56,7 @@ const PART_OF_DAY = `(?:\\s+(?:matin|midi|${AFTERNOON}|soir|morning|afternoon|ev
 const NEXT = "(?:\\s+(?:prochain|qui vient))?";
 const YEAR = "(?:,?\\s+(?<year>\\d{4}))?";
 /** "vendredi 18 décembre", "Friday, December 18": the weekday is only a reminder, the date decides. */
-const OPTIONAL_WEEKDAY = `(?:${WEEKDAY},?\\s+(?:the\\s+)?)?`;
+const OPTIONAL_WEEKDAY = `(?:${WEEKDAY},?\\s+(?:(?:le|the)\\s+)?)?`;
 
 type Groups = Record<string, string | undefined>;
 
@@ -89,13 +91,28 @@ function weekdayOf(isoDate: string): number {
   return new Date(isoDate + "T00:00:00Z").getUTCDay();
 }
 
+/** Without a year, a day this close behind is meant as past ("la facture du 3 décembre"), not as next year. */
+const RECENT_PAST_DAYS = 60;
+
+function toIsoDate(day: number, month: number, year: number): string {
+  return [String(year), String(month).padStart(2, "0"), String(day).padStart(2, "0")].join("-");
+}
+
 /** A calendar date; without a year, the next time it comes. A past date is not a due date: null. */
 function calendarDate(day: number, month: number, year: string | undefined, today: string): string | null {
   const thisYear = Number(today.slice(0, 4));
+  if (!year) {
+    const recentPast = addDays(today, -RECENT_PAST_DAYS);
+    const isRecent = [thisYear - 1, thisYear].some((candidate) => {
+      const date = toIsoDate(day, month, candidate);
+      return date >= recentPast && date < today;
+    });
+    if (isRecent) return null;
+  }
   // Up to 8 years ahead, only so that "29 février" finds the next leap year.
   const years = year ? [Number(year)] : Array.from({ length: 9 }, (_, offset) => thisYear + offset);
   for (const candidate of years) {
-    const date = [String(candidate), String(month).padStart(2, "0"), String(day).padStart(2, "0")].join("-");
+    const date = toIsoDate(day, month, candidate);
     if (isIsoDate(date) && date >= today) return date;
   }
   return null;
@@ -116,19 +133,22 @@ const PATTERNS: Pattern[] = [
     `(?:aujourd['’]hui|today|tonight|ce\\s+(?:matin|midi|soir)|cet\\s+${AFTERNOON}|this\\s+(?:morning|afternoon|evening))`,
     (_, today) => today,
   ),
-  pattern(`(?:apr[èe]s[-\\s]demain|(?:the\\s+)?day\\s+after\\s+tomorrow)${PART_OF_DAY}`, (_, today) => addDays(today, 2)),
+  pattern(`(?:apr[èeé]s[-\\s]demain|(?:the\\s+)?day\\s+after\\s+tomorrow)${PART_OF_DAY}`, (_, today) => addDays(today, 2)),
   pattern(`(?:demain|tomorrow)${PART_OF_DAY}`, (_, today) => addDays(today, 1)),
   pattern(`(?<weekday>${WEEKDAY})${NEXT}${PART_OF_DAY}`, ({ weekday }, today) => nextWeekday(weekday!, today)),
   pattern(`(?<weekday>${WEEKDAY})\\s+(?:de\\s+la\\s+semaine\\s+prochaine|(?:of\\s+)?next\\s+week)`, ({ weekday }, today) =>
     weekdayOfNextWeek(weekday!, today),
   ),
+  pattern(`(?:la\\s+semaine\\s+prochaine|next\\s+week),?\\s+(?:on\\s+)?(?<weekday>${WEEKDAY})${PART_OF_DAY}`, ({ weekday }, today) =>
+    weekdayOfNextWeek(weekday!, today),
+  ),
   // "20 décembre", "1er janvier 2027", "20th of December"
   pattern(
-    `${OPTIONAL_WEEKDAY}(?<day>\\d{1,2})(?:er|st|nd|rd|th)?\\s+(?:of\\s+)?(?<month>${MONTH})${YEAR}${NEXT}${PART_OF_DAY}`,
+    `${OPTIONAL_WEEKDAY}(?<day>\\d{1,2})(?:er|st|nd|rd|th)?\\s+(?:of\\s+)?${NAMED_MONTH}${YEAR}${NEXT}${PART_OF_DAY}`,
     namedMonthDate,
   ),
   // "December 20", "Dec 20th, 2026"
-  pattern(`${OPTIONAL_WEEKDAY}(?<month>${MONTH})\\s+(?:the\\s+)?(?<day>\\d{1,2})(?:st|nd|rd|th)?${YEAR}${PART_OF_DAY}`, namedMonthDate),
+  pattern(`${OPTIONAL_WEEKDAY}${NAMED_MONTH}\\s+(?:the\\s+)?(?<day>\\d{1,2})(?:st|nd|rd|th)?${YEAR}${PART_OF_DAY}`, namedMonthDate),
   // "23/12": two digits for the month, or "24/7" and "1/2" would be dates.
   pattern(`${OPTIONAL_WEEKDAY}(?<first>\\d{1,2})/(?<second>\\d{2})(?!/)${PART_OF_DAY}`, numericDate),
   pattern(`${OPTIONAL_WEEKDAY}(?<first>\\d{1,2})[/.-](?<second>\\d{1,2})[/.-](?<year>\\d{4})${PART_OF_DAY}`, numericDate),
@@ -139,31 +159,40 @@ const ARTICLES = "le|la|du|de|des|au|à|ce|cet|the|this|next|coming|of|on|to";
 
 /** Small words that only introduce the date, removed with it: "avant le", "d'ici", "by", "on". */
 const INTRODUCTION = new RegExp(
-  `${START}(?:(?:au plus tard|avant|pour|jusqu['’](?:à|au)|dès|d['’]ici|no later than|by|before|until|for|due|starting|end|${ARTICLES})\\s+|d['’])+$`,
+  `${START}(?:(?:au plus tard|avant|pour|jusqu['’](?:à|au)|dès|d['’]ici|no later than|by|before|until|for|due|starting|fin|end|${ARTICLES})\\s+|d['’])+$`,
   "iu",
 );
 
 /** Same after the date: "vendredi au plus tard". */
 const CONCLUSION = /^\s+(?:au plus tard|at the latest)(?![\p{L}\p{N}])/iu;
 
-/** The date is not when the task is due: a repeated day, the past, a start, one of two dates, or a name ("Black Friday"). */
+/** A number that goes on to a second one: "du 21 au 24 décembre", "December 20-27". */
+const DAY_NUMBER = "\\d{1,2}(?:er|st|nd|rd|th)?";
+
+/** The date is not when the task is due: a repeated day, the past, a start, a range, or a name ("Black Friday"). */
 const EXCLUDED_BEFORE = new RegExp(
-  `${START}(?:chaque|tous les|every|each|last|past|depuis|since|après|after|à partir|from|entre|between|ou|or|et|and|black|good)\\s+(?:(?:${ARTICLES})\\s+)*$`,
+  [
+    `${START}(?:chaque|tous les|every(?: other)?|each|last|past|depuis|since|après|after|à partir|from|entre|between|black|good)\\s+(?:(?:${ARTICLES})\\s+)*$`,
+    `${START}${DAY_NUMBER}\\s*(?:au|à|to|ou|or|et|and|[-–/,])\\s*(?:(?:le|the)\\s+)?$`,
+  ].join("|"),
   "iu",
 );
 /**
- * Same after the date, plus phrases this reader would get wrong: "vendredi en huit",
- * "vendredi 8" (a day of the month, unlike "vendredi 8 h"), "Friday's meeting", "samedi ou dimanche".
+ * Same after the date, plus phrases this reader would get wrong: "vendredi en huit", "vendredi 8" or "Friday the 8th"
+ * (a day of the month, unlike "vendredi 8 h"), "Friday's meeting", "un lundi sur deux".
  */
 const EXCLUDED_AFTER = new RegExp(
   [
     `^['’]s${END}`,
-    `^\\s+(?:derni[èe]re?|pass[ée]|last|saint|en huit|en quinze)${END}`,
-    `^\\s+\\d{1,2}(?![\\p{L}\\d:])(?!\\s*(?:h|heures?|am|pm)${END})`,
-    `^\\s+(?:ou|or|et|and|à|au|to)\\s+(?:le\\s+)?(?:${WEEKDAY}|demain|tomorrow|\\d{1,2}(?:er)?\\s+${MONTH})${END}`,
+    `^\\s+(?:derni[èe]re?|pass[ée]|last|saint|gras|en huit|en quinze|sur (?:deux|trois|\\d)|week|after next|de la semaine|of the week)${END}`,
+    `^\\s+(?:(?:le|the|au|to)\\s+)?${DAY_NUMBER}(?![\\p{L}\\d:])(?!\\s*(?:h|heures?|am|pm)${END})`,
+    `^[-–/]\\d`,
   ].join("|"),
   "iu",
 );
+
+/** What joins two dates that go together: a range, a choice, a move. Which one is due is anyone's guess. */
+const LINK = /^\s*(?:au|à|to|ou|ou bien|or|et|and|[-–/,])\s*(?:(?:le|the|à|on)\s+)?$/iu;
 
 interface Match {
   start: number;
@@ -202,10 +231,16 @@ function capitalize(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
+/** Leaves out the dates joined to another one: "samedi ou dimanche", "du 21 décembre au 2 janvier". */
+function withoutLinkedDates(matches: Match[], text: string): Match[] {
+  const linked = (left?: Match, right?: Match) => !!left && !!right && LINK.test(text.slice(left.end, right.start));
+  return matches.filter((match, i) => !linked(matches[i - 1], match) && !linked(match, matches[i + 1]));
+}
+
 /** Reads the first usable date of the sentence, and gives the sentence back without it. */
 export function extractDatePhrase(sentence: string, today: string): DatePhrase {
   const text = sentence.normalize("NFC").trim(); // some keyboards send "é" as two characters
-  for (const { start, end, dueDate } of findMatches(text, today)) {
+  for (const { start, end, dueDate } of withoutLinkedDates(findMatches(text, today), text)) {
     const before = text.slice(0, start);
     const after = text.slice(end);
     if (!dueDate || EXCLUDED_BEFORE.test(before) || EXCLUDED_AFTER.test(after)) continue;
