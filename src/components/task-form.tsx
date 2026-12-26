@@ -2,6 +2,7 @@
 
 import { useActionState, useEffect, useRef, useState } from "react";
 import type { SavedTask, TaskFormState } from "@/app/[locale]/actions";
+import { BADGE, ERROR_TEXT, PRIMARY, SECONDARY, SECTION_LABEL, WIDE_BUTTON } from "@/components/styles";
 import { isTaskCategory, TASK_CATEGORIES, type CardField, type RequiredField, type TaskCategory } from "@/core/task";
 import type { FieldError } from "@/core/task-validation";
 import { attempt } from "@/lib/attempt";
@@ -50,9 +51,6 @@ const FIELD =
   "min-h-11 w-full rounded-md border border-muted-foreground bg-background px-3 py-2 text-lg sm:text-base focus-visible:outline-2 focus-visible:outline-ring";
 // A field the assistant could not fill (US-6.1): dashed accent border, quieter than an error.
 const TO_COMPLETE = "border-2 border-dashed border-primary";
-const LABEL = "text-xs font-semibold tracking-[.06em] text-muted-foreground uppercase";
-// On a phone the two buttons share the width: big targets for the thumb (US-5.3).
-const BUTTON = "inline-flex min-h-11 flex-1 items-center justify-center rounded-md px-4 font-semibold disabled:opacity-60 sm:flex-none";
 
 /**
  * Task form: title, description, due date, category (correct a task: US-2.6, add a task: US-2.2).
@@ -177,16 +175,16 @@ export function TaskForm({
       </Field>
 
       {state.status === "error" && !state.errors && (
-        <p role="alert" className="text-sm text-destructive">
+        <p role="alert" className={ERROR_TEXT}>
           {state.demoFull ? labels.demoFull : labels.saveFailed}
         </p>
       )}
 
       <div className="flex flex-wrap gap-2">
-        <button type="submit" disabled={pending} className={cn(BUTTON, "bg-primary text-primary-foreground")}>
+        <button type="submit" disabled={pending} className={cn(WIDE_BUTTON, PRIMARY)}>
           {pending ? labels.saving : labels.save}
         </button>
-        <button type="button" onClick={onCancel} className={cn(BUTTON, "bg-secondary")}>
+        <button type="button" onClick={onCancel} className={cn(WIDE_BUTTON, SECONDARY)}>
           {labels.cancel}
         </button>
       </div>
@@ -247,9 +245,9 @@ function Field({
 }) {
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor={`task-${name}`} className={cn(LABEL, "flex items-center gap-2")}>
+      <label htmlFor={`task-${name}`} className={cn(SECTION_LABEL, "flex items-center gap-2")}>
         {label}
-        {tag && <span className="rounded-sm bg-accent-soft px-1.5 py-0.5 text-xs tracking-normal text-primary normal-case dark:text-foreground">{tag}</span>}
+        {tag && <span className={cn(BADGE, "bg-accent-soft tracking-normal text-primary normal-case dark:text-foreground")}>{tag}</span>}
       </label>
       {children}
       {hint && (
@@ -258,7 +256,7 @@ function Field({
         </p>
       )}
       {error && (
-        <p id={`task-${name}-error`} className="text-sm text-destructive">
+        <p id={`task-${name}-error`} className={ERROR_TEXT}>
           {error}
         </p>
       )}

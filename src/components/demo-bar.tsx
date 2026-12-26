@@ -2,7 +2,9 @@
 
 import { useState, useTransition } from "react";
 import { resetDemo } from "@/app/[locale]/actions";
+import { BUTTON, ERROR_TEXT, SECONDARY } from "@/components/styles";
 import { attempt } from "@/lib/attempt";
+import { cn } from "@/lib/utils";
 
 export interface DemoBarLabels {
   notice: string;
@@ -37,12 +39,12 @@ export function DemoBar({ labels }: { labels: DemoBarLabels }) {
         type="button"
         onClick={reset}
         disabled={pending}
-        className="inline-flex min-h-11 items-center rounded-md bg-secondary px-4 font-medium text-foreground disabled:opacity-60"
+        className={cn(BUTTON, SECONDARY, "text-foreground")}
       >
         {pending ? labels.resetting : labels.reset}
       </button>
       {failed && (
-        <p role="alert" className="basis-full text-destructive">
+        <p role="alert" className={cn(ERROR_TEXT, "basis-full")}>
           {labels.failed}
         </p>
       )}

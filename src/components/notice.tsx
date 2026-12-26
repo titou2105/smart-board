@@ -137,7 +137,7 @@ export function NoticeProvider({ labels, children }: { labels: NoticeLabels; chi
         // On a phone, above the fixed "Add a task" bar (1rem + min-h-12).
         className="pointer-events-none fixed inset-x-4 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-20 flex justify-center sm:bottom-6"
       >
-        <div className={shown ? "pointer-events-auto flex w-full max-w-md items-center gap-1 rounded-lg border bg-popover py-1 pr-1 pl-4 text-popover-foreground shadow-float" : undefined}>
+        <div className={shown ? "pointer-events-auto flex w-full max-w-md items-center gap-1 glass rounded-lg py-1 pr-1 pl-4 shadow-float!" : undefined}>
           {/* Always there, even empty: a screen reader only reads what changes inside a region it already knows. */}
           <div role="status" className="min-w-0 flex-1 text-sm break-words">
             {shown && <p key={shown.id}>{shown.text}</p>}
@@ -148,7 +148,7 @@ export function NoticeProvider({ labels, children }: { labels: NoticeLabels; chi
               type="button"
               disabled={undoing}
               onClick={() => shown.notice && act(shown.notice)}
-              className="min-h-11 shrink-0 rounded-md px-3 text-sm font-semibold text-primary underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-60 dark:text-foreground"
+              className="min-h-11 shrink-0 rounded-md px-3 text-sm font-semibold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-60"
             >
               {shown.notice.kind === "added" ? labels.see : labels.undo}
             </button>

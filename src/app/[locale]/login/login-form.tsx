@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { BUTTON, CARD, ERROR_TEXT, PRIMARY, SECTION_LABEL } from "@/components/styles";
 import { attempt } from "@/lib/attempt";
 import { cn } from "@/lib/utils";
 import { requestMagicLink, type LoginState } from "./actions";
@@ -24,8 +25,6 @@ export interface LoginFormLabels {
 // text-lg on phones: iPhone Safari zooms into any field under 16px when it gets the focus (text-base is 15px).
 const FIELD =
   "min-h-11 w-full rounded-md border border-muted-foreground bg-background px-3 py-2 text-lg sm:text-base focus-visible:outline-2 focus-visible:outline-ring";
-const LABEL = "text-xs font-semibold tracking-[.06em] text-muted-foreground uppercase";
-const BUTTON = "inline-flex min-h-11 items-center justify-center rounded-md px-4 font-semibold disabled:opacity-60";
 
 export function LoginForm({ labels }: { labels: LoginFormLabels }) {
   const [state, formAction, pending] = useActionState<LoginState, FormData>(sendLink, { status: "idle" });
@@ -40,13 +39,13 @@ export function LoginForm({ labels }: { labels: LoginFormLabels }) {
   return (
     <>
       {/* Always there, even empty: a screen reader only reads what changes inside a region it already knows. */}
-      <p role="status" className={sent ? "rounded-md border bg-card p-4" : "sr-only"}>
+      <p role="status" className={sent ? cn(CARD, "p-4") : "sr-only"}>
         {sent ? labels.sent.replace("{email}", state.email ?? "") : ""}
       </p>
       {!sent && (
-        <form action={formAction} noValidate className="flex flex-col gap-4">
+        <form action={formAction} noValidate className={cn(CARD, "flex flex-col gap-4 p-4")}>
           <div className="flex flex-col gap-1">
-            <label htmlFor="login-email" className={LABEL}>
+            <label htmlFor="login-email" className={SECTION_LABEL}>
               {labels.email}
             </label>
             <input
@@ -63,11 +62,11 @@ export function LoginForm({ labels }: { labels: LoginFormLabels }) {
             />
           </div>
           {message && (
-            <p id="login-error" role="alert" className="text-sm text-destructive">
+            <p id="login-error" role="alert" className={ERROR_TEXT}>
               {message}
             </p>
           )}
-          <button type="submit" disabled={pending} className={cn(BUTTON, "bg-primary text-primary-foreground")}>
+          <button type="submit" disabled={pending} className={cn(BUTTON, PRIMARY)}>
             {pending ? labels.sending : labels.submit}
           </button>
         </form>

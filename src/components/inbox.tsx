@@ -3,6 +3,7 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import { senderName, type TaskProposal } from "@/core/proposal";
 import { ProposalInbox, type ProposalInboxLabels, type ProposalView } from "@/components/proposal-inbox";
 import { ScanMailsButton, type ScanMailsLabels } from "@/components/scan-mails-button";
+import { SECTION_LABEL } from "@/components/styles";
 import { formLabels } from "@/components/task-list";
 import { readAccessToken } from "@/lib/auth";
 import { authRequired } from "@/lib/auth/session";
@@ -101,7 +102,7 @@ export async function Inbox({ searchParams }: { searchParams: Promise<Record<str
   return (
     <section aria-labelledby="inbox-heading" className="flex flex-col gap-3">
       <div>
-        <h2 id="inbox-heading" tabIndex={-1} className="text-xs font-semibold tracking-[.06em] text-primary uppercase">
+        <h2 id="inbox-heading" tabIndex={-1} className={SECTION_LABEL}>
           {t("heading")} · {proposals.length}
         </h2>
         <p className="mt-1 text-sm text-muted-foreground">{proposals.length > 0 ? t("intro") : t("emptyIntro")}</p>
@@ -115,7 +116,7 @@ export async function Inbox({ searchParams }: { searchParams: Promise<Record<str
             // eslint-disable-next-line @next/next/no-html-link-for-pages
             <a
               href="/api/gmail/connect"
-              className="inline-flex min-h-11 items-center justify-center rounded-md px-4 text-sm font-semibold text-primary hover:bg-secondary"
+              className="inline-flex min-h-11 items-center justify-center rounded-md px-4 text-sm font-semibold underline underline-offset-4 hover:bg-(--glass-surface-2)"
             >
               {gmail.connected ? t("gmailReconnect") : t("gmailConnect")}
             </a>

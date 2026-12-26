@@ -2,7 +2,9 @@
 
 import { useState, useTransition } from "react";
 import { scanMails, type ScanMailsResult } from "@/app/[locale]/actions";
+import { BUTTON, ERROR_TEXT, SECONDARY } from "@/components/styles";
 import { attempt } from "@/lib/attempt";
+import { cn } from "@/lib/utils";
 
 export interface ScanMailsLabels {
   scan: string;
@@ -39,7 +41,7 @@ export function ScanMailsButton({ labels }: { labels: ScanMailsLabels }) {
         type="button"
         onClick={scan}
         disabled={pending}
-        className="inline-flex min-h-11 items-center justify-center rounded-md bg-secondary px-4 font-semibold disabled:opacity-60"
+        className={cn(BUTTON, SECONDARY)}
       >
         {pending ? labels.scanning : labels.scan}
       </button>
@@ -48,7 +50,7 @@ export function ScanMailsButton({ labels }: { labels: ScanMailsLabels }) {
         {pending ? labels.scanning : message && !message.error ? message.text : ""}
       </p>
       {message?.error && (
-        <p role="alert" className="text-sm text-destructive">
+        <p role="alert" className={ERROR_TEXT}>
           {message.text}
         </p>
       )}

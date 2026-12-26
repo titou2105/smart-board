@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { acceptEditedProposal, acceptProposal, rejectProposal, restoreProposal, type TaskFormState } from "@/app/[locale]/actions";
 import { useNotice } from "@/components/notice";
+import { CARD, ERROR_TEXT, SECONDARY, WIDE_BUTTON } from "@/components/styles";
 import { CategoryOptions, TaskForm, type TaskFormLabels } from "@/components/task-form";
 import { attempt } from "@/lib/attempt";
 import { useRefocus } from "@/lib/use-refocus";
@@ -44,7 +45,6 @@ export interface ProposalInboxLabels {
 const FAILED = { ok: false } as const;
 /** An accepted or rejected card takes the focused button away: the message gets the focus, then this heading. */
 const HEADING = "inbox-heading";
-const BUTTON = "inline-flex min-h-11 flex-1 items-center justify-center rounded-md px-4 font-semibold disabled:opacity-60 sm:flex-none";
 
 /**
  * The proposals waiting in the inbox (US-7.1): accept as is, edit then accept, or reject.
@@ -124,7 +124,7 @@ function ProposalCard({
   }
 
   return (
-    <li className="flex flex-col gap-3 rounded-lg border bg-card p-4 shadow-card">
+    <li className={cn(CARD, "flex flex-col gap-3 p-4", editing && "bg-card")}>
       <p className="text-sm text-muted-foreground">
         {proposal.fromLabel} ·{" "}
         <a href={proposal.url} target="_blank" rel="noopener noreferrer" className="-my-3 inline-flex min-h-11 items-center underline underline-offset-4">
@@ -144,7 +144,7 @@ function ProposalCard({
       ) : (
         <>
           <div>
-            <h3 className="font-medium break-words">{proposal.title}</h3>
+            <h3 className="text-base font-semibold tracking-normal break-words">{proposal.title}</h3>
             {proposal.description && <p className="mt-1 text-sm break-words text-muted-foreground">{proposal.description}</p>}
             <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1">
               <p className="text-sm">{proposal.dueDate ? `${labels.due} ${proposal.dueLong}` : labels.noDue}</p>
@@ -163,18 +163,18 @@ function ProposalCard({
             </div>
           </div>
           {error && (
-            <p role="alert" className="text-sm text-destructive">
+            <p role="alert" className={ERROR_TEXT}>
               {error}
             </p>
           )}
           <div className="flex flex-wrap gap-2">
-            <button type="button" disabled={pending} onClick={() => (proposal.dueDate ? run("accept") : onEdit(true))} className={cn(BUTTON, "bg-accent-soft text-primary dark:text-foreground", !proposal.dueDate && "basis-full sm:basis-auto")}>
+            <button type="button" disabled={pending} onClick={() => (proposal.dueDate ? run("accept") : onEdit(true))} className={cn(WIDE_BUTTON, "bg-accent-soft text-primary dark:text-foreground", !proposal.dueDate && "basis-full sm:basis-auto")}>
               {pending && action === "accept" ? labels.accepting : proposal.dueDate ? labels.accept : labels.chooseDate}
             </button>
-            <button ref={editButtonRef} type="button" disabled={pending} onClick={() => onEdit(true)} className={cn(BUTTON, "bg-secondary")}>
+            <button ref={editButtonRef} type="button" disabled={pending} onClick={() => onEdit(true)} className={cn(WIDE_BUTTON, SECONDARY)}>
               {labels.edit}
             </button>
-            <button type="button" disabled={pending} onClick={() => run("reject")} className={cn(BUTTON, "text-muted-foreground hover:bg-secondary")}>
+            <button type="button" disabled={pending} onClick={() => run("reject")} className={cn(WIDE_BUTTON, "text-muted-foreground hover:bg-(--glass-surface-2)")}>
               {pending && action === "reject" ? labels.rejecting : labels.reject}
             </button>
           </div>

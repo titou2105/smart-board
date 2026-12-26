@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { deleteTask, postponeToTomorrow, restoreDueDate, setTaskStatus, updateTaskFields } from "@/app/[locale]/actions";
+import { BADGE, BADGE_NEUTRAL, BUTTON, CLOSE_BUTTON, ERROR_TEXT, PRIMARY, SECONDARY, SECTION_LABEL } from "@/components/styles";
 import { STATUS_NOTICE, useNotice, type Notice } from "@/components/notice";
 import { TaskForm, type TaskFormLabels } from "@/components/task-form";
 import { UrgencyBadge } from "@/components/urgency-badge";
@@ -50,12 +51,10 @@ export interface TaskDetailLabels {
   form: TaskFormLabels;
 }
 
-const BUTTON = "inline-flex min-h-11 items-center rounded-md px-4 font-semibold disabled:opacity-60";
-
 /** Sheet from the bottom on a phone, panel on the right on a computer (shared with the add dialog, US-2.2). */
 export const SHEET_CLASS = cn(
   // pb: keeps the buttons above the iPhone's home indicator when the app runs full screen (US-5.3).
-  "m-0 mt-auto max-h-[85dvh] w-full max-w-none overflow-y-auto rounded-t-lg border bg-card p-0 pb-[env(safe-area-inset-bottom)] text-foreground shadow-float backdrop:bg-black/40",
+  "m-0 mt-auto max-h-[85dvh] w-full max-w-none overflow-y-auto rounded-t-lg border bg-card p-0 pb-[env(safe-area-inset-bottom)] text-foreground shadow-float backdrop:bg-black/40 backdrop:backdrop-blur-sm",
   "sm:mt-0 sm:ml-auto sm:h-dvh sm:max-h-none sm:w-[400px] sm:rounded-none sm:border-y-0 sm:border-r-0",
 );
 
@@ -134,7 +133,7 @@ export function TaskDetailDialog({ task, closeHref, labels }: { task: TaskDetail
             type="button"
             onClick={() => dialogRef.current?.close()}
             aria-label={labels.close}
-            className="grid size-11 shrink-0 place-items-center rounded-md bg-secondary"
+            className={CLOSE_BUTTON}
           >
             ✕
           </button>
@@ -153,34 +152,34 @@ export function TaskDetailDialog({ task, closeHref, labels }: { task: TaskDetail
         <dl className="flex flex-col gap-3">
           {task.description && (
             <div>
-              <dt className="text-xs font-semibold tracking-[.06em] text-muted-foreground uppercase">{labels.description}</dt>
+              <dt className={SECTION_LABEL}>{labels.description}</dt>
               <dd className="mt-1 break-words">{task.description}</dd>
             </div>
           )}
           <div>
-            <dt className="text-xs font-semibold tracking-[.06em] text-muted-foreground uppercase">{labels.dueDate}</dt>
+            <dt className={SECTION_LABEL}>{labels.dueDate}</dt>
             <dd className="mt-1 flex flex-wrap items-center gap-2">
               <span className={cn(task.urgency === "overdue" && "font-medium text-destructive")}>{task.dueLong}</span>
               {task.urgency && <UrgencyBadge urgency={task.urgency} label={labels.urgency[task.urgency]} />}
             </dd>
           </div>
           <div>
-            <dt className="text-xs font-semibold tracking-[.06em] text-muted-foreground uppercase">{labels.status}</dt>
+            <dt className={SECTION_LABEL}>{labels.status}</dt>
             <dd className="mt-1 flex flex-wrap items-center gap-2">
-              <span className={cn(task.status === "in_progress" && "rounded-sm bg-primary px-1.5 text-sm font-semibold text-primary-foreground")}>
+              <span className={cn(task.status === "in_progress" && cn(BADGE, "bg-primary text-primary-foreground"))}>
                 {task.statusLabel}
               </span>
-              {task.categoryLabel && <span className="rounded-sm bg-secondary px-1.5 text-xs">{task.categoryLabel}</span>}
+              {task.categoryLabel && <span className={cn(BADGE, BADGE_NEUTRAL)}>{task.categoryLabel}</span>}
             </dd>
           </div>
           <div>
-            <dt className="text-xs font-semibold tracking-[.06em] text-muted-foreground uppercase">{labels.origin}</dt>
+            <dt className={SECTION_LABEL}>{labels.origin}</dt>
             <dd className="mt-1 text-muted-foreground">{task.originLabel}</dd>
           </div>
         </dl>
 
         {error && (
-          <p role="alert" className="text-sm text-destructive">
+          <p role="alert" className={ERROR_TEXT}>
             {error}
           </p>
         )}
@@ -188,16 +187,16 @@ export function TaskDetailDialog({ task, closeHref, labels }: { task: TaskDetail
         {/* One primary action (design system), the others secondary. */}
         <div className="flex flex-wrap gap-2 pt-2">
           {task.status === "done" ? (
-            <button type="button" disabled={pending} onClick={() => changeStatus("todo")} className={cn(BUTTON, "bg-primary text-primary-foreground")}>
+            <button type="button" disabled={pending} onClick={() => changeStatus("todo")} className={cn(BUTTON, PRIMARY)}>
               {labels.reopen}
             </button>
           ) : (
-            <button type="button" disabled={pending} onClick={() => changeStatus("done")} className={cn(BUTTON, "bg-primary text-primary-foreground")}>
+            <button type="button" disabled={pending} onClick={() => changeStatus("done")} className={cn(BUTTON, PRIMARY)}>
               {labels.markDone}
             </button>
           )}
           {task.status === "todo" && (
-            <button type="button" disabled={pending} onClick={() => changeStatus("in_progress")} className={cn(BUTTON, "bg-secondary")}>
+            <button type="button" disabled={pending} onClick={() => changeStatus("in_progress")} className={cn(BUTTON, SECONDARY)}>
               {labels.start}
             </button>
           )}
@@ -206,16 +205,16 @@ export function TaskDetailDialog({ task, closeHref, labels }: { task: TaskDetail
               type="button"
               disabled={pending}
               onClick={() => run(() => postponeToTomorrow(task.id), { notice: { kind: "postponed", undo: () => restoreDueDate(task.id, task.dueDate) } })}
-              className={cn(BUTTON, "bg-secondary")}
+              className={cn(BUTTON, SECONDARY)}
             >
               {labels.tomorrow}
             </button>
           )}
-          <button type="button" ref={editButtonRef} disabled={pending} onClick={() => { setError(null); setEditing(true); }} className={cn(BUTTON, "bg-secondary")}>
+          <button type="button" ref={editButtonRef} disabled={pending} onClick={() => { setError(null); setEditing(true); }} className={cn(BUTTON, SECONDARY)}>
             {labels.edit}
           </button>
           {!confirmingDelete && (
-            <button type="button" ref={deleteButtonRef} disabled={pending} onClick={() => { setError(null); setConfirmingDelete(true); }} className={cn(BUTTON, "bg-secondary text-destructive")}>
+            <button type="button" ref={deleteButtonRef} disabled={pending} onClick={() => { setError(null); setConfirmingDelete(true); }} className={cn(BUTTON, SECONDARY, "text-destructive")}>
               {labels.delete}
             </button>
           )}
@@ -225,7 +224,7 @@ export function TaskDetailDialog({ task, closeHref, labels }: { task: TaskDetail
           // role="alert": a screen reader reads the question as soon as it appears.
           <div role="alert" className="flex flex-col gap-3 rounded-md border border-destructive p-3">
             <p className="font-medium">{labels.deleteConfirm}</p>
-            {deleteFailed && <p className="text-sm text-destructive">{labels.deleteFailed}</p>}
+            {deleteFailed && <p className={ERROR_TEXT}>{labels.deleteFailed}</p>}
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
@@ -243,7 +242,7 @@ export function TaskDetailDialog({ task, closeHref, labels }: { task: TaskDetail
                   setConfirmingDelete(false);
                   setDeleteFailed(false);
                 }}
-                className={cn(BUTTON, "bg-secondary")}
+                className={cn(BUTTON, SECONDARY)}
               >
                 {labels.deleteCancel}
               </button>
