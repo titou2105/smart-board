@@ -4,7 +4,10 @@ import fr from "../../../messages/fr.json";
 import { resolveAssistantProvider } from "./index";
 import { createMockAssistant } from "./mock";
 
-const mockAssistant = createMockAssistant(fr.Assistant.questions);
+/** Wednesday 16 December 2026, 23:30 UTC: already Thursday 17 in Paris, the day the app goes by. */
+const lateEvening = () => new Date("2026-12-16T23:30:00Z");
+const wednesday = () => new Date("2026-12-16T12:00:00Z");
+const mockAssistant = createMockAssistant(fr.Assistant.questions, wednesday);
 
 describe("mockAssistant", () => {
   it("asks for the due date only, never for a description (US-19.6)", async () => {
@@ -12,14 +15,33 @@ describe("mockAssistant", () => {
     expect(turn.missingFields).toEqual(["dueDate"]);
     expect(turn.questions).toEqual({ dueDate: fr.Assistant.questions.dueDate });
 
-    turn = await mockAssistant.reply("2026-11-20", turn.draft);
+    turn = await mockAssistant.reply("2026-12-20", turn.draft);
     expect(turn.missingFields).toEqual([]);
     expect(turn.questions).toEqual({});
-    expect(turn.draft).toEqual({ title: "Appeler le plombier", dueDate: "2026-11-20" });
+    expect(turn.draft).toEqual({ title: "Appeler le plombier", dueDate: "2026-12-20" });
   });
 
-  it("asks again when the date is invalid", async () => {
-    const turn = await mockAssistant.reply("vendredi", { title: "a", description: "b" });
+  it("fills the title and the due date from one sentence, and asks nothing (US-19.4)", async () => {
+    const turn = await mockAssistant.reply("Appeler le garage vendredi prochain pour la révision", {});
+    expect(turn.draft).toEqual({ title: "Appeler le garage pour la révision", dueDate: "2026-12-18" });
+    expect(turn.questions).toEqual({});
+    expect(turn.deducedFields).toEqual(["title", "dueDate"]);
+  });
+
+  it("asks for the title when the sentence is only a date", async () => {
+    const turn = await mockAssistant.reply("demain", {});
+    expect(turn.draft).toEqual({ dueDate: "2026-12-17" });
+    expect(turn.missingFields).toEqual(["title"]);
+  });
+
+  it("counts from the day in Paris, not on the server", async () => {
+    const turn = await createMockAssistant(fr.Assistant.questions, lateEvening).reply("Payer le loyer demain", {});
+    expect(turn.draft.dueDate).toBe("2026-12-18");
+  });
+
+  it("asks again when the answer holds no date", async () => {
+    const turn = await mockAssistant.reply("bientôt", { title: "a", description: "b" });
+    expect(turn.draft).toEqual({ title: "a", description: "b" });
     expect(turn.missingFields).toEqual(["dueDate"]);
   });
 
