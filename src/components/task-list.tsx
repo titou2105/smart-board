@@ -8,7 +8,6 @@ import { BADGE, BADGE_NEUTRAL, CARD, PRIMARY, SECTION_LABEL } from "@/components
 import { TaskDetailDialog, type TaskDetailLabels, type TaskDetailView } from "@/components/task-detail-dialog";
 import type { TaskFormLabels } from "@/components/task-form";
 import { addDays, APP_TIME_ZONE, canPostponeToTomorrow, DUE_GROUPS, groupByDueDate, todayIn, urgencyOf } from "@/core/due-groups";
-import { UrgencyBadge } from "@/components/urgency-badge";
 import type { Task } from "@/core/task";
 import { redirect } from "next/navigation";
 import { AuthRequiredError } from "@/core/task-repository";
@@ -60,10 +59,11 @@ export function listHref(filter: CategoryFilter, taskId?: string, adding = false
   return { pathname: "/", query };
 }
 
+/** The group's title says "late" or "today": the row does not repeat it (US-19.5), the detail has the badge. */
 async function TaskRow({ task, today, showDate, openHref, t }: { task: Task; today: string; showDate: boolean; openHref: ReturnType<typeof listHref>; t: T }) {
   const format = await getFormatter();
   const done = task.status === "done";
-  const urgency = urgencyOf(task, today);
+  const overdue = urgencyOf(task, today) === "overdue";
   // dueDate is a calendar day: format it in UTC so it never shifts by a day.
   const shortDate = format.dateTime(new Date(task.dueDate + "T00:00:00Z"), {
     weekday: "short",
@@ -97,10 +97,7 @@ async function TaskRow({ task, today, showDate, openHref, t }: { task: Task; tod
       >
         <p className={cn("font-medium break-words", done && "text-muted-foreground line-through")}>{task.title}</p>
         <p id={infoId} className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
-          {/* The badge sits on the task itself, so the signal survives any view (US-4.2). */}
-          {urgency && <UrgencyBadge urgency={urgency} label={t(`urgency.${urgency}`)} />}
-          {urgency === "overdue" && <span className="font-medium text-foreground">{shortDate}</span>}
-          {!urgency && showDate && <span>{relative}</span>}
+          {showDate && <span className={overdue ? "font-medium text-foreground" : undefined}>{relative}</span>}
           {task.status === "in_progress" && (
             <span className={cn(BADGE, "bg-primary text-primary-foreground")}>
               {t("inProgress")}
@@ -129,16 +126,11 @@ export async function TaskList({ searchParams }: { searchParams: Promise<Record<
   } catch (error) {
     // No valid session for the real online tasks (US-5.2): sign in again.
     if (error instanceof AuthRequiredError) redirect("/api/auth/expired");
-    const cause = await sourceErrorText(error);
+    const whatToDo = await sourceErrorText(error);
     return (
       <div role="alert" className="rounded-lg border border-destructive bg-card p-4 text-sm">
         <p className="font-medium text-destructive">{t("error")}</p>
-        <p className="mt-1 text-muted-foreground">{cause.message}</p>
-        {cause.details.length > 0 && (
-          <ul className="mt-2 list-disc pl-5 text-muted-foreground">
-            {cause.details.map((detail) => <li key={detail}>{detail}</li>)}
-          </ul>
-        )}
+        <p className="mt-1 text-muted-foreground">{whatToDo}</p>
       </div>
     );
   }
@@ -149,7 +141,7 @@ export async function TaskList({ searchParams }: { searchParams: Promise<Record<
   if (allTasks.length === 0) {
     return (
       <>
-        <div className="flex flex-col gap-4">
+        <div data-empty-list className="flex flex-col gap-4">
           <p className="rounded-lg border border-dashed p-6 text-center text-muted-foreground">{t("empty")}</p>
           <Demo />
         </div>

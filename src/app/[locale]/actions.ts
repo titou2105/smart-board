@@ -22,6 +22,7 @@ import { getGmailTokenStore } from "@/lib/mail/token-store";
 import { getProposalRepository } from "@/lib/proposals";
 import { getTaskRepository, isDemoMode, resetDemoTasks, visitorLocale } from "@/lib/tasks";
 import { DemoFullError } from "@/lib/tasks/demo-repository";
+import { logSourceError } from "@/lib/source-error";
 
 // Server Actions run on the server: the browser never touches data/tasks.json directly.
 // Their inputs come from the browser, so each one checks them before use.
@@ -43,6 +44,7 @@ async function applyChange(id: string, changes: TaskChanges): Promise<ActionResu
   try {
     await getTaskRepository().update(id, changes);
   } catch (error) {
+    logSourceError("update", error);
     return { ok: false, demoFull: error instanceof DemoFullError };
   }
   refresh(); // re-render the page with the updated list and weekly summary
@@ -138,6 +140,7 @@ async function addTask(formData: FormData, source: TaskSource): Promise<TaskForm
     const { id, category } = await getTaskRepository().add({ ...values, category: values.category || undefined, source });
     task = { id, category };
   } catch (error) {
+    logSourceError("add", error);
     return { status: "error", values, demoFull: error instanceof DemoFullError };
   }
   refresh();
@@ -155,7 +158,7 @@ export type AskAssistantResult =
   | { ok: false; error: "required" | "tooLong" | "unavailable" | AssistantFailure | "failed" };
 
 /**
- * "Préparer la carte" (US-6.1): the assistant reads one sentence and returns a pre-filled card,
+ * "Préparer la tâche" (US-6.1): the assistant reads one sentence and returns a pre-filled card,
  * its missing fields and its question (D26). Nothing is saved here: the user still checks and saves the card.
  */
 export async function askAssistant(sentence: string): Promise<AskAssistantResult> {
@@ -194,7 +197,8 @@ export async function deleteTask(id: string): Promise<{ ok: boolean }> {
   if (typeof id !== "string" || !id.trim()) return { ok: false };
   try {
     await getTaskRepository().delete(id);
-  } catch {
+  } catch (error) {
+    logSourceError("delete", error);
     return { ok: false };
   }
   refresh();
@@ -218,25 +222,26 @@ async function acceptWith(id: string, edits: TaskDraft & { category?: TaskCatego
     const { id: taskId, category } = await getTaskRepository().add(input);
     task = { id: taskId, category };
   } catch (error) {
+    logSourceError("inbox", error);
     return { ok: false, demoFull: error instanceof DemoFullError };
   }
   try {
     await proposals.remove(id);
   } catch (error) {
     // The task is saved: only the proposal stays in the inbox, and the user can reject it.
-    console.error("[inbox]", error instanceof Error ? error.message : error);
+    logSourceError("inbox", error);
   }
   refresh();
   return { ok: true, task };
 }
 
-/** "Accepter" on a proposal, as proposed (US-7.1), with the category picked on the card (US-19.3; "" means none). */
+/** "Ajouter" on a proposal, as proposed (US-7.1), with the category picked on the card (US-19.3; "" means none). */
 export async function acceptProposal(id: string, category: string): Promise<AcceptResult> {
   if (category === "") return acceptWith(id, {});
   return typeof category === "string" && isTaskCategory(category) ? acceptWith(id, { category }) : { ok: false };
 }
 
-/** "Modifier" then "Accepter" (US-7.1): the edited fields are checked like any task form. */
+/** "Modifier" then "Ajouter" (US-7.1): the edited fields are checked like any task form. */
 export async function acceptEditedProposal(id: string, _previous: TaskFormState, formData: FormData): Promise<TaskFormState> {
   const values = {
     title: String(formData.get("title") ?? "").trim(),
@@ -269,7 +274,8 @@ async function changeInbox(id: string, change: "remove" | "restore"): Promise<{ 
   if (authRequired(process.env.DATA_PROVIDER) && !(await readAccessToken())) return { ok: false };
   try {
     await getProposalRepository()[change](id);
-  } catch {
+  } catch (error) {
+    logSourceError("inbox", error);
     return { ok: false };
   }
   refresh();
@@ -281,7 +287,7 @@ export type ScanMailsResult =
   | { ok: false; error: "unavailable" | "mailDisconnected" | AssistantFailure | "failed" };
 
 /**
- * "Relever mes mails" (US-7.2): reads the recent emails, spots those that ask for an action, and drops one proposal
+ * "Chercher dans mes mails" (US-7.2): reads the recent emails, spots those that ask for an action, and drops one proposal
  * per email in the inbox. Only the proposal's own words and a link are saved, never the email (buildProposalsFromMails).
  */
 export async function scanMails(): Promise<ScanMailsResult> {
@@ -318,7 +324,8 @@ export async function postponeToTomorrow(id: string): Promise<ActionResult> {
       refresh(); // the page is out of date: show the task as it is now, without the button
       return { ok: false };
     }
-  } catch {
+  } catch (error) {
+    logSourceError("postpone", error);
     return { ok: false };
   }
   return applyChange(id, { dueDate: addDays(today, 1) });

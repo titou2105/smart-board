@@ -163,7 +163,7 @@ function SentenceStep({
 }: {
   sentence: string;
   onSentenceChange: (sentence: string) => void;
-  /** True when the sentence was already sent from the home screen: no second press on "Préparer la carte". */
+  /** True when the sentence was already sent from the home screen: no second press on "Préparer la tâche". */
   takeLaunch: () => boolean;
   labels: AssistantLabels;
   cancel: string;

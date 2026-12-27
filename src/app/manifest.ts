@@ -11,7 +11,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Smart Board",
     short_name: "Smart Board",
-    description: "Say it, it's sorted. A to-do list where the assistant asks what's missing.",
+    description: "Say it, it's sorted. A to-do list where the assistant prepares your task and shows what's missing.",
     start_url: "/",
     scope: "/",
     display: "standalone",

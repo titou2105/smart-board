@@ -1,13 +1,16 @@
-import { getLocale, getTranslations } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 import { TaskSourceError } from "@/core/task-repository";
 
+/** Writes the whole cause in the server log (terminal, or Vercel → Logs): the screen never shows it (US-19.5). */
+export function logSourceError(scope: string, error: unknown): void {
+  console.error(`[${scope}]`, error instanceof Error ? error.message : error, error instanceof TaskSourceError ? error.details : []);
+}
+
 /**
- * Why the tasks or the inbox could not be read, for the error box. The causes are written in French, for the
- * owner setting the app up: in another language, the screen points to the server log instead of mixing languages.
+ * What to do when the tasks or the inbox could not be read, for the error box.
+ * The cause names files, variables or commands: it goes to the server log only.
  */
-export async function sourceErrorText(error: unknown): Promise<{ message: string; details: string[] }> {
-  console.error("[source]", error instanceof Error ? error.message : error, error instanceof TaskSourceError ? error.details : []);
-  if (error instanceof TaskSourceError && (await getLocale()) === "fr") return { message: error.message, details: error.details };
-  const t = await getTranslations("Tasks");
-  return { message: t("errorHint"), details: [] };
+export async function sourceErrorText(error: unknown): Promise<string> {
+  logSourceError("source", error);
+  return (await getTranslations("Tasks"))("errorHint");
 }

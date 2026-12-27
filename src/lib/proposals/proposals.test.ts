@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { validateProposalFile } from "@/core/proposal";
 import { TaskSourceError } from "@/core/task-repository";
+import { addDays } from "@/core/due-groups";
 import { buildSampleProposals } from "@/mocks/proposals";
 import { buildSampleMails } from "@/mocks/mails";
 import { createDemoProposalRepository, decodeHandledIds, encodeHandledIds } from "./demo-repository";
@@ -31,6 +32,22 @@ describe("buildSampleProposals", () => {
     expect(samples("en")[0].title).not.toBe(samples("fr")[0].title);
     // The insurance email gives no deadline: its proposal has none either.
     expect(samples().find((proposal) => proposal.id === "mail-m08")?.dueDate).toBe("");
+  });
+});
+
+describe("sample due dates (US-19.5)", () => {
+  // Monday 14 to Sunday 20 December 2026: whatever the day of the visit, the date matches the weekday in the email.
+  it.each([14, 15, 16, 17, 18, 19, 20])("match the emails on December %i", (day) => {
+    const today = `2026-12-${day}`;
+    const proposals = buildSampleProposals(today, "fr", NOW);
+    const due = (id: string) => proposals.find((proposal) => proposal.id === id)!.dueDate;
+    const weekday = (date: string) => new Date(date + "T00:00:00Z").getUTCDay();
+    expect(weekday(due("mail-m01"))).toBe(3); // the dentist: "avant mercredi midi"
+    expect(weekday(due("mail-m04"))).toBe(4); // Claire: "d'ici jeudi"
+    expect(weekday(due("mail-m06"))).toBe(4); // the school: "avant vendredi"
+    for (const id of ["mail-m01", "mail-m04", "mail-m06"]) {
+      expect(due(id) > today && due(id) <= addDays(today, 7)).toBe(true);
+    }
   });
 });
 

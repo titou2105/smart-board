@@ -1,4 +1,4 @@
-import { addDays } from "@/core/due-groups";
+import { addDays, nextWeekday } from "@/core/due-groups";
 import { buildProposalsFromMails, type DetectedTask } from "@/core/mail-detection";
 import type { Mail } from "@/core/mail";
 import type { TaskProposal } from "@/core/proposal";
@@ -8,12 +8,18 @@ import { buildSampleMails } from "./mails";
 /** The words of a sample task, written once per interface language. */
 type SampleText = Record<Locale, Pick<TaskProposal, "title" | "description">>;
 
-/** What the sample detector "finds" in one sample email: its words, and a due date in "days from today" (null: none). */
+/** What the sample detector "finds" in one sample email: its words, and how its due date follows from today. */
 interface SampleTask {
   mailId: string;
   text: SampleText;
-  dueInDays: number | null;
+  due: (today: string) => string;
 }
+
+const inDays = (days: number) => (today: string) => addDays(today, days);
+/** For an email that names a weekday: the date always falls on that day, whenever the demo is opened (US-19.5). */
+const WEDNESDAY = 3;
+const THURSDAY = 4;
+const next = (weekday: number) => (today: string) => nextWeekday(today, weekday);
 
 // Made-up proposals only, each one built from a sample email flagged needsAction (src/mocks/mails.ts):
 // what a good assistant would suggest (US-7.2). The demo is public: nothing here may reveal anything about Thomas.
@@ -24,7 +30,7 @@ const SAMPLE_TASKS: SampleTask[] = [
       en: { title: "Confirm the dentist appointment", description: "Click the link in the email to confirm Thursday 10 am, before Wednesday noon." },
       fr: { title: "Confirmer le rendez-vous chez le dentiste", description: "Cliquer sur le lien du mail pour confirmer jeudi 10 h, avant mercredi midi." },
     },
-    dueInDays: 2,
+    due: next(WEDNESDAY), // "avant mercredi midi"
   },
   {
     mailId: "m03",
@@ -32,7 +38,7 @@ const SAMPLE_TASKS: SampleTask[] = [
       en: { title: "Pay the November energy bill", description: "€84.20 to pay from the customer account." },
       fr: { title: "Payer la facture d'énergie de novembre", description: "84,20 € à régler depuis l'espace client." },
     },
-    dueInDays: 10,
+    due: inDays(10),
   },
   {
     mailId: "m04",
@@ -40,7 +46,7 @@ const SAMPLE_TASKS: SampleTask[] = [
       en: { title: "Answer Claire about Saturday's dinner", description: "Say whether I'm coming and whether I bring a dessert." },
       fr: { title: "Répondre à Claire pour le dîner de samedi", description: "Dire si je viens et si j'apporte un dessert." },
     },
-    dueInDays: 3,
+    due: next(THURSDAY), // "d'ici jeudi"
   },
   {
     mailId: "m06",
@@ -48,7 +54,7 @@ const SAMPLE_TASKS: SampleTask[] = [
       en: { title: "Return the museum trip permission slip", description: "Sign the form and give it back to school with €6." },
       fr: { title: "Rendre l'autorisation de sortie au musée", description: "Signer le formulaire et le rendre à l'école avec 6 €." },
     },
-    dueInDays: 4,
+    due: next(THURSDAY), // "avant vendredi"
   },
   {
     mailId: "m08",
@@ -57,7 +63,7 @@ const SAMPLE_TASKS: SampleTask[] = [
       fr: { title: "Envoyer la facture de réparation à l'assurance", description: "Déposer en ligne une photo de la facture pour le dossier dégât des eaux." },
     },
     // The email gives no deadline: the user picks one before accepting.
-    dueInDays: null,
+    due: () => "",
   },
 ];
 
@@ -67,10 +73,10 @@ const SAMPLE_TASKS: SampleTask[] = [
  */
 export function detectSampleTasks(mails: Mail[], today: string, locale: Locale): DetectedTask[] {
   const ids = new Set(mails.map((mail) => mail.id));
-  return SAMPLE_TASKS.filter(({ mailId }) => ids.has(mailId)).map(({ mailId, text, dueInDays }) => ({
+  return SAMPLE_TASKS.filter(({ mailId }) => ids.has(mailId)).map(({ mailId, text, due }) => ({
     mailId,
     ...text[locale],
-    dueDate: dueInDays === null ? "" : addDays(today, dueInDays),
+    dueDate: due(today),
   }));
 }
 

@@ -19,8 +19,9 @@ Et beaucoup de tâches ne sont jamais notées : elles dorment dans un mail ou un
 - **Moment d'usage** : quand une tâche surgit, puis le matin pour faire le point.
 
 ### La promesse
-**« Dis-le, c'est rangé. »** Tu dis ta tâche comme elle te vient. L'assistant comprend ce qu'il peut,
-**te pose les questions qui manquent**, une à la fois, et la tâche arrive complète dans ta liste.
+**« Dis-le, c'est rangé. »** Tu dis ta tâche comme elle te vient. L'assistant comprend ce qu'il peut
+et te présente une **fiche pré-remplie**, où **ce qui manque est mis en évidence**. Tu complètes, tu enregistres :
+la tâche arrive complète dans ta liste.
 
 ### Ce que l'app peut devenir (horizon 3 mois, mi-février 2027)
 **L'ambition** : passer d'une to-do qu'on remplit à la main à un **outil branché sur le quotidien**. Les tâches
@@ -56,7 +57,7 @@ app mobile native (Expo).
 ### Principes produit
 1. **Pas de tâche incomplète** : titre et échéance sont obligatoires, l'assistant insiste, poliment. La description est facultative : il ne la demande jamais.
 2. **L'assistant propose, tu valides** : s'il déduit une info (ex. « vendredi » → une date), il la montre avant d'enregistrer.
-3. **Une question à la fois** : jamais un formulaire déguisé.
+3. **Jamais un formulaire vide** (D26) : dans l'app, une phrase suffit pour obtenir une fiche pré-remplie ; il ne reste qu'à compléter ce qui manque. `/tache`, lui, pose ses questions en un seul message.
 4. **Une tâche, ce sont des données ; l'écran n'est qu'une vue** : les regroupements (par statut, par échéance…)
    sont calculés, pas figés dans une structure de colonnes.
 5. **Gratuit d'abord** : tout marche sans clé ni carte bancaire (Claude Code via l'abonnement, sinon mode mock).

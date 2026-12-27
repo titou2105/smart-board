@@ -43,7 +43,7 @@ cette application » : c'est normal en mode Test, clique sur **Continuer**. Le j
 ## Relever ses mails dans l'app (US-7.3)
 
 Avec `DATA_PROVIDER=file` (ou `supabase`), `MAIL_PROVIDER=gmail` et `LLM_PROVIDER=claude-code`, le bouton
-« Relever mes mails » de la boîte de réception lit tes 20 derniers mails et y dépose les tâches repérées.
+« Chercher dans mes mails » de la boîte de réception lit tes 20 derniers mails et y dépose les tâches repérées.
 Un mail déjà analysé n'est jamais renvoyé à Claude (`scannedMailIds` dans `data/proposals.json`) ;
 pour tout faire relire, supprime la ligne `scannedMailIds` de ce fichier.
 Avec l'assistant fictif (`LLM_PROVIDER=mock` ou vide), le bouton n'apparaît pas sur une vraie boîte mail : il ne connaît
@@ -62,7 +62,7 @@ une ligne par compte, lue seulement par le serveur). Il ne passe jamais par le n
 2. **Supabase** : lance [`supabase/migrations/005-gmail-tokens.sql`](../supabase/migrations/005-gmail-tokens.sql) (voir docs/supabase.md).
 3. **Vercel** (projet de l'app, environnement **Production**) : `GOOGLE_CLIENT_ID` et `GOOGLE_CLIENT_SECRET` du client Web,
    `MAIL_PROVIDER=gmail`, `LLM_PROVIDER=claude` et `ANTHROPIC_API_KEY` (payant, voir docs/claude-api.md), puis redéploie.
-4. Dans l'app : **Connecter Gmail** (à côté de « Relever mes mails »), accepte sur la page Google, puis **Relever mes mails**.
+4. Dans l'app : **Connecter Gmail** (à côté de « Chercher dans mes mails »), accepte sur la page Google, puis **Chercher dans mes mails**.
 
 Le bouton n'apparaît en ligne qu'avec `LLM_PROVIDER=claude` et `MAIL_PROVIDER=gmail`, jamais sur la démo.
 Tous les 7 jours (mode Test), Google coupe la connexion : le relevé le dit, clique sur **Reconnecter Gmail**.
@@ -85,7 +85,7 @@ Mise en place, sur le projet de l'app (`smart-board-nq4f`), **jamais sur la dém
 3. **Redéploie** : ces variables ne sont prises en compte qu'au déploiement suivant.
 
 Bon à savoir :
-- Un mail **lu avant le relevé** (sur le téléphone, par exemple) n'est pas analysé. « Relever mes mails », lui, lit les
+- Un mail **lu avant le relevé** (sur le téléphone, par exemple) n'est pas analysé. « Chercher dans mes mails », lui, lit les
   20 derniers mails, lus ou non.
 - **Gmail déconnecté** (tous les 7 jours en mode Test) : le relevé efface la connexion morte, et l'app affiche
   « Gmail n'est pas connecté » à ta prochaine visite. Clique sur **Connecter Gmail**.

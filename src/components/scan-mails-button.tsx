@@ -18,7 +18,7 @@ export interface ScanMailsLabels {
 }
 
 /**
- * "Relever mes mails" (US-7.2): asks the server to read the emails and drop proposals in the inbox.
+ * "Chercher dans mes mails" (US-7.2): asks the server to read the emails and drop proposals in the inbox.
  * The result stays under the button: how many proposals arrived, or why it failed (same messages as US-6.6).
  */
 export function ScanMailsButton({ labels }: { labels: ScanMailsLabels }) {

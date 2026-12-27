@@ -15,7 +15,7 @@ Mesure du 18/12/2026 sur les 20 phrases de l'éval : 97 % de champs justes pour 
 Pour Opus : `$env:ASSISTANT_MODEL="claude-opus-5-5"; npm run assistant:eval -- --provider claude` (PowerShell).
 
 ## Le relevé des mails (US-7.4)
-Avec `LLM_PROVIDER=claude`, « Relever mes mails » passe aussi par l'API : **un seul appel par relevé**, pour tous les
+Avec `LLM_PROVIDER=claude`, « Chercher dans mes mails » passe aussi par l'API : **un seul appel par relevé**, pour tous les
 mails pas encore analysés (20 au plus). Il compte pour 1 dans le plafond du jour (`ASSISTANT_DAILY_LIMIT`), comme une carte.
 
 Mesure du 21/12/2026 sur les 20 mails fictifs (`npm run detection:eval -- --provider claude`) : 20/20 mails bien
@@ -46,5 +46,5 @@ La clé `ANTHROPIC_API_KEY` n'est lue que par le serveur, au moment de l'appel. 
 
 ## Si ça ne marche pas
 - « La clé de l'API Claude est absente ou refusée » : la clé manque, est mal copiée ou a été supprimée.
-- « L'assistant n'a pas pu préparer la carte » : regarde le log du serveur (Vercel → Logs). `credit balance is too low` = plus de crédit.
+- « L'assistant n'a pas pu préparer la tâche » : regarde le log du serveur (Vercel → Logs). `credit balance is too low` = plus de crédit.
 - « Compteur de l'assistant illisible » dans le log : l'étape 4 n'a pas été faite.

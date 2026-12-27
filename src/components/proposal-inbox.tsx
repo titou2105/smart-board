@@ -28,7 +28,7 @@ export interface ProposalInboxLabels {
   due: string;
   /** Shown instead of the date when the email gave none. */
   noDue: string;
-  /** Replaces "Accepter" in that case (US-19.3): the button opens the form on the date. */
+  /** Replaces "Ajouter" in that case (US-19.3): the button opens the form on the date. */
   chooseDate: string;
   openMail: string;
   accept: string;
@@ -38,7 +38,7 @@ export interface ProposalInboxLabels {
   rejecting: string;
   failed: string;
   demoFull: string;
-  /** The edit form: its "save" button reads "Accepter". */
+  /** The edit form: its "save" button reads "Ajouter". */
   form: TaskFormLabels;
 }
 
@@ -84,7 +84,7 @@ function ProposalCard({
   const rememberFocus = useRefocus(pending);
   const [action, setAction] = useState<"accept" | "reject" | null>(null);
   const [error, setError] = useState<string | null>(null);
-  // Picked on the card, so that "Accepter" is still one click (US-19.3); also what the form starts from.
+  // Picked on the card, so that "Ajouter" is still one click (US-19.3); also what the form starts from.
   const [category, setCategory] = useState("");
   const editButtonRef = useRef<HTMLButtonElement>(null);
   // Leaving the form gives the focus back to "Modifier", which opened it.
