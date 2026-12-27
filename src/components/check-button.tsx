@@ -3,6 +3,7 @@
 import { useOptimistic, useState, useTransition } from "react";
 import { setTaskDone, setTaskStatus } from "@/app/[locale]/actions";
 import { useNotice } from "@/components/notice";
+import { ERROR_TEXT } from "@/components/styles";
 import type { TaskStatus } from "@/core/task";
 import { attempt } from "@/lib/attempt";
 import { cn } from "@/lib/utils";
@@ -51,7 +52,7 @@ export function CheckButton({ id, status, label, failed, demoFull }: { id: strin
         </span>
       </button>
       {error && (
-        <p role="alert" className="order-last basis-full pb-2 pl-12 text-sm text-destructive">
+        <p role="alert" className={cn(ERROR_TEXT, "order-last mb-2 ml-12 basis-full")}>
           {error}
         </p>
       )}

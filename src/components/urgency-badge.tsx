@@ -1,3 +1,4 @@
+import { BADGE } from "@/components/styles";
 import type { Urgency } from "@/core/due-groups";
 import { cn } from "@/lib/utils";
 
@@ -5,11 +6,11 @@ import { cn } from "@/lib/utils";
 
 // dark:text-foreground: on the soft accent background, the dark theme's accent is too pale to read (4.2:1, below 4.5:1).
 const STYLE: Record<Urgency, string> = {
-  overdue: "bg-destructive text-destructive-foreground",
+  overdue: "bg-danger-soft text-destructive",
   today: "bg-accent-soft text-primary dark:text-foreground",
 };
 
 /** "En retard" / "Aujourd'hui" badge on an unfinished task (US-4.2). */
 export function UrgencyBadge({ urgency, label }: { urgency: Urgency; label: string }) {
-  return <span className={cn("rounded-sm px-1.5 text-xs font-semibold", STYLE[urgency])}>{label}</span>;
+  return <span className={cn(BADGE, STYLE[urgency])}>{label}</span>;
 }

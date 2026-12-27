@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import { Plus_Jakarta_Sans } from "next/font/google";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
@@ -9,9 +9,9 @@ import { routing } from "@/i18n/routing";
 import { APP_COLORS } from "@/lib/app-colors";
 import "../globals.css";
 
-// Inter is the design system font. Its variable is mapped to --font-sans in globals.css.
-const inter = Inter({
-  variable: "--font-inter",
+// Plus Jakarta Sans is the design system font. Its variable is mapped to --font-sans in globals.css.
+const jakarta = Plus_Jakarta_Sans({
+  variable: "--font-jakarta",
   subsets: ["latin"],
 });
 
@@ -67,8 +67,9 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
   return (
     // suppressHydrationWarning: next-themes adds the "dark" class before React loads, on purpose.
     // scroll-pb: on a phone, the focused element never stops behind the fixed "Add a task" bar.
-    <html lang={locale} className={`${inter.variable} h-full scroll-pb-[calc(6rem+env(safe-area-inset-bottom))] antialiased sm:scroll-pb-0`} suppressHydrationWarning>
-      <body className="min-h-full flex flex-col">
+    // No fixed height on <html>: the halo (background of <body>) would repeat at every screen height.
+    <html lang={locale} className={`${jakarta.variable} scroll-pb-[calc(6rem+env(safe-area-inset-bottom))] antialiased sm:scroll-pb-0`} suppressHydrationWarning>
+      <body className="flex flex-col">
         <ThemeProvider>
           <NextIntlClientProvider>
             <NoticeProvider labels={noticeLabels}>{children}</NoticeProvider>

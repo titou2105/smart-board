@@ -4,9 +4,10 @@ import { connection } from "next/server";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { CheckButton } from "@/components/check-button";
 import { AddTaskDialog, type AssistantLabels } from "@/components/add-task-dialog";
+import { BADGE, BADGE_NEUTRAL, BUTTON, CARD, PRIMARY, SECTION_LABEL } from "@/components/styles";
 import { TaskDetailDialog, type TaskDetailLabels, type TaskDetailView } from "@/components/task-detail-dialog";
 import type { TaskFormLabels } from "@/components/task-form";
-import { addDays, APP_TIME_ZONE, canPostponeToTomorrow, DUE_GROUPS, groupByDueDate, todayIn, urgencyOf, type DueGroup } from "@/core/due-groups";
+import { addDays, APP_TIME_ZONE, canPostponeToTomorrow, DUE_GROUPS, groupByDueDate, todayIn, urgencyOf } from "@/core/due-groups";
 import { UrgencyBadge } from "@/components/urgency-badge";
 import type { Task } from "@/core/task";
 import { redirect } from "next/navigation";
@@ -32,16 +33,16 @@ const KNOWN_CATEGORIES = ["perso", "pro"];
 
 function WeekSummaryCard({ summary, t }: { summary: WeekSummary; t: T }) {
   return (
-    <section aria-label={t("week.label")} className="rounded-lg border bg-card p-3 shadow-card">
+    <section aria-label={t("week.label")} className={cn(CARD, "p-4")}>
       <div className="flex flex-wrap items-baseline justify-between gap-2 text-sm text-muted-foreground">
         <p>
-          <span className="text-lg font-semibold text-foreground">
+          <span className="mr-1 text-[2rem] leading-tight font-extrabold tracking-[-0.03em] text-foreground">
             {summary.done} / {summary.planned}
           </span>{" "}
           {t("week.done")}
         </p>
         {summary.inProgress > 0 && (
-          <span className="rounded-sm bg-primary px-2 py-0.5 text-xs font-semibold text-primary-foreground">
+          <span className={cn(BADGE, "bg-primary text-primary-foreground")}>
             {t("week.inProgress", { count: summary.inProgress })}
           </span>
         )}
@@ -52,9 +53,9 @@ function WeekSummaryCard({ summary, t }: { summary: WeekSummary; t: T }) {
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={summary.percent}
-        className="mt-2 h-1.5 overflow-hidden rounded-full bg-secondary"
+        className="mt-3 h-2 overflow-hidden rounded-full bg-border"
       >
-        <div className="h-full bg-primary transition-all motion-reduce:transition-none" style={{ width: `${summary.percent}%` }} />
+        <div className="h-full rounded-full bg-linear-to-r from-primary to-(--halo-secondary) transition-all duration-(--duration-slow) motion-reduce:transition-none" style={{ width: `${summary.percent}%` }} />
       </div>
     </section>
   );
@@ -62,7 +63,7 @@ function WeekSummaryCard({ summary, t }: { summary: WeekSummary; t: T }) {
 
 function CategoryFilters({ active, t }: { active: CategoryFilter; t: T }) {
   return (
-    <nav aria-label={t("filters.label")} className="flex gap-2">
+    <nav aria-label={t("filters.label")} className={cn(CARD, "flex gap-1 self-start p-1")}>
       {CATEGORY_FILTERS.map((filter) => (
         <Link
           key={filter}
@@ -70,8 +71,8 @@ function CategoryFilters({ active, t }: { active: CategoryFilter; t: T }) {
           aria-current={filter === active ? "page" : undefined}
           scroll={false}
           className={cn(
-            "inline-flex min-h-11 items-center rounded-md border bg-card px-3 text-sm",
-            filter === active && "border-primary bg-accent-soft font-medium text-primary dark:text-foreground",
+            "inline-flex min-h-11 items-center rounded-md px-4 text-sm font-semibold text-muted-foreground transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+            filter === active ? PRIMARY : "hover:text-foreground",
           )}
         >
           {t(`filters.${filter}`)}
@@ -105,8 +106,10 @@ function AddTaskLink({ filter, t }: { filter: CategoryFilter; t: T }) {
       href={listHref(filter, undefined, true)}
       scroll={false}
       className={cn(
-        "fixed inset-x-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-10 inline-flex min-h-12 items-center justify-center rounded-md bg-primary px-4 font-semibold text-primary-foreground shadow-float",
-        "sm:static sm:min-h-11 sm:self-start sm:shadow-none",
+        BUTTON,
+        PRIMARY,
+        "fixed inset-x-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-10 min-h-12",
+        "sm:static sm:min-h-11 sm:self-start",
       )}
     >
       {t("add.button")}
@@ -153,27 +156,19 @@ async function TaskRow({ task, today, showDate, openHref, t }: { task: Task; tod
         <p id={infoId} className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
           {/* The badge sits on the task itself, so the signal survives any view (US-4.2). */}
           {urgency && <UrgencyBadge urgency={urgency} label={t(`urgency.${urgency}`)} />}
-          {urgency === "overdue" && <span className="font-medium text-destructive">{shortDate}</span>}
+          {urgency === "overdue" && <span className="font-medium text-foreground">{shortDate}</span>}
           {!urgency && showDate && <span>{relative}</span>}
           {task.status === "in_progress" && (
-            <span className="rounded-sm bg-primary px-1.5 text-xs font-semibold text-primary-foreground">
+            <span className={cn(BADGE, "bg-primary text-primary-foreground")}>
               {t("inProgress")}
             </span>
           )}
-          {category && <span className="rounded-sm bg-secondary px-1.5 text-xs">{category}</span>}
+          {category && <span className={cn(BADGE, BADGE_NEUTRAL)}>{category}</span>}
         </p>
       </Link>
     </li>
   );
 }
-
-const SECTION_LABEL = "mb-2 text-xs font-semibold tracking-[.06em] uppercase";
-const GROUP_COLOR: Record<DueGroup, string> = {
-  overdue: "text-destructive",
-  today: "text-muted-foreground",
-  next7Days: "text-muted-foreground",
-  later: "text-muted-foreground",
-};
 
 export async function TaskList({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   // The list depends on the file, the URL filter and today's date: render it at request time.
@@ -241,10 +236,10 @@ export async function TaskList({ searchParams }: { searchParams: Promise<Record<
 
         {openGroups.map((group) => (
           <section key={group} aria-labelledby={`group-${group}`}>
-            <h2 id={`group-${group}`} className={cn(SECTION_LABEL, GROUP_COLOR[group])}>
+            <h2 id={`group-${group}`} className={cn("mb-2", SECTION_LABEL, group === "overdue" && cn(BADGE, "bg-danger-soft font-bold text-destructive"))}>
               {t(`groups.${group}`)} · {groups[group].length}
             </h2>
-            <ul className="divide-y overflow-hidden rounded-lg border bg-card shadow-card">
+            <ul className={cn(CARD, "divide-y overflow-hidden")}>
               {groups[group].map((task) => (
                 <TaskRow key={task.id} task={task} today={today} showDate={group !== "today"} openHref={listHref(filter, task.id)} t={t} />
               ))}
@@ -259,7 +254,7 @@ export async function TaskList({ searchParams }: { searchParams: Promise<Record<
               <ChevronRight aria-hidden="true" className="size-4 transition-transform group-open:rotate-90 motion-reduce:transition-none" />
               {t("done", { count: groups.done.length })}
             </summary>
-            <ul className="mt-2 divide-y overflow-hidden rounded-lg border bg-card">
+            <ul className={cn(CARD, "mt-2 divide-y overflow-hidden")}>
               {groups.done.map((task) => (
                 <TaskRow key={task.id} task={task} today={today} showDate openHref={listHref(filter, task.id)} t={t} />
               ))}

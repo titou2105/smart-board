@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useTransition } from "react";
 import { askAssistant, createAssistantTask, createTask, type AskAssistantResult, type PreparedCard, type SavedTask } from "@/app/[locale]/actions";
 import { useNotice } from "@/components/notice";
+import { CLOSE_BUTTON, ERROR_TEXT, PRIMARY, SECONDARY, SECTION_LABEL, WIDE_BUTTON } from "@/components/styles";
 import { SHEET_CLASS } from "@/components/task-detail-dialog";
 import { TaskForm, type TaskFormLabels } from "@/components/task-form";
 import { attempt } from "@/lib/attempt";
@@ -25,7 +26,6 @@ export interface AssistantLabels {
   errors: Record<Extract<AskAssistantResult, { ok: false }>["error"], string>;
 }
 
-const BUTTON = "inline-flex min-h-11 flex-1 items-center justify-center rounded-md px-4 font-semibold disabled:opacity-60 sm:flex-none";
 const EMPTY_CARD = { title: "", description: "", dueDate: "" };
 
 /** Errors about the sentence itself: the user fixes the sentence. The others are the assistant failing (US-6.6). */
@@ -94,7 +94,7 @@ export function AddTaskDialog({
           <h2 id="add-task-title" className="pt-2 text-xl font-semibold">
             {heading}
           </h2>
-          <button type="button" onClick={closeDialog} aria-label={close} className="grid size-11 shrink-0 place-items-center rounded-md bg-secondary">
+          <button type="button" onClick={closeDialog} aria-label={close} className={CLOSE_BUTTON}>
             ✕
           </button>
         </div>
@@ -187,7 +187,7 @@ function SentenceStep({
   return (
     <form action={prepare} noValidate className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <label htmlFor="task-sentence" className="text-xs font-semibold tracking-[.06em] text-muted-foreground uppercase">
+        <label htmlFor="task-sentence" className={SECTION_LABEL}>
           {labels.sentenceLabel}
         </label>
         {/* text-lg on phones: iPhone Safari zooms into any field under 16px (US-5.3). */}
@@ -205,26 +205,26 @@ function SentenceStep({
           aria-invalid={!!error}
           aria-describedby={error ? "task-sentence-error" : undefined}
           className={cn(
-            "min-h-11 w-full rounded-md border border-muted-foreground bg-background px-3 py-2 text-lg sm:text-base focus-visible:outline-2 focus-visible:outline-ring",
+            "min-h-11 w-full rounded-md border border-muted-foreground bg-background px-3 py-2 text-lg placeholder:text-muted-foreground sm:text-base focus-visible:outline-2 focus-visible:outline-ring",
             error && "border-destructive",
           )}
         />
         {error && (
-          <p id="task-sentence-error" role="alert" className="text-sm text-destructive">
+          <p id="task-sentence-error" role="alert" className={ERROR_TEXT}>
             {error}
           </p>
         )}
         {assistantFailed && (
-          <button type="button" onClick={() => onManual(sentence.trim())} className={cn(BUTTON, "mt-1 self-start bg-secondary")}>
+          <button type="button" onClick={() => onManual(sentence.trim())} className={cn(WIDE_BUTTON, SECONDARY, "mt-1 self-start")}>
             {labels.continueManually}
           </button>
         )}
       </div>
       <div className="flex flex-wrap gap-2">
-        <button type="submit" disabled={pending} className={cn(BUTTON, "bg-primary text-primary-foreground")}>
+        <button type="submit" disabled={pending} className={cn(WIDE_BUTTON, PRIMARY)}>
           {pending ? labels.preparing : labels.prepare}
         </button>
-        <button type="button" onClick={onCancel} className={cn(BUTTON, "bg-secondary")}>
+        <button type="button" onClick={onCancel} className={cn(WIDE_BUTTON, SECONDARY)}>
           {cancel}
         </button>
       </div>

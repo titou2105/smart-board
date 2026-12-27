@@ -1,97 +1,150 @@
-/* Généré par la skill design du harnais (Calme & précis v1, accent indigo).
+/* Généré par la skill design du harnais (Verre & lumière v2, accent indigo).
    Ne pas modifier à la main : change docs/design.md ou tokens.json, puis relance build.mjs.
    À importer dans globals.css, après les imports Tailwind / shadcn :  @import "./theme.css";
    et supprimer les blocs :root et .dark générés par shadcn. */
 
 :root {
-  --radius: 0.625rem;
-  --elevation-card: 0 1px 2px rgba(0,0,0,0.06);
-  --elevation-float: 0 4px 12px rgba(0,0,0,0.08);
-  --background: #f7f7f5;
-  --foreground: #18181b;
-  --card: #ffffff;
-  --card-foreground: #18181b;
-  --popover: #ffffff;
-  --popover-foreground: #18181b;
+  --radius: 1.125rem;
+  --glass-blur: blur(22px) saturate(1.7);
+  --ease: cubic-bezier(0.3, 0.7, 0.1, 1);
+  --duration-fast: 150ms;
+  --duration-base: 250ms;
+  --duration-slow: 450ms;
+  --elevation-card: inset 0 1px 0 rgba(255,255,255,0.9), 0 0 0 1px rgba(15,16,32,0.05), 0 10px 30px -14px rgba(30,30,90,0.25);
+  --elevation-float: inset 0 1px 0 rgba(255,255,255,0.9), 0 0 0 1px rgba(15,16,32,0.06), 0 20px 50px -16px rgba(30,30,90,0.35);
+  --glass-surface: rgba(255, 255, 255, 0.62);
+  --glass-surface-2: rgba(255, 255, 255, 0.5);
+  --glass-border: rgba(255, 255, 255, 0.85);
+  --glass-edge: rgba(15, 16, 32, 0.05);
+  --halo: radial-gradient(70% 45% at 0% 0%, rgba(79, 70, 229, 0.2), transparent 70%), radial-gradient(60% 40% at 100% 30%, rgba(244, 114, 182, 0.14), transparent 70%), radial-gradient(60% 50% at 50% 100%, rgba(79, 70, 229, 0.12), transparent 70%), #f2f3fa;
+  --glow: 0 8px 28px -6px rgba(79, 70, 229, 0.6);
+  --background: #f2f3fa;
+  --foreground: #0f1020;
+  --card: #fafafd;
+  --card-foreground: #0f1020;
+  --popover: #fafafd;
+  --popover-foreground: #0f1020;
   --primary: #4f46e5;
   --primary-foreground: #ffffff;
-  --secondary: #f1f0ed;
-  --secondary-foreground: #18181b;
-  --muted: #f1f0ed;
-  --muted-foreground: #5f5f68;
-  --accent: #f1f0ed;
-  --accent-foreground: #18181b;
-  --destructive: #b91c1c;
+  --secondary: #f9f9fd;
+  --secondary-foreground: #0f1020;
+  --muted: #f9f9fd;
+  --muted-foreground: #50526b;
+  --accent: #f9f9fd;
+  --accent-foreground: #0f1020;
+  --destructive: #b42318;
   --destructive-foreground: #ffffff;
-  --border: #e4e3df;
-  --input: #e4e3df;
+  --border: #dddfec;
+  --input: #dddfec;
   --ring: #4f46e5;
   --chart-1: #4f46e5;
   --chart-2: #166534;
-  --chart-3: #b45309;
-  --chart-4: #b91c1c;
-  --chart-5: #5f5f68;
-  --sidebar: #f7f7f5;
-  --sidebar-foreground: #18181b;
+  --chart-3: #a14a06;
+  --chart-4: #b42318;
+  --chart-5: #50526b;
+  --sidebar: #f2f3fa;
+  --sidebar-foreground: #0f1020;
   --sidebar-primary: #4f46e5;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #f1f0ed;
-  --sidebar-accent-foreground: #18181b;
-  --sidebar-border: #e4e3df;
+  --sidebar-accent: #f9f9fd;
+  --sidebar-accent-foreground: #0f1020;
+  --sidebar-border: #dddfec;
   --sidebar-ring: #4f46e5;
-  --accent-soft: #ededfc;
+  --accent-soft: #e9e8fb;
   --success: #166534;
-  --success-soft: #e7f5ec;
-  --warn: #b45309;
-  --warn-soft: #fdf3e4;
-  --danger-soft: #fdecec;
+  --success-soft: #e3f5ea;
+  --warn: #a14a06;
+  --warn-soft: #fdf1df;
+  --danger-soft: #fdeceb;
 }
 
 .dark {
-  --elevation-card: none;
-  --elevation-float: 0 4px 12px rgba(0,0,0,0.5);
-  --background: #111113;
-  --foreground: #ededf0;
-  --card: #19191c;
-  --card-foreground: #ededf0;
-  --popover: #19191c;
-  --popover-foreground: #ededf0;
+  --elevation-card: inset 0 1px 0 rgba(255,255,255,0.07), 0 20px 40px -24px rgba(0,0,0,0.9);
+  --elevation-float: inset 0 1px 0 rgba(255,255,255,0.1), 0 24px 60px -20px rgba(0,0,0,0.95);
+  --glass-surface: rgba(255, 255, 255, 0.05);
+  --glass-surface-2: rgba(255, 255, 255, 0.08);
+  --glass-border: rgba(255, 255, 255, 0.09);
+  --glass-edge: rgba(255, 255, 255, 0.04);
+  --halo: radial-gradient(70% 45% at 0% 0%, rgba(139, 133, 255, 0.26), transparent 70%), radial-gradient(60% 40% at 100% 30%, rgba(244, 114, 182, 0.12), transparent 70%), radial-gradient(60% 50% at 50% 100%, rgba(139, 133, 255, 0.14), transparent 70%), #07070c;
+  --glow: 0 8px 28px -6px rgba(139, 133, 255, 0.6);
+  --background: #07070c;
+  --foreground: #f4f4fb;
+  --card: #131318;
+  --card-foreground: #f4f4fb;
+  --popover: #131318;
+  --popover-foreground: #f4f4fb;
   --primary: #8b85ff;
-  --primary-foreground: #111113;
-  --secondary: #222226;
-  --secondary-foreground: #ededf0;
-  --muted: #222226;
-  --muted-foreground: #a0a0a8;
-  --accent: #222226;
-  --accent-foreground: #ededf0;
-  --destructive: #f87171;
-  --destructive-foreground: #111113;
-  --border: #2c2c31;
-  --input: #2c2c31;
+  --primary-foreground: #07070c;
+  --secondary: #1b1b1f;
+  --secondary-foreground: #f4f4fb;
+  --muted: #1b1b1f;
+  --muted-foreground: #aeafc4;
+  --accent: #1b1b1f;
+  --accent-foreground: #f4f4fb;
+  --destructive: #f97066;
+  --destructive-foreground: #07070c;
+  --border: #25252f;
+  --input: #25252f;
   --ring: #8b85ff;
   --chart-1: #8b85ff;
   --chart-2: #4ade80;
   --chart-3: #fbbf24;
-  --chart-4: #f87171;
-  --chart-5: #a0a0a8;
-  --sidebar: #111113;
-  --sidebar-foreground: #ededf0;
+  --chart-4: #f97066;
+  --chart-5: #aeafc4;
+  --sidebar: #07070c;
+  --sidebar-foreground: #f4f4fb;
   --sidebar-primary: #8b85ff;
-  --sidebar-primary-foreground: #111113;
-  --sidebar-accent: #222226;
-  --sidebar-accent-foreground: #ededf0;
-  --sidebar-border: #2c2c31;
+  --sidebar-primary-foreground: #07070c;
+  --sidebar-accent: #1b1b1f;
+  --sidebar-accent-foreground: #f4f4fb;
+  --sidebar-border: #25252f;
   --sidebar-ring: #8b85ff;
-  --accent-soft: #302f49;
+  --accent-soft: #2b2a46;
   --success: #4ade80;
-  --success-soft: #14301f;
+  --success-soft: #10281a;
   --warn: #fbbf24;
-  --warn-soft: #3a2b0d;
-  --danger-soft: #3b1717;
+  --warn-soft: #2f230a;
+  --danger-soft: #331413;
+}
+
+/* Secours : si l'appareil demande moins de transparence, ou ne sait pas flouter, le verre devient plein. */
+@media (prefers-reduced-transparency: reduce) {
+  :root, .dark { --glass-surface: var(--card); --glass-surface-2: var(--secondary); --glass-blur: none; }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root, .dark { --glass-surface: var(--card); --glass-surface-2: var(--secondary); }
+}
+/* Moins d'animations demandées : tout devient instantané. */
+@media (prefers-reduced-motion: reduce) {
+  :root { --duration-fast: 0ms; --duration-base: 0ms; --duration-slow: 0ms; }
+}
+
+/* Classes du verre : glass (cartes, navigation, barres), glass-2 (zones secondaires), bg-halo (fond d'écran), shadow-glow (action principale, élément actif). */
+@utility glass {
+  background-color: var(--glass-surface);
+  border: 1px solid var(--glass-border);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--elevation-card);
+}
+@utility glass-2 {
+  background-color: var(--glass-surface-2);
+  border: 1px solid var(--glass-border);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+@utility bg-halo {
+  background: var(--halo);
+}
+@utility shadow-glow {
+  box-shadow: var(--glow);
 }
 
 /* Couleurs d'état utilisables en classes Tailwind : bg-success-soft text-success, etc. */
 @theme inline {
+  --default-transition-duration: var(--duration-base);
+  --default-transition-timing-function: var(--ease);
+  --ease-glass: var(--ease);
   --color-accent-soft: var(--accent-soft);
   --color-success: var(--success);
   --color-success-soft: var(--success-soft);
@@ -107,5 +160,7 @@
 }
 
 @layer base {
-  h1, h2, h3, h4 { font-weight: 600; letter-spacing: -0.01em; }
+  body { background: var(--halo); min-height: 100dvh; }
+  h1, h2, h3, h4 { font-weight: 700; letter-spacing: -0.03em; }
+  h1 { font-weight: 800; }
 }

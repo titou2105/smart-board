@@ -17,13 +17,13 @@ export default async function HomePage({ params, searchParams }: PageProps<"/[lo
       <header className="flex items-start justify-between gap-4">
         <div className="flex flex-col gap-1">
           {/* tabIndex: takes the focus back when a message closes (US-19.2). */}
-          <h1 id="page-title" tabIndex={-1} className="text-2xl font-semibold">{t("title")}</h1>
+          <h1 id="page-title" tabIndex={-1} className="text-[2rem] leading-tight">{t("title")}</h1>
           <p className="text-muted-foreground">{t("tagline")}</p>
         </div>
         {/* Only the real online tasks have an account (US-5.2): the demo and the local file stay open. */}
         {authRequired(process.env.DATA_PROVIDER) && (
           <form action={signOut}>
-            <button type="submit" className="min-h-11 rounded-md px-3 text-sm font-semibold text-muted-foreground hover:bg-secondary">
+            <button type="submit" className="min-h-11 rounded-md px-3 text-sm font-semibold text-muted-foreground hover:bg-(--glass-surface-2)">
               {t("signOut")}
             </button>
           </form>

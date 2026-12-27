@@ -5,9 +5,9 @@
  */
 export const APP_COLORS = {
   /** --background of the light theme: splash screen and status bar. */
-  background: "#f7f7f5",
+  background: "#f2f3fa",
   /** --background of the dark theme: status bar when the phone is in dark mode. */
-  backgroundDark: "#111113",
+  backgroundDark: "#07070c",
   /** --primary of the light theme (accent): the icon's background. */
   primary: "#4f46e5",
   /** --primary-foreground of the light theme: the check mark on the icon. */
