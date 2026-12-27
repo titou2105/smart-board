@@ -8,7 +8,16 @@
     "tagline": "Say it, it's sorted.",
     "aside": "My week and my emails",
     "loading": "Loading your tasks…",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "signOutFailed": "Signing out did not work. Check your internet connection, then try again."
+  },
+  "MessagePage": {
+    "notFoundTitle": "This page does not exist",
+    "notFoundText": "The address may be incomplete, or the page has been removed.",
+    "toTasks": "See my tasks",
+    "errorTitle": "This page could not be displayed",
+    "errorText": "Try again. If that is not enough, come back a bit later.",
+    "retry": "Try again"
   },
   "Tasks": {
     "groups": {

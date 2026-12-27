@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import { Plus_Jakarta_Sans } from "next/font/google";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
@@ -8,13 +7,8 @@ import { NoticeProvider, type NoticeLabels } from "@/components/notice";
 import { ThemeProvider } from "@/components/theme-provider";
 import { routing } from "@/i18n/routing";
 import { APP_COLORS } from "@/lib/app-colors";
+import { jakarta } from "../font";
 import "../globals.css";
-
-// Plus Jakarta Sans is the design system font. Its variable is mapped to --font-sans in globals.css.
-const jakarta = Plus_Jakarta_Sans({
-  variable: "--font-jakarta",
-  subsets: ["latin"],
-});
 
 // One static version of every page per language (/en, /fr), served at "/" by the proxy.
 export function generateStaticParams() {
