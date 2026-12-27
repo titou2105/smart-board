@@ -1,8 +1,9 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, useTransition } from "react";
+import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useRef, useState, useTransition } from "react";
 import { askAssistant, createAssistantTask, createTask, type AskAssistantResult, type PreparedCard, type SavedTask } from "@/app/[locale]/actions";
+import { useCaptureDraft } from "@/components/capture-draft";
 import { useNotice } from "@/components/notice";
 import { CLOSE_BUTTON, ERROR_TEXT, PRIMARY, SECONDARY, SECTION_LABEL, WIDE_BUTTON } from "@/components/styles";
 import { SHEET_CLASS } from "@/components/task-detail-dialog";
@@ -36,6 +37,7 @@ const SENTENCE_ERRORS: ReadonlySet<string> = new Set(["required", "tooLong"]);
  * With an assistant (US-6.1, D26): first one sentence, then the same form pre-filled with what the assistant
  * understood, the missing fields highlighted with its question under each, and its guesses tagged so they can be
  * corrected (US-6.2). Nothing is saved before "Enregistrer": closing at any step creates no card.
+ * Opened from the field of the home screen (US-19.1) with its sentence: the assistant starts right away.
  * Opened by ?new=1 in the URL, like the detail, so the phone's Back button closes it.
  */
 export function AddTaskDialog({
@@ -57,8 +59,9 @@ export function AddTaskDialog({
   const [card, setCard] = useState<PreparedCard | "manual" | null>(assistant ? null : "manual");
   // After an assistant failure, the sentence becomes the title of the form typed by hand (US-6.6).
   const [manualTitle, setManualTitle] = useState("");
-  // Kept here, not in the sentence step: "Modifier ma phrase" brings it back as typed (US-6.2).
-  const [sentence, setSentence] = useState("");
+  // Shared with the field of the home screen: "Modifier ma phrase" brings it back as typed (US-6.2), and closing
+  // the sheet without saving loses nothing (US-19.1).
+  const { sentence, setSentence, takeLaunch } = useCaptureDraft();
 
   // Layout effect: the sheet opens before the children's effects run. showModal() puts the focus on the
   // first button (✕); opened later, it would take the focus away from the sentence field, and Enter would close.
@@ -72,9 +75,10 @@ export function AddTaskDialog({
   const onSaved = useCallback(
     (task?: SavedTask) => {
       dialogRef.current?.close(); // first: the message cannot be read behind an open dialog
+      setSentence(""); // saved: the field is ready for the next task
       if (task) notify({ kind: "added", task });
     },
-    [notify],
+    [notify, setSentence],
   );
   // Closing (Escape, ✕, Annuler, click outside, or after saving) removes ?new= from the URL.
   const onClose = () => router.replace(closeHref, { scroll: false });
@@ -103,6 +107,7 @@ export function AddTaskDialog({
             <SentenceStep
               sentence={sentence}
               onSentenceChange={setSentence}
+              takeLaunch={takeLaunch}
               labels={assistant}
               cancel={labels.cancel}
               onCard={setCard}
@@ -149,6 +154,7 @@ export function AddTaskDialog({
 function SentenceStep({
   sentence,
   onSentenceChange,
+  takeLaunch,
   labels,
   cancel,
   onCard,
@@ -157,6 +163,8 @@ function SentenceStep({
 }: {
   sentence: string;
   onSentenceChange: (sentence: string) => void;
+  /** True when the sentence was already sent from the home screen: no second press on "Préparer la carte". */
+  takeLaunch: () => boolean;
   labels: AssistantLabels;
   cancel: string;
   onCard: (card: PreparedCard) => void;
@@ -170,11 +178,7 @@ function SentenceStep({
   const [assistantFailed, setAssistantFailed] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => inputRef.current?.focus(), []);
-
-  function prepare() {
-    setError(null); // a new try clears the previous message
-    setAssistantFailed(false);
+  function ask() {
     startTransition(async () => {
       const result = await attempt(() => askAssistant(sentence), { ok: false, error: "failed" } as const);
       if (result.ok) return onCard(result.turn);
@@ -183,6 +187,18 @@ function SentenceStep({
       if (!SENTENCE_ERRORS.has(result.error)) setAssistantFailed(true);
     });
   }
+
+  function prepare() {
+    setError(null); // a new try clears the previous message
+    setAssistantFailed(false);
+    ask();
+  }
+
+  const onOpen = useEffectEvent(() => {
+    inputRef.current?.focus();
+    if (takeLaunch()) ask();
+  });
+  useEffect(() => onOpen(), []);
 
   return (
     <form action={prepare} noValidate className="flex flex-col gap-4">

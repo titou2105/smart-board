@@ -4,7 +4,7 @@ import { connection } from "next/server";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { CheckButton } from "@/components/check-button";
 import { AddTaskDialog, type AssistantLabels } from "@/components/add-task-dialog";
-import { BADGE, BADGE_NEUTRAL, BUTTON, CARD, PRIMARY, SECTION_LABEL } from "@/components/styles";
+import { BADGE, BADGE_NEUTRAL, CARD, PRIMARY, SECTION_LABEL } from "@/components/styles";
 import { TaskDetailDialog, type TaskDetailLabels, type TaskDetailView } from "@/components/task-detail-dialog";
 import type { TaskFormLabels } from "@/components/task-form";
 import { addDays, APP_TIME_ZONE, canPostponeToTomorrow, DUE_GROUPS, groupByDueDate, todayIn, urgencyOf } from "@/core/due-groups";
@@ -12,54 +12,18 @@ import { UrgencyBadge } from "@/components/urgency-badge";
 import type { Task } from "@/core/task";
 import { redirect } from "next/navigation";
 import { AuthRequiredError } from "@/core/task-repository";
-import {
-  CATEGORY_FILTERS,
-  filterByCategory,
-  parseCategoryFilter,
-  summarizeWeek,
-  type CategoryFilter,
-  type WeekSummary,
-} from "@/core/week-summary";
+import { CATEGORY_FILTERS, filterByCategory, parseCategoryFilter, type CategoryFilter } from "@/core/week-summary";
 import { DemoBar, type DemoBarLabels } from "@/components/demo-bar";
 import { isAssistantAvailable } from "@/lib/assistant";
 import { sourceErrorText } from "@/lib/source-error";
-import { getTaskRepository, isDemoMode } from "@/lib/tasks";
+import { isDemoMode } from "@/lib/tasks";
+import { loadTasks } from "@/lib/tasks/load";
 import { cn } from "@/lib/utils";
 
 // "My tasks" list, direction A of the UI workshop (US-2.5). Design rules: docs/design.md.
 
 type T = Awaited<ReturnType<typeof getTranslations<"Tasks">>>;
 const KNOWN_CATEGORIES = ["perso", "pro"];
-
-function WeekSummaryCard({ summary, t }: { summary: WeekSummary; t: T }) {
-  return (
-    <section aria-label={t("week.label")} className={cn(CARD, "p-4")}>
-      <div className="flex flex-wrap items-baseline justify-between gap-2 text-sm text-muted-foreground">
-        <p>
-          <span className="mr-1 text-[2rem] leading-tight font-extrabold tracking-[-0.03em] text-foreground">
-            {summary.done} / {summary.planned}
-          </span>{" "}
-          {t("week.done")}
-        </p>
-        {summary.inProgress > 0 && (
-          <span className={cn(BADGE, "bg-primary text-primary-foreground")}>
-            {t("week.inProgress", { count: summary.inProgress })}
-          </span>
-        )}
-      </div>
-      <div
-        role="progressbar"
-        aria-label={t("week.label")}
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={summary.percent}
-        className="mt-3 h-2 overflow-hidden rounded-full bg-border"
-      >
-        <div className="h-full rounded-full bg-linear-to-r from-primary to-(--halo-secondary) transition-all duration-(--duration-slow) motion-reduce:transition-none" style={{ width: `${summary.percent}%` }} />
-      </div>
-    </section>
-  );
-}
 
 function CategoryFilters({ active, t }: { active: CategoryFilter; t: T }) {
   return (
@@ -88,33 +52,12 @@ function categoryLabel(task: Task, t: T): string | null {
 }
 
 /** Link to the current list with other query params: keeps the filter when opening or closing a task. */
-function listHref(filter: CategoryFilter, taskId?: string, adding = false) {
+export function listHref(filter: CategoryFilter, taskId?: string, adding = false) {
   const query: Record<string, string> = {};
   if (filter !== "all") query.filter = filter;
   if (taskId) query.task = taskId;
   if (adding) query.new = "1";
   return { pathname: "/", query };
-}
-
-/**
- * The primary action of the screen (design system: one per screen, US-2.2). On a phone (US-5.3) it is a bar
- * fixed at the bottom, under the thumb and above the iPhone's home indicator; on a computer, above the list.
- */
-function AddTaskLink({ filter, t }: { filter: CategoryFilter; t: T }) {
-  return (
-    <Link
-      href={listHref(filter, undefined, true)}
-      scroll={false}
-      className={cn(
-        BUTTON,
-        PRIMARY,
-        "fixed inset-x-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-10 min-h-12",
-        "sm:static sm:min-h-11 sm:self-start",
-      )}
-    >
-      {t("add.button")}
-    </Link>
-  );
 }
 
 async function TaskRow({ task, today, showDate, openHref, t }: { task: Task; today: string; showDate: boolean; openHref: ReturnType<typeof listHref>; t: T }) {
@@ -182,7 +125,7 @@ export async function TaskList({ searchParams }: { searchParams: Promise<Record<
 
   let allTasks: Task[];
   try {
-    allTasks = await getTaskRepository().list();
+    allTasks = await loadTasks();
   } catch (error) {
     // No valid session for the real online tasks (US-5.2): sign in again.
     if (error instanceof AuthRequiredError) redirect("/api/auth/expired");
@@ -207,7 +150,6 @@ export async function TaskList({ searchParams }: { searchParams: Promise<Record<
     return (
       <>
         <div className="flex flex-col gap-4">
-          <AddTaskLink filter={filter} t={t} />
           <p className="rounded-lg border border-dashed p-6 text-center text-muted-foreground">{t("empty")}</p>
           <Demo />
         </div>
@@ -226,11 +168,7 @@ export async function TaskList({ searchParams }: { searchParams: Promise<Record<
   return (
     <>
       <div className="flex flex-col gap-6">
-        <div className="flex flex-col gap-3">
-          <AddTaskLink filter={filter} t={t} />
-          <WeekSummaryCard summary={summarizeWeek(tasks, today)} t={t} />
-          <CategoryFilters active={filter} t={t} />
-        </div>
+        <CategoryFilters active={filter} t={t} />
 
         {openGroups.length === 0 && <p className="text-muted-foreground">{t("emptyFilter")}</p>}
 
@@ -378,7 +316,7 @@ export function formLabels(f: Awaited<ReturnType<typeof getTranslations<"Form">>
 }
 
 /** A URL object is not serializable for a client component: pass a plain string. */
-function hrefString(href: ReturnType<typeof listHref>): string {
+export function hrefString(href: ReturnType<typeof listHref>): string {
   const query = new URLSearchParams(href.query).toString();
   return query ? `/?${query}` : "/";
 }

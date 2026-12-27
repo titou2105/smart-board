@@ -6,6 +6,7 @@
   "Home": {
     "title": "My tasks",
     "tagline": "Say it, it's sorted.",
+    "aside": "My week and my emails",
     "loading": "Loading your tasks…",
     "signOut": "Sign out"
   },
@@ -37,13 +38,15 @@
     "markDone": "Mark “{title}” as done",
     "reopen": "Reopen “{title}”",
     "done": "{count, plural, one {# task done} other {# tasks done}}",
-    "empty": "No task yet. Add the first one with “Add a task”.",
+    "empty": "No task yet. Start by adding one.",
     "emptyFilter": "Nothing to do here for this filter.",
     "error": "Your tasks couldn't be loaded.",
     "errorHint": "The server log says why.",
     "open": "Open “{title}”",
     "add": {
       "button": "Add a task",
+      "placeholder": "Say your task…",
+      "submit": "Add",
       "heading": "New task"
     }
   },
@@ -136,7 +139,9 @@
     }
   },
   "Inbox": {
-    "heading": "Inbox",
+    "heading": "To sort from your emails",
+    "open": "Show",
+    "close": "Close",
     "intro": "Tasks spotted in your emails. Nothing enters your list without your approval.",
     "from": "Email from {sender}",
     "openMail": "Open the email",

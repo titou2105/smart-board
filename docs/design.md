@@ -20,9 +20,9 @@ sans bruit ; ajouter une tâche se fait en une phrase, à une main, sur le tél�
 ## Accent
 - Couleur : **indigo** (accent par défaut de la base) — calme et pro, cohérent avec un outil qu'on ouvre plusieurs fois
   par jour. Choix par défaut : teal et violet ont été montrés, Thomas n'a pas tranché ; à revoir sans coût (une ligne ici).
-- Où elle apparaît : l'action principale (« Ajouter une tâche », « Préparer la carte », « Enregistrer »), la case cochée, le badge
+- Où elle apparaît : l'action principale (« Ajouter », « Ajouter une tâche », « Préparer la carte », « Enregistrer »), la case cochée, le badge
   « En cours », la barre de progression de la semaine, le filtre actif, le focus, et les halos du fond.
-  En version douce : le badge « Aujourd'hui », le bouton « Accepter », et dans le formulaire ce que l'assistant a déduit ou demande.
+  En version douce : le badge « Aujourd'hui », le bouton « Accepter », le nombre de propositions, et dans le formulaire ce que l'assistant a déduit ou demande.
   Nulle part ailleurs.
 - La lueur (`shadow-glow`) est réservée à l'action principale et au filtre actif.
 - Le rose est la seconde teinte des halos de la base. Il ne sert qu'à la fin du dégradé de la barre de la semaine.
@@ -30,8 +30,8 @@ sans bruit ; ajouter une tâche se fait en une phrase, à une main, sur le tél�
 ## Écrans clés
 | Écran | Action principale | Données affichées | États prévus |
 |---|---|---|---|
-| **Mes tâches** (vue par défaut, direction A) | Ajouter une tâche (bouton fixe en bas sur téléphone, dans la page sur ordinateur) | Bilan de la semaine (faites / prévues, en cours) ; filtre Tout / Perso / Pro ; sections En retard, Aujourd'hui, Dans les 7 jours, Plus tard ; par ligne : case ronde, titre, badge « En retard » ou « Aujourd'hui », échéance, badge « En cours » plein, catégorie ; tâches faites repliées en bas | chargement (texte), vide, erreur, succès (message « Tâche terminée » avec « Annuler ») |
-| **Boîte de réception** (en haut de « Mes tâches ») | Accepter (ou « Choisir une date » si elle manque) | Par proposition : expéditeur et lien vers le mail, titre, description, échéance, catégorie ; actions « Modifier » et « Rejeter » | échéance manquante, modification, erreur |
+| **Mes tâches** (vue par défaut, « Capture d'abord », US-19.1) | Champ « Dis ta tâche… » et « Ajouter » (fixe en bas sur téléphone, en haut sur ordinateur) ; sans assistant, bouton « Ajouter une tâche » | Bilan de la semaine (faites / prévues, en cours) : une ligne sous le titre, ou une carte à droite sur ordinateur ; filtre Tout / Perso / Pro ; sections En retard, Aujourd'hui, Dans les 7 jours, Plus tard ; par ligne : case ronde, titre, badge « En retard » ou « Aujourd'hui », échéance, badge « En cours » plein, catégorie ; tâches faites repliées en bas | chargement (texte), vide, erreur, succès (message « Tâche terminée » avec « Annuler ») |
+| **À trier depuis tes mails** (une ligne repliée dans « Mes tâches » ; à droite de la liste sur ordinateur) | Accepter (ou « Choisir une date » si elle manque) | Nombre de propositions, « Voir » / « Fermer » ; à l'intérieur, « Relever mes mails » et, par proposition : expéditeur et lien vers le mail, titre, description, échéance, catégorie ; actions « Modifier » et « Rejeter » | aucune proposition, échéance manquante, modification, erreur ; l'alerte « Gmail n'est pas connecté » reste au-dessus de la ligne, visible sans l'ouvrir |
 | **Détail d'une tâche** (feuille montante sur téléphone, panneau latéral sur ordinateur) | Marquer comme faite | Titre, description, échéance en toutes lettres, statut, catégorie, origine ; actions secondaires « Commencer », « Demain », « Modifier », « Supprimer » | confirmation avant suppression |
 | **Nouvelle tâche** (feuille / panneau) | Préparer la carte, puis Enregistrer | Une phrase, puis un formulaire pré-rempli : ce qui est déduit est marqué « Déduit, à vérifier », ce qui manque « À compléter » ; « Remplir à la main » reste possible | préparation, champ manquant, erreur de l'assistant |
 | **Connexion** (en ligne seulement) | Recevoir le lien | E-mail | envoi, lien envoyé, adresse invalide, lien expiré |
@@ -53,5 +53,9 @@ Interactions retenues : cocher en un geste depuis la liste ; tout le reste (en c
   passe sous 4,5:1. Même raison pour le titre de la boîte de réception, en gris et non en indigo.
 - 2026-12-27 — Détail et formulaire sont sur fond plein, sans verre. Pourquoi : ce sont des textes à lire et des champs à remplir.
   Même raison pour les champs posés sur une carte (connexion, catégorie d'une proposition) : fond plein `bg-background`.
+- 2026-12-27 — L'accueil passe sur deux colonnes à partir de 1024 px (`lg`) : liste à gauche (deux tiers), bilan et mails à droite.
+  En dessous, une seule colonne. Pourquoi : les tâches d'abord (D35), et une colonne de côté trop étroite rend les propositions illisibles.
+- 2026-12-27 — Le champ d'ajout est sur fond plein, sans verre, avec l'ombre des éléments flottants. Pourquoi : la liste défile
+  dessous sur téléphone. Le message après action se place juste au-dessus.
 
 Les classes partagées (carte, boutons, badges, erreurs) sont dans `src/components/styles.ts` : un changement d'habillage se fait là.
