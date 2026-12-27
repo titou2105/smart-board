@@ -27,10 +27,16 @@ export async function WeekLine({ searchParams }: { searchParams: SearchParams })
   if (!summary) return (await getTranslations("Home"))("tagline");
   return (
     <>
-      <span className="font-bold text-foreground">
-        {summary.done} / {summary.planned}
-      </span>{" "}
-      {t("week.done")}
+      {summary.planned === 0 ? (
+        t("week.nothing")
+      ) : (
+        <>
+          <span className="font-bold text-foreground">
+            {summary.done} / {summary.planned}
+          </span>{" "}
+          {t("week.done")}
+        </>
+      )}
       {summary.inProgress > 0 && ` · ${t("week.inProgress", { count: summary.inProgress })}`}
     </>
   );
@@ -44,28 +50,34 @@ export async function WeekCard({ searchParams }: { searchParams: SearchParams })
   return (
     <section aria-label={t("week.label")} className={cn(CARD, "hidden p-4 lg:block")}>
       <div className="flex flex-wrap items-baseline justify-between gap-2 text-sm text-muted-foreground">
-        <p>
-          <span className="mr-1 text-[2rem] leading-tight font-extrabold tracking-[-0.03em] text-foreground">
-            {summary.done} / {summary.planned}
-          </span>{" "}
-          {t("week.done")}
-        </p>
+        {summary.planned === 0 ? (
+          <p>{t("week.nothing")}</p>
+        ) : (
+          <p>
+            <span className="mr-1 text-[2rem] leading-tight font-extrabold tracking-[-0.03em] text-foreground">
+              {summary.done} / {summary.planned}
+            </span>{" "}
+            {t("week.done")}
+          </p>
+        )}
         {summary.inProgress > 0 && (
           <span className={cn(BADGE, "bg-primary text-primary-foreground")}>
             {t("week.inProgress", { count: summary.inProgress })}
           </span>
         )}
       </div>
-      <div
-        role="progressbar"
-        aria-label={t("week.label")}
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={summary.percent}
-        className="mt-3 h-2 overflow-hidden rounded-full bg-border"
-      >
-        <div className="h-full rounded-full bg-linear-to-r from-primary to-(--halo-secondary) transition-all duration-(--duration-slow) motion-reduce:transition-none" style={{ width: `${summary.percent}%` }} />
-      </div>
+      {summary.planned > 0 && (
+        <div
+          role="progressbar"
+          aria-label={t("week.label")}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={summary.percent}
+          className="mt-3 h-2 overflow-hidden rounded-full bg-border"
+        >
+          <div className="h-full rounded-full bg-linear-to-r from-primary to-(--halo-secondary) transition-all duration-(--duration-slow) motion-reduce:transition-none" style={{ width: `${summary.percent}%` }} />
+        </div>
+      )}
     </section>
   );
 }

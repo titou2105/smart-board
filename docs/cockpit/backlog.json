@@ -928,7 +928,7 @@
       "epic": "E19",
       "title": "Des textes qui disent la même chose partout",
       "size": "S",
-      "status": "todo",
+      "status": "in_progress",
       "story": "En tant qu'utilisateur, je veux des mots simples et constants, afin de comprendre l'app sans vocabulaire technique.",
       "criteria": [
         "L'interface dit « tâche » partout, et « Ajouter » et « Chercher dans mes mails » remplacent « Accepter » et « Relever mes mails ».",

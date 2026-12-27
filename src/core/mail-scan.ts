@@ -13,7 +13,7 @@ export interface MailScanReport {
 }
 
 /**
- * One scan of the mailbox, shared by the "Relever mes mails" button (US-7.2) and the daily scan (US-7.7):
+ * One scan of the mailbox, shared by the "Chercher dans mes mails" button (US-7.2) and the daily scan (US-7.7):
  * reads the emails, sends only the new ones to the assistant, saves one proposal per email that asks for an action.
  */
 export async function scanMailbox(options: {

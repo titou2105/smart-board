@@ -25,6 +25,12 @@ export function addDays(isoDate: string, days: number): string {
   return date.toISOString().slice(0, 10);
 }
 
+/** The first given weekday (0 = Sunday … 6 = Saturday) strictly after a YYYY-MM-DD date. */
+export function nextWeekday(isoDate: string, weekday: number): string {
+  const current = new Date(isoDate + "T00:00:00Z").getUTCDay();
+  return addDays(isoDate, ((weekday - current + 6) % 7) + 1);
+}
+
 function groupOf(dueDate: string, today: string, in7Days: string): DueGroup {
   // YYYY-MM-DD strings compare correctly as plain text.
   if (dueDate < today) return "overdue";
@@ -33,7 +39,7 @@ function groupOf(dueDate: string, today: string, in7Days: string): DueGroup {
   return "later";
 }
 
-/** An urgency worth a badge on the task itself (US-4.2), whatever the view. */
+/** An urgency worth a badge in the task detail (US-4.2); in the list, the group's title says it (US-19.5). */
 export type Urgency = "overdue" | "today";
 
 /** "overdue" or "today" for an unfinished task, null otherwise (a finished task is never urgent). */

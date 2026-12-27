@@ -54,7 +54,8 @@ export default async function HomePage({ params, searchParams }: PageProps<"/[lo
             <Inbox searchParams={searchParams} />
           </Suspense>
         </aside>
-        <div className="min-w-0 lg:col-span-2 lg:row-start-1">
+        {/* No task yet: on a phone, how to add the first one comes before the emails (US-19.5). */}
+        <div className="min-w-0 has-data-empty-list:order-first lg:col-span-2 lg:row-start-1">
           <Suspense fallback={<p className="text-muted-foreground">{t("loading")}</p>}>
             <TaskList searchParams={searchParams} />
           </Suspense>

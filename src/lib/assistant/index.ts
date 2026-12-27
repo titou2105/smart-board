@@ -43,7 +43,7 @@ export function resolveAssistantProvider(env: Record<string, string | undefined>
   return env.DATA_PROVIDER === "supabase" ? "none" : "mock";
 }
 
-/** True when the app may show the "Prepare the card" step (the button is hidden otherwise, D25). */
+/** True when the app may show the "Prepare the task" step (the button is hidden otherwise, D25). */
 export function isAssistantAvailable(): boolean {
   try {
     return resolveAssistantProvider(process.env) !== "none";

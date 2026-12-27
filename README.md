@@ -1,7 +1,7 @@
 # Smart Board
 
-> **Say it, it's sorted.** A to-do board where you describe a task in one sentence, and an assistant asks
-> for whatever is missing (a title, a due date) before filing a complete card.
+> **Say it, it's sorted.** A to-do board where you describe a task in one sentence, and an assistant
+> turns it into a pre-filled task, with whatever is missing (a title, a due date) highlighted for you to complete.
 
 **[Live demo →](https://smart-board-puce.vercel.app)** · no sign-up, sample data, your changes stay in your browser.
 · **[Product cockpit →](https://titou2105.github.io/smart-board/cockpit/)**
@@ -11,8 +11,9 @@
 ## Why
 
 Quick notes like "call the plumber" or "passport" end up as vague, undated lines that nobody acts on.
-Smart Board refuses incomplete tasks: every card has an actionable title and a due date, plus a short description when it helps.
-Instead of a form, an assistant fills the gaps by asking one question at a time.
+Smart Board refuses incomplete tasks: every task has an actionable title and a due date, plus a short description when it helps.
+Instead of an empty form, an assistant pre-fills the task from your sentence: you check what it understood,
+complete what it highlights, and save.
 
 It is a personal side project, built in short evening sessions, to practise building AI-assisted products end to end.
 
@@ -21,8 +22,8 @@ It is a personal side project, built in short evening sessions, to practise buil
 - **Board grouped by due date**: overdue, today, next 7 days, later.
 - **Weekly progress** and **Personal / Work** filters.
 - **Add, edit, start and complete tasks** from the app.
-- **Add a task in one sentence**, from a field that is always in sight: an assistant prepares the card and asks for what is missing.
-- **Tasks found in your emails** (Gmail, read-only): they wait in one line beside your tasks until you accept, edit or reject them.
+- **Add a task in one sentence**, from a field that is always in sight: an assistant pre-fills the task and highlights what is missing.
+- **Tasks found in your emails** (Gmail, read-only): they wait in one line beside your tasks until you add, edit or reject them.
 - **Capture from Claude Code** with the `/tache` command (see below).
 - **Public demo** where each visitor gets their own sandbox, with a Reset button. It only uses sample tasks and emails.
 - **English and French**, following the browser language. **Light and dark** themes.

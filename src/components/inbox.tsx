@@ -18,7 +18,7 @@ const GMAIL_OUTCOMES = { connected: "gmailConnected", cancelled: "gmailCancelled
 /**
  * The inbox (US-7.1): tasks proposed from emails, waiting for the user's approval, in one line to open (US-19.1).
  * Hidden when there is nothing to validate, so the list stays the heart of the screen, unless the emails can be
- * checked from here (US-7.2): then it stays, with its "Relever mes mails" button.
+ * checked from here (US-7.2): then it stays, with its "Chercher dans mes mails" button.
  * What needs the user (Gmail disconnected, outcome of a connection) stays above the line, visible while it is closed.
  */
 export async function Inbox({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
@@ -34,7 +34,7 @@ export async function Inbox({ searchParams }: { searchParams: Promise<Record<str
     return (
       <p role="alert" className="rounded-lg border border-destructive bg-card p-4 text-sm">
         <span className="block font-medium text-destructive">{t("error")}</span>
-        <span className="mt-1 block text-muted-foreground">{(await sourceErrorText(error)).message}</span>
+        <span className="mt-1 block text-muted-foreground">{await sourceErrorText(error)}</span>
       </p>
     );
   }

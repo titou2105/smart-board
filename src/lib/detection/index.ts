@@ -12,7 +12,7 @@ import { createClaudeCodeDetector } from "./claude-code";
 type DetectionEnv = Record<string, string | undefined>;
 
 /**
- * True when "Relever mes mails" may be shown (US-7.2):
+ * True when "Chercher dans mes mails" may be shown (US-7.2):
  * - not on the demo (DATA_PROVIDER=mock): its inbox already is the sample detector's answer;
  * - online (Vercel), only the real thing (US-7.6): the Claude API (Claude Code only runs on the computer, D25)
  *   and Gmail, whose connection is kept in Supabase. No sample emails scanned into a real account;
