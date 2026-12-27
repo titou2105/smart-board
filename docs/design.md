@@ -55,6 +55,7 @@ Interactions retenues : cocher en un geste depuis la liste ; tout le reste (en c
   Même raison pour les champs posés sur une carte (connexion, catégorie d'une proposition) : fond plein `bg-background`.
 - 2026-12-27 — L'accueil passe sur deux colonnes à partir de 1024 px (`lg`) : liste à gauche (deux tiers), bilan et mails à droite.
   En dessous, une seule colonne. Au clavier, les mails passent avant la liste, comme sur téléphone. Pourquoi : les tâches d'abord (D35), et une colonne de côté trop étroite rend les propositions illisibles.
+- 2026-12-27 — Liste vide, sur téléphone : le message d'ajout passe visuellement avant les mails (`order-first`) ; au clavier et au lecteur d'écran, les mails restent lus avant. Pourquoi : la page garde un seul ordre dans le code, et la ligne des mails est courte (US-19.5).
 - 2026-12-27 — Le champ d'ajout est sur fond plein, sans verre, avec l'ombre des éléments flottants. Pourquoi : la liste défile
   dessous sur téléphone. Le message après action se place juste au-dessus.
 
