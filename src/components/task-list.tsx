@@ -71,7 +71,7 @@ function CategoryFilters({ active, t }: { active: CategoryFilter; t: T }) {
           aria-current={filter === active ? "page" : undefined}
           scroll={false}
           className={cn(
-            "inline-flex min-h-11 items-center rounded-md px-4 text-sm font-semibold text-muted-foreground transition focus-visible:outline-2 focus-visible:outline-ring",
+            "inline-flex min-h-11 items-center rounded-md px-4 text-sm font-semibold text-muted-foreground transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
             filter === active ? PRIMARY : "hover:text-foreground",
           )}
         >

@@ -840,7 +840,7 @@
       "epic": "E17",
       "title": "Passer l'app au design « Verre & lumière »",
       "size": "M",
-      "status": "in_progress",
+      "status": "done",
       "story": "En tant que porteur du projet, je veux que l'app suive le design commun actuel, afin d'avoir un portfolio cohérent.",
       "criteria": [
         "Le thème est régénéré avec le design system actuel, en gardant l'accent du projet, et docs/design.md est à jour.",
@@ -849,7 +849,8 @@
         "Les captures du README montrent le nouveau design."
       ],
       "note": "Proposition de l'audit, à valider par Thomas. L'app utilise encore « Calme & précis », remplacé le 2026-11-18 dans le harnais. Plan validé le 2026-12-27 : l'habillage change, pas la structure (US-19.1). Thème régénéré (accent indigo), police Plus Jakarta Sans, src/lib/app-colors.ts aligné. Cartes en verre sans flou ; flou réservé aux éléments flottants (3 couches au plus). Détail et formulaire sur fond plein. Barre de la semaine en dégradé, badges en pilule, lueur sur l'action et le filtre actif. Contrastes à corriger dans l'app (pire endroit du halo) : titre indigo de la boîte de réception (4,21 en clair), titre « En retard » (4,40 en clair), date rouge sur une carte (4,31 en sombre) ; aussi l'orange posé sur le halo (4,02 en clair). Lint : ignorer .claude/** dans eslint.config.mjs, sans supprimer le dossier chore-audit-891828. Connexion vérifiée en local avec une fausse configuration Supabase, sans envoyer de mail. Visuel validé par Thomas le 2026-12-27 sur captures (clair et sombre, 375 px et ordinateur, mode démo) ; accueil, détail et formulaire vérifiés aussi en anglais. Non vérifié : vrai téléphone, message « lien envoyé ».",
-      "issue": "https://github.com/titou2105/smart-board/issues/116"
+      "issue": "https://github.com/titou2105/smart-board/issues/116",
+      "doneAt": "2026-12-27"
     },
     {
       "id": "US-19.1",
