@@ -21,6 +21,9 @@ export const BADGE = "inline-flex items-center rounded-full px-2 py-0.5 text-xs 
 /** Neutral badge (category): the border keeps it visible on glass. */
 export const BADGE_NEUTRAL = "border bg-(--glass-surface-2) text-foreground";
 
+/** Place of the primary action: fixed at the bottom on a phone, above the iPhone's home indicator; in the page elsewhere. */
+export const CAPTURE_BAR = "fixed inset-x-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-10 sm:static";
+
 /** Error message: on its own soft background, because red directly on glass or on the halo is below 4.5:1. */
 export const ERROR_TEXT = "rounded-md bg-danger-soft px-3 py-2 text-sm text-destructive";
 

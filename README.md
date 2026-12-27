@@ -21,8 +21,8 @@ It is a personal side project, built in short evening sessions, to practise buil
 - **Board grouped by due date**: overdue, today, next 7 days, later.
 - **Weekly progress** and **Personal / Work** filters.
 - **Add, edit, start and complete tasks** from the app.
-- **Add a task in one sentence**: an assistant prepares the card and asks for what is missing.
-- **Tasks found in your emails** (Gmail, read-only): they wait in an inbox until you accept, edit or reject them.
+- **Add a task in one sentence**, from a field that is always in sight: an assistant prepares the card and asks for what is missing.
+- **Tasks found in your emails** (Gmail, read-only): they wait in one line beside your tasks until you accept, edit or reject them.
 - **Capture from Claude Code** with the `/tache` command (see below).
 - **Public demo** where each visitor gets their own sandbox, with a Reset button. It only uses sample tasks and emails.
 - **English and French**, following the browser language. **Light and dark** themes.

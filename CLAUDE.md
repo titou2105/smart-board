@@ -32,7 +32,7 @@ l'assistant pose les questions qui manquent (titre, échéance) et range une car
 - `src/core/` — logique métier **pure** (aucun import React/Next) : type `Task`, champs obligatoires,
   `findMissingFields`, interface `TaskAssistant`. Réutilisable telle quelle par la future app mobile.
 - `src/lib/tasks/` — implémentations de `TaskRepository` (`file`, `supabase`, et `demo` : cookie du visiteur) ; `getTaskRepository()`
-  choisit selon `DATA_PROVIDER` (`storage.ts` : même choix pour les scripts). Table : `supabase/schema.sql`. `src/components/task-list.tsx` — vue par échéance (provisoire).
+  choisit selon `DATA_PROVIDER` (`storage.ts` : même choix pour les scripts). Table : `supabase/schema.sql`. `src/components/task-list.tsx` — vue par échéance ; `capture*.tsx` — champ d'ajout de l'accueil ; `inbox*.tsx` — mails à trier.
 - `src/lib/assistant/` — implémentations de l'assistant (`mock`, `claude-code`, `claude`) ; `getTaskAssistant()`
   choisit selon `LLM_PROVIDER`. Côté serveur uniquement.
 - `src/lib/proposals/` — tâches proposées en attente (`file` : `data/proposals.json`, `supabase` : tables `proposals` et `scanned_mails`, `demo` : cookie) ; `getProposalRepository()` (D32).
@@ -65,7 +65,7 @@ Voir `.env.example`. Copier en `.env.local`. Ne jamais commiter `.env.local`.
 ## Où on en est
 2026-12-27 — M3 terminé, sans Yahoo (D33) : US-8.4 et 8.5 passées dans « Après l'horizon ». Relevé automatique des mails chaque matin à 6 h (US-7.7, docs/gmail.md). Audits terminés : technique (PR 105 à 108), fonctionnel et UX (`docs/audit-fonctionnel-ux.md`).
 À contrôler : le premier relevé réel, dans Vercel → Logs (`[daily scan]`). Démo : tâche `scan-mails` à désactiver dans Vercel (sinon un échec 401 par jour, sans effet).
-US-19.2 livrée (message après chaque action, avec « Annuler » ou « Voir » : `src/components/notice.tsx`). US-19.3 livrée (catégorie modifiable sur une tâche et une proposition). US-19.6 livrée (description facultative ; migration Supabase 007 lancée avant la fusion). US-19.4 livrée (l'assistant fictif comprend les dates : `src/lib/assistant/date-phrase.ts`). US-17.4 livrée (design « Verre & lumière » ; classes partagées dans `src/components/styles.ts`, écarts dans `docs/design.md` ; à regarder sur un vrai téléphone). Ensuite : 19.1, 19.5 (EPIC E19). Cap (D34) : pas de nouvelle source avant 2 semaines d'usage réel.
+US-19.2 livrée (message après chaque action, avec « Annuler » ou « Voir » : `src/components/notice.tsx`). US-19.3 livrée (catégorie modifiable sur une tâche et une proposition). US-19.6 livrée (description facultative ; migration Supabase 007 lancée avant la fusion). US-19.4 livrée (l'assistant fictif comprend les dates : `src/lib/assistant/date-phrase.ts`). US-17.4 livrée (design « Verre & lumière » ; classes partagées dans `src/components/styles.ts`, écarts dans `docs/design.md` ; à regarder sur un vrai téléphone). US-19.1 livrée (accueil « Capture d'abord » : champ d'ajout toujours visible, mails repliés en une ligne, deux colonnes sur ordinateur ; clavier d'un vrai iPhone à tester). Ensuite : 19.5 (EPIC E19). Cap (D34) : pas de nouvelle source avant 2 semaines d'usage réel.
 Client Google Web « smart-board en ligne » : 2ᵉ compte Google, projet « My First Project ».
 Blocages : SMTP gratuit Supabase = environ 2 mails par heure. Supabase gratuit se met en pause après 7 jours sans usage. Gmail en mode Test : reconnexion tous les 7 jours.
 

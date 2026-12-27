@@ -6,6 +6,7 @@
   "Home": {
     "title": "Mes tâches",
     "tagline": "Dis-le, c'est rangé.",
+    "aside": "Ma semaine et mes mails",
     "loading": "Chargement de tes tâches…",
     "signOut": "Se déconnecter"
   },
@@ -37,13 +38,15 @@
     "markDone": "Marquer « {title} » comme faite",
     "reopen": "Rouvrir « {title} »",
     "done": "{count, plural, one {# tâche faite} other {# tâches faites}}",
-    "empty": "Aucune tâche pour l'instant. Ajoute la première avec « Ajouter une tâche ».",
+    "empty": "Aucune tâche pour l'instant. Commence par en ajouter une.",
     "emptyFilter": "Rien à faire ici pour ce filtre.",
     "error": "Impossible de charger tes tâches.",
     "errorHint": "La cause est dans le journal du serveur.",
     "open": "Ouvrir « {title} »",
     "add": {
       "button": "Ajouter une tâche",
+      "placeholder": "Dis ta tâche…",
+      "submit": "Ajouter",
       "heading": "Nouvelle tâche"
     }
   },
@@ -136,7 +139,9 @@
     }
   },
   "Inbox": {
-    "heading": "Boîte de réception",
+    "heading": "À trier depuis tes mails",
+    "open": "Voir",
+    "close": "Fermer",
     "intro": "Tâches repérées dans tes mails. Rien n'entre dans ta liste sans ton accord.",
     "from": "Mail de {sender}",
     "openMail": "Voir le mail",

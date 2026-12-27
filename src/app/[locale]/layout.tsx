@@ -3,6 +3,7 @@ import { Plus_Jakarta_Sans } from "next/font/google";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { CaptureDraftProvider } from "@/components/capture-draft";
 import { NoticeProvider, type NoticeLabels } from "@/components/notice";
 import { ThemeProvider } from "@/components/theme-provider";
 import { routing } from "@/i18n/routing";
@@ -66,13 +67,15 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
 
   return (
     // suppressHydrationWarning: next-themes adds the "dark" class before React loads, on purpose.
-    // scroll-pb: on a phone, the focused element never stops behind the fixed "Add a task" bar.
+    // scroll-pb: on a phone, the focused element never stops behind the fixed bar that adds a task.
     // No fixed height on <html>: the halo (background of <body>) would repeat at every screen height.
     <html lang={locale} className={`${jakarta.variable} scroll-pb-[calc(6rem+env(safe-area-inset-bottom))] antialiased sm:scroll-pb-0`} suppressHydrationWarning>
       <body className="flex flex-col">
         <ThemeProvider>
           <NextIntlClientProvider>
-            <NoticeProvider labels={noticeLabels}>{children}</NoticeProvider>
+            <NoticeProvider labels={noticeLabels}>
+              <CaptureDraftProvider>{children}</CaptureDraftProvider>
+            </NoticeProvider>
           </NextIntlClientProvider>
         </ThemeProvider>
       </body>

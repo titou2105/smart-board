@@ -1,9 +1,9 @@
 import { connection } from "next/server";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { senderName, type TaskProposal } from "@/core/proposal";
+import { InboxFold } from "@/components/inbox-fold";
 import { ProposalInbox, type ProposalInboxLabels, type ProposalView } from "@/components/proposal-inbox";
 import { ScanMailsButton, type ScanMailsLabels } from "@/components/scan-mails-button";
-import { SECTION_LABEL } from "@/components/styles";
 import { formLabels } from "@/components/task-list";
 import { readAccessToken } from "@/lib/auth";
 import { authRequired } from "@/lib/auth/session";
@@ -16,9 +16,10 @@ import { canConnectGmailInApp, getGmailTokenStore } from "@/lib/mail/token-store
 const GMAIL_OUTCOMES = { connected: "gmailConnected", cancelled: "gmailCancelled", failed: "gmailFailed" } as const;
 
 /**
- * The inbox (US-7.1): tasks proposed from emails, waiting above the list for the user's approval.
+ * The inbox (US-7.1): tasks proposed from emails, waiting for the user's approval, in one line to open (US-19.1).
  * Hidden when there is nothing to validate, so the list stays the heart of the screen, unless the emails can be
  * checked from here (US-7.2): then it stays, with its "Relever mes mails" button.
+ * What needs the user (Gmail disconnected, outcome of a connection) stays above the line, visible while it is closed.
  */
 export async function Inbox({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   await connection(); // proposals and today's date: render at request time
@@ -99,42 +100,45 @@ export async function Inbox({ searchParams }: { searchParams: Promise<Record<str
     },
   };
 
+  const connectLink = gmail && (
+    // A plain link to a route (not a page) that sends the browser on to Google's page. Not <Link>: it would
+    // prefetch the route, i.e. start a connection behind the user's back.
+    // eslint-disable-next-line @next/next/no-html-link-for-pages
+    <a
+      href="/api/gmail/connect"
+      className="inline-flex min-h-11 items-center justify-center rounded-md px-4 text-sm font-semibold underline underline-offset-4 hover:bg-(--glass-surface-2)"
+    >
+      {gmail.connected ? t("gmailReconnect") : t("gmailConnect")}
+    </a>
+  );
+  // Known to be disconnected: the link goes with the alert, in sight; otherwise it waits inside the line.
+  const mustConnect = gmail?.connected === false;
+
   return (
     <section aria-labelledby="inbox-heading" className="flex flex-col gap-3">
-      <div>
-        <h2 id="inbox-heading" tabIndex={-1} className={SECTION_LABEL}>
-          {t("heading")} · {proposals.length}
-        </h2>
-        <p className="mt-1 text-sm text-muted-foreground">{proposals.length > 0 ? t("intro") : t("emptyIntro")}</p>
-      </div>
-      {canScan && (
-        <div className="flex flex-wrap items-start gap-2">
-          <ScanMailsButton labels={scanLabels} />
-          {gmail && (
-            // A plain link to a route (not a page) that sends the browser on to Google's page. Not <Link>: it would
-            // prefetch the route, i.e. start a connection behind the user's back.
-            // eslint-disable-next-line @next/next/no-html-link-for-pages
-            <a
-              href="/api/gmail/connect"
-              className="inline-flex min-h-11 items-center justify-center rounded-md px-4 text-sm font-semibold underline underline-offset-4 hover:bg-(--glass-surface-2)"
-            >
-              {gmail.connected ? t("gmailReconnect") : t("gmailConnect")}
-            </a>
-          )}
+      {mustConnect && !gmail.outcome && (
+        // The daily scan (US-7.7) runs with nobody watching: say here that it is stopped, not only when it fails.
+        <div className="rounded-lg border border-destructive bg-card p-4 pb-2 text-sm">
+          <p role="alert">{t("gmailDisconnected")}</p>
+          <div className="-ml-4">{connectLink}</div>
         </div>
       )}
-      {gmail?.connected === false && !gmail.outcome && (
-        // The daily scan (US-7.7) runs with nobody watching: say here that it is stopped, not only when it fails.
-        <p role="alert" className="rounded-lg border border-destructive bg-card p-4 text-sm">
-          {t("gmailDisconnected")}
-        </p>
-      )}
       {gmail?.outcome && (
-        <p role={gmail.outcome === "connected" ? "status" : "alert"} className="text-sm text-muted-foreground">
-          {t(GMAIL_OUTCOMES[gmail.outcome])}
-        </p>
+        <div className="text-sm text-muted-foreground">
+          <p role={gmail.outcome === "connected" ? "status" : "alert"}>{t(GMAIL_OUTCOMES[gmail.outcome])}</p>
+          {mustConnect && <div className="-ml-4 text-foreground">{connectLink}</div>}
+        </div>
       )}
-      <ProposalInbox proposals={views} labels={labels} />
+      <InboxFold count={proposals.length} labels={{ heading: t("heading"), open: t("open"), close: t("close") }}>
+        <p className="text-sm text-muted-foreground">{proposals.length > 0 ? t("intro") : t("emptyIntro")}</p>
+        {canScan && (
+          <div className="flex flex-wrap items-start gap-2">
+            <ScanMailsButton labels={scanLabels} />
+            {!mustConnect && connectLink}
+          </div>
+        )}
+        <ProposalInbox proposals={views} labels={labels} />
+      </InboxFold>
     </section>
   );
 }

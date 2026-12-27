@@ -1,5 +1,5 @@
 /**
- * "Where am I this week?" — the weekly summary shown above the list (US-2.5).
+ * "Where am I this week?" — the weekly summary shown under the title or beside the list (US-2.5, US-19.1).
  * Pure TypeScript: "today" is passed in, so it is easy to test and reuse on mobile.
  */
 import { addDays, APP_TIME_ZONE, todayIn } from "./due-groups";

@@ -134,8 +134,8 @@ export function NoticeProvider({ labels, children }: { labels: NoticeLabels; chi
         // Keyboard focus only: a click also leaves the focus on the button, and would keep the message there for good.
         onFocus={(event) => setFocused(event.target.matches(":focus-visible"))}
         onBlur={() => setFocused(false)}
-        // On a phone, above the fixed "Add a task" bar (1rem + min-h-12).
-        className="pointer-events-none fixed inset-x-4 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-20 flex justify-center sm:bottom-6"
+        // On a phone, above the fixed bar that adds a task (1rem + 4rem).
+        className="pointer-events-none fixed inset-x-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-20 flex justify-center sm:bottom-6"
       >
         <div className={shown ? "pointer-events-auto flex w-full max-w-md items-center gap-1 glass rounded-lg py-1 pr-1 pl-4 shadow-float!" : undefined}>
           {/* Always there, even empty: a screen reader only reads what changes inside a region it already knows. */}
