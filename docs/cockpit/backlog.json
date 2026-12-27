@@ -810,7 +810,7 @@
       "epic": "E17",
       "title": "Comprendre quoi faire quand une page échoue ou n'existe pas",
       "size": "S",
-      "status": "todo",
+      "status": "in_progress",
       "story": "En tant qu'utilisateur, je veux une page claire dans ma langue quand l'app échoue ou qu'une adresse n'existe pas, afin de reprendre sans être perdu.",
       "criteria": [
         "Une adresse inconnue affiche une page aux couleurs de l'app, en français ou en anglais, avec un lien vers mes tâches.",
