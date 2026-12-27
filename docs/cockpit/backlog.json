@@ -810,14 +810,15 @@
       "epic": "E17",
       "title": "Comprendre quoi faire quand une page échoue ou n'existe pas",
       "size": "S",
-      "status": "in_progress",
+      "status": "done",
+      "doneAt": "2026-12-27",
       "story": "En tant qu'utilisateur, je veux une page claire dans ma langue quand l'app échoue ou qu'une adresse n'existe pas, afin de reprendre sans être perdu.",
       "criteria": [
         "Une adresse inconnue affiche une page aux couleurs de l'app, en français ou en anglais, avec un lien vers mes tâches.",
         "Une erreur inattendue affiche un message et un bouton « Réessayer », sans détail technique.",
         "Sans réseau, « Se déconnecter » affiche un message au lieu de la page d'erreur par défaut."
       ],
-      "note": "Proposition de l'audit, à valider par Thomas. Aujourd'hui, ce sont les pages par défaut de Next.js, en anglais.",
+      "note": "Proposition de l'audit, validée par Thomas le 27 décembre 2026. Limites acceptées : sans session, une adresse inconnue mène à la connexion ; les adresses avec un point ou sous /api/ gardent la page de Next.js.",
       "issue": "https://github.com/titou2105/smart-board/issues/114"
     },
     {

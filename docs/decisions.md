@@ -174,3 +174,6 @@
   bibliothèque ; seul le mock s'en sert, les vrais assistants laissent Claude lire la phrase. « Vendredi prochain » / « next Friday » =
   le premier vendredi à venir, comme dans le jeu d'évaluation. `12/05` se lit jour/mois. Dans le doute (« chaque lundi », « samedi ou
   dimanche », « du 21 au 24 », date passée depuis moins de 60 jours), aucune date : l'app pose la question. Pourquoi : une date fausse est pire qu'une question.
+- 2026-12-27 — Page introuvable (US-17.2) : la route attrape-tout `[locale]/[...rest]` affiche elle-même le message, sans
+  `notFound()`. Pourquoi : avec `cacheComponents`, `notFound()` envoie un document vide que le navigateur remplit ensuite, et
+  l'écran restait blanc environ 6 secondes. Contrepartie : le code HTTP est 200 et non 404 ; `noindex` écarte ces adresses des moteurs.

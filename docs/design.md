@@ -35,6 +35,7 @@ sans bruit ; ajouter une tâche se fait en une phrase, à une main, sur le tél�
 | **Détail d'une tâche** (feuille montante sur téléphone, panneau latéral sur ordinateur) | Marquer comme faite | Titre, badge « En retard » ou « Aujourd'hui », description, échéance en toutes lettres, statut, catégorie, origine ; actions secondaires « Commencer », « Demain », « Modifier », « Supprimer » | confirmation avant suppression |
 | **Nouvelle tâche** (feuille / panneau) | Préparer la tâche, puis Enregistrer | Une phrase, puis un formulaire pré-rempli : ce qui est déduit est marqué « Déduit, à vérifier », ce qui manque « À compléter » ; « Remplir à la main » reste possible | préparation, champ manquant, erreur de l'assistant |
 | **Connexion** (en ligne seulement) | Recevoir le lien | E-mail | envoi, lien envoyé, adresse invalide, lien expiré |
+| **Page introuvable** et **page d'erreur** (US-17.2 ; même mise en page que la connexion) | Voir mes tâches ; Réessayer | Ce qui s'est passé et quoi faire, sans détail technique | clair, sombre |
 
 Interactions retenues : cocher en un geste depuis la liste ; tout le reste (en cours, reporter, modifier) depuis le détail.
 
