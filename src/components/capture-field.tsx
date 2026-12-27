@@ -27,7 +27,7 @@ export function CaptureField({ openHref, labels }: { openHref: string; labels: C
     // The sheet gives the focus back to where it was. On the field, a phone's keyboard would stay open
     // and hide the "Tâche ajoutée" message.
     buttonRef.current?.focus();
-    if (sentence.trim()) requestLaunch();
+    requestLaunch(sentence.trim() !== "");
     router.push(openHref, { scroll: false });
   }
 

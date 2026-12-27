@@ -9,8 +9,8 @@ import { createContext, useContext, useMemo, useRef, useState } from "react";
 interface CaptureDraft {
   sentence: string;
   setSentence: (sentence: string) => void;
-  /** "Ajouter" was pressed with a sentence: the sheet that opens next asks the assistant right away. */
-  requestLaunch: () => void;
+  /** Set at each press on "Ajouter": with a sentence, the sheet that opens next asks the assistant right away. */
+  requestLaunch: (requested: boolean) => void;
   /** True once per request, so reopening the sheet (Back, Forward) never calls the assistant by itself. */
   takeLaunch: () => boolean;
 }
@@ -31,8 +31,8 @@ export function CaptureDraftProvider({ children }: { children: React.ReactNode }
     () => ({
       sentence,
       setSentence,
-      requestLaunch: () => {
-        launchRequested.current = true;
+      requestLaunch: (requested: boolean) => {
+        launchRequested.current = requested;
       },
       takeLaunch: () => {
         const requested = launchRequested.current;

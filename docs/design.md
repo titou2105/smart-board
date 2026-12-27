@@ -54,7 +54,7 @@ Interactions retenues : cocher en un geste depuis la liste ; tout le reste (en c
 - 2026-12-27 — Détail et formulaire sont sur fond plein, sans verre. Pourquoi : ce sont des textes à lire et des champs à remplir.
   Même raison pour les champs posés sur une carte (connexion, catégorie d'une proposition) : fond plein `bg-background`.
 - 2026-12-27 — L'accueil passe sur deux colonnes à partir de 1024 px (`lg`) : liste à gauche (deux tiers), bilan et mails à droite.
-  En dessous, une seule colonne. Pourquoi : les tâches d'abord (D35), et une colonne de côté trop étroite rend les propositions illisibles.
+  En dessous, une seule colonne. Au clavier, les mails passent avant la liste, comme sur téléphone. Pourquoi : les tâches d'abord (D35), et une colonne de côté trop étroite rend les propositions illisibles.
 - 2026-12-27 — Le champ d'ajout est sur fond plein, sans verre, avec l'ombre des éléments flottants. Pourquoi : la liste défile
   dessous sur téléphone. Le message après action se place juste au-dessus.
 
