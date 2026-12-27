@@ -8,7 +8,16 @@
     "tagline": "Dis-le, c'est rangé.",
     "aside": "Ma semaine et mes mails",
     "loading": "Chargement de tes tâches…",
-    "signOut": "Se déconnecter"
+    "signOut": "Se déconnecter",
+    "signOutFailed": "La déconnexion n'a pas marché. Vérifie ta connexion internet, puis réessaie."
+  },
+  "MessagePage": {
+    "notFoundTitle": "Cette page n'existe pas",
+    "notFoundText": "L'adresse est peut-être incomplète, ou la page a été retirée.",
+    "toTasks": "Voir mes tâches",
+    "errorTitle": "Cette page n'a pas pu s'afficher",
+    "errorText": "Réessaie. Si ça ne suffit pas, reviens un peu plus tard.",
+    "retry": "Réessayer"
   },
   "Tasks": {
     "groups": {
