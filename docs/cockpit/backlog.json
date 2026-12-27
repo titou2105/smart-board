@@ -857,7 +857,7 @@
       "epic": "E19",
       "title": "Voir mes tâches dès l'ouverture",
       "size": "M",
-      "status": "todo",
+      "status": "in_progress",
       "story": "En tant que Thomas, je veux que l'accueil montre d'abord mes tâches et le champ d'ajout, afin de faire le point en un coup d'œil.",
       "criteria": [
         "À 375 × 812 px, avec 5 propositions en attente, la première tâche est visible sans défiler.",
@@ -869,7 +869,7 @@
         "Sans assistant (LLM_PROVIDER=none), le champ d'ajout est remplacé par un bouton qui ouvre le formulaire.",
         "Vérifié en français et en anglais, en clair et en sombre, à 375 px et sur ordinateur."
       ],
-      "note": "Issue de l'audit fonctionnel et UX du 2026-12-25. Direction A (D35), maquette : docs/design/atelier-accueil.html. À faire après l'US-17.4.",
+      "note": "Issue de l'audit fonctionnel et UX du 2026-12-25. Direction A (D35), maquette : docs/design/atelier-accueil.html. À faire après l'US-17.4. Plan validé par Thomas le 2026-12-27 (vaut pour tout le cycle, jusqu'à la fusion). Téléphone, de haut en bas : titre avec le bilan de la semaine en une ligne (à la place du slogan), alerte Gmail avec son lien « Connecter Gmail », ligne « À trier depuis tes mails » (nombre, Voir / Fermer), filtre, tâches, champ fixe en bas. Ordinateur : champ en haut, tâches à gauche, bilan et mails à droite ; une colonne sur écran moyen. Vrai champ de saisie : « Ajouter » ouvre la feuille (?new=1) et lance l'assistant ; champ vide, la feuille actuelle s'ouvre avec « Remplir à la main ». La phrase ne passe jamais par l'URL. Mails repliés au départ partout ; le relevé est dans la ligne, présente à 0 proposition si le relevé est disponible. Textes : seulement ceux que l'écran impose (dont la liste vide), le reste à l'US-19.5. Attention : le message après action (notice.tsx) se place au-dessus de la barre du bas, et le focus revient sur #inbox-heading. À mettre à jour : docs/design.md et captures du README. Non vérifiable ici : clavier d'un vrai iPhone avec le champ fixe.",
       "issue": "https://github.com/titou2105/smart-board/issues/119"
     },
     {
