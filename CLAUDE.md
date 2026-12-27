@@ -65,7 +65,8 @@ Voir `.env.example`. Copier en `.env.local`. Ne jamais commiter `.env.local`.
 ## Où on en est
 2026-12-27 — M3 terminé, sans Yahoo (D33) : US-8.4 et 8.5 passées dans « Après l'horizon ». Relevé automatique des mails chaque matin à 6 h (US-7.7, docs/gmail.md). Audits terminés : technique (PR 105 à 108), fonctionnel et UX (`docs/audit-fonctionnel-ux.md`).
 À contrôler : le premier relevé réel, dans Vercel → Logs (`[daily scan]`). Démo : tâche `scan-mails` à désactiver dans Vercel (sinon un échec 401 par jour, sans effet).
-US-19.2 livrée (message après chaque action, avec « Annuler » ou « Voir » : `src/components/notice.tsx`). US-19.3 livrée (catégorie modifiable sur une tâche et une proposition). US-19.6 livrée (description facultative ; migration Supabase 007 lancée avant la fusion). US-19.4 livrée (l'assistant fictif comprend les dates : `src/lib/assistant/date-phrase.ts`). US-17.4 livrée (design « Verre & lumière » ; classes partagées dans `src/components/styles.ts`, écarts dans `docs/design.md` ; à regarder sur un vrai téléphone). US-19.1 livrée (accueil « Capture d'abord » : champ d'ajout toujours visible, mails repliés en une ligne, deux colonnes sur ordinateur ; clavier d'un vrai iPhone à tester). Ensuite : 19.5 (EPIC E19). Cap (D34) : pas de nouvelle source avant 2 semaines d'usage réel.
+EPIC E19 livrée en entier (US-19.1 à 19.6), dernière : US-19.5 (textes accordés ; les erreurs disent quoi faire, leur cause est dans le terminal ou Vercel → Logs). À tester sur un vrai iPhone : design et clavier avec le champ fixe.
+Ensuite : utiliser l'app 2 semaines pour de vrai. Aucune nouvelle source avant (D34).
 Client Google Web « smart-board en ligne » : 2ᵉ compte Google, projet « My First Project ».
 Blocages : SMTP gratuit Supabase = environ 2 mails par heure. Supabase gratuit se met en pause après 7 jours sans usage. Gmail en mode Test : reconnexion tous les 7 jours.
 

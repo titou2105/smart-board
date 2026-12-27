@@ -928,7 +928,8 @@
       "epic": "E19",
       "title": "Des textes qui disent la même chose partout",
       "size": "S",
-      "status": "in_progress",
+      "status": "done",
+      "doneAt": "2026-12-27",
       "story": "En tant qu'utilisateur, je veux des mots simples et constants, afin de comprendre l'app sans vocabulaire technique.",
       "criteria": [
         "L'interface dit « tâche » partout, et « Ajouter » et « Chercher dans mes mails » remplacent « Accepter » et « Relever mes mails ».",
@@ -938,7 +939,7 @@
         "Dans la liste, le badge « En retard » ou « Aujourd'hui » n'est plus répété sous le groupe du même nom (remplace ce point de l'US-4.2 ; le détail garde le badge), et le bilan n'affiche plus « 0 / 0 ».",
         "Dans la démo, la date du mail fictif du dentiste est cohérente avec son texte, quel que soit le jour."
       ],
-      "note": "Issue de l'audit fonctionnel et UX du 2026-12-25. Section Contenu et constats mineurs.",
+      "note": "Issue de l'audit fonctionnel et UX du 2026-12-25. Section Contenu et constats mineurs. Livré : bilan « Rien de prévu cette semaine » ; dates de Claire et de l'école accordées aussi à leur mail ; la cause de chaque échec est écrite dans les journaux. Conséquence acceptée : un fichier de tâches cassé ne se diagnostique plus à l'écran, mais dans le terminal ou Vercel → Logs.",
       "issue": "https://github.com/titou2105/smart-board/issues/123"
     },
     {
