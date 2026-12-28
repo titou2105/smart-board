@@ -826,7 +826,8 @@
       "epic": "E17",
       "title": "Voir quand mes mails ont été relevés pour la dernière fois",
       "size": "S",
-      "status": "in_progress",
+      "status": "done",
+      "doneAt": "2026-12-28",
       "story": "En tant que Thomas, je veux voir la date et le résultat du dernier relevé automatique, afin de savoir qu'il marche sans ouvrir les journaux de Vercel.",
       "criteria": [
         "La boîte de réception affiche la date et l'heure du dernier relevé réussi, à l'heure de Paris.",

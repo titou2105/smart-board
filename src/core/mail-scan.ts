@@ -1,3 +1,4 @@
+import { APP_TIME_ZONE } from "./due-groups";
 import type { MailReader } from "./mail";
 import { buildProposalsFromMails, selectUnscannedMails, type MailTaskDetector } from "./mail-detection";
 import type { ProposalRepository } from "./proposal";
@@ -36,4 +37,37 @@ export async function scanMailbox(options: {
     mails.map((mail) => mail.id),
   );
   return { read: recent.length, analysed: mails.length, added };
+}
+
+/** The last successful daily scan (US-17.3): a date and numbers, never an email's content. */
+export interface LastMailScan extends MailScanReport {
+  /** ISO date and time. */
+  scannedAt: string;
+}
+
+/** Where the last successful daily scan is kept, one per account. */
+export interface MailScanLog {
+  /** null when no scan was saved yet. */
+  load(): Promise<LastMailScan | null>;
+  /** Replaces the previous one. */
+  save(scan: LastMailScan): Promise<void>;
+}
+
+/** The scan runs once a day: beyond a day and a half, one was missed. */
+export const STALE_SCAN_HOURS = 36;
+
+export function isScanStale(scannedAt: string, now: Date): boolean {
+  return now.getTime() - new Date(scannedAt).getTime() > STALE_SCAN_HOURS * 3_600_000;
+}
+
+/** "lundi 28 décembre à 06:03", always at Paris time: the servers run in UTC. */
+export function scanDateLabel(scannedAt: string, locale: string): string {
+  return new Intl.DateTimeFormat(locale, {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: APP_TIME_ZONE,
+  }).format(new Date(scannedAt));
 }

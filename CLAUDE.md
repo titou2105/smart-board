@@ -63,7 +63,7 @@ Voir `.env.example`. Copier en `.env.local`. Ne jamais commiter `.env.local`.
   puis vérifier avec `npm run lock:check`.
 
 ## Où on en est
-2026-12-28 — M3 terminé, sans Yahoo (D33). US-17.3 en cours, branche `us-17.3-dernier-releve` : plan validé, dans la note de l'US (backlog). Rien n'est codé. Prochaine étape : construire, sans redemander de validation.
+2026-12-28 — M3 terminé, sans Yahoo (D33). US-17.3 livrée (dernier relevé affiché dans la boîte, migration 008) : tout le backlog planifié est fait. À contrôler le lendemain de la mise en ligne, après 6 h 15 : la date du relevé s'affiche dans la boîte.
 Relevé automatique contrôlé dans Vercel → Schedules : terminé chaque matin du 25 au 28 décembre (échec le 24). Démo : tâche `scan-mails` à désactiver dans Vercel (sinon un échec 401 par jour, sans effet).
 À tester sur un vrai iPhone : design et clavier avec le champ fixe. Ensuite : utiliser l'app 2 semaines, aucune nouvelle source avant (D34).
 Client Google Web « smart-board en ligne » : 2ᵉ compte Google, projet « My First Project ».

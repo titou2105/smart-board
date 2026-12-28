@@ -1,5 +1,6 @@
 import { connection } from "next/server";
-import { getFormatter, getTranslations } from "next-intl/server";
+import { getFormatter, getLocale, getTranslations } from "next-intl/server";
+import { isScanStale, scanDateLabel, STALE_SCAN_HOURS, type LastMailScan } from "@/core/mail-scan";
 import { senderName, type TaskProposal } from "@/core/proposal";
 import { InboxFold } from "@/components/inbox-fold";
 import { ProposalInbox, type ProposalInboxLabels, type ProposalView } from "@/components/proposal-inbox";
@@ -10,7 +11,7 @@ import { authRequired } from "@/lib/auth/session";
 import { isMailScanAvailable } from "@/lib/detection";
 import { getProposalRepository } from "@/lib/proposals";
 import { sourceErrorText } from "@/lib/source-error";
-import { canConnectGmailInApp, getGmailTokenStore } from "@/lib/mail/token-store";
+import { canConnectGmailInApp, getGmailTokenStore, getMailScanLog } from "@/lib/mail/token-store";
 
 /** The message shown after coming back from Google's page (US-7.6): /?gmail=connected, cancelled or failed. */
 const GMAIL_OUTCOMES = { connected: "gmailConnected", cancelled: "gmailCancelled", failed: "gmailFailed" } as const;
@@ -19,7 +20,7 @@ const GMAIL_OUTCOMES = { connected: "gmailConnected", cancelled: "gmailCancelled
  * The inbox (US-7.1): tasks proposed from emails, waiting for the user's approval, in one line to open (US-19.1).
  * Hidden when there is nothing to validate, so the list stays the heart of the screen, unless the emails can be
  * checked from here (US-7.2): then it stays, with its "Chercher dans mes mails" button.
- * What needs the user (Gmail disconnected, outcome of a connection) stays above the line, visible while it is closed.
+ * What needs the user (Gmail disconnected, daily scan stopped, outcome of a connection) stays above the line, visible while it is closed.
  */
 export async function Inbox({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   await connection(); // proposals and today's date: render at request time
@@ -42,7 +43,9 @@ export async function Inbox({ searchParams }: { searchParams: Promise<Record<str
   if (proposals.length === 0 && !canScan) return null;
   // Online, Gmail is (re)connected from here instead of a terminal (US-7.6).
   const connectInApp = canScan && canConnectGmailInApp();
-  const gmail = connectInApp ? await gmailState(searchParams) : null;
+  // The daily scan only exists there too: nothing is said about it on the demo or with the local file.
+  const [gmail, lastScan] = connectInApp ? await Promise.all([gmailState(searchParams), loadLastScan()]) : [null, undefined];
+  const lastScanDate = lastScan ? scanDateLabel(lastScan.scannedAt, await getLocale()) : "";
 
   const format = await getFormatter();
   const views: ProposalView[] = proposals.map((proposal) => ({
@@ -113,6 +116,8 @@ export async function Inbox({ searchParams }: { searchParams: Promise<Record<str
   );
   // Known to be disconnected: the link goes with the alert, in sight; otherwise it waits inside the line.
   const mustConnect = gmail?.connected === false;
+  // Gmail disconnected already explains it: one alert is enough.
+  const scanStopped = !mustConnect && lastScan != null && isScanStale(lastScan.scannedAt, new Date());
 
   return (
     <section aria-labelledby="inbox-heading" className="flex flex-col gap-3">
@@ -129,8 +134,20 @@ export async function Inbox({ searchParams }: { searchParams: Promise<Record<str
           {mustConnect && <div className="-ml-4 text-foreground">{connectLink}</div>}
         </div>
       )}
+      {scanStopped && (
+        <p role="alert" className="rounded-lg border border-destructive bg-card p-4 text-sm">
+          {t("lastScanStale", { hours: STALE_SCAN_HOURS, date: lastScanDate })}
+        </p>
+      )}
       <InboxFold count={proposals.length} labels={{ heading: t("heading"), open: t("open"), close: t("close") }}>
         <p className="text-sm text-muted-foreground">{proposals.length > 0 ? t("intro") : t("emptyIntro")}</p>
+        {lastScan !== undefined && (
+          <p className="text-sm text-muted-foreground">
+            {lastScan
+              ? t("lastScan", { date: lastScanDate, read: lastScan.read, analysed: lastScan.analysed, added: lastScan.added })
+              : t("lastScanNone")}
+          </p>
+        )}
         {canScan && (
           <div className="flex flex-wrap items-start gap-2">
             <ScanMailsButton labels={scanLabels} />
@@ -160,4 +177,15 @@ async function gmailState(searchParams: Promise<Record<string, string | string[]
     console.error("[gmail state]", error instanceof Error ? error.message : error);
   }
   return { connected, outcome };
+}
+
+/** The last daily scan (US-17.3): null when none was saved yet, undefined when unknown, and then nothing is said. */
+async function loadLastScan(): Promise<LastMailScan | null | undefined> {
+  try {
+    return await getMailScanLog().load();
+  } catch (error) {
+    // Table missing (migration 008 not run) or Supabase unreachable: the inbox works as before.
+    console.error("[last scan]", error instanceof Error ? error.message : error);
+    return undefined;
+  }
 }

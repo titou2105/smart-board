@@ -2,7 +2,7 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import { APP_TIME_ZONE, todayIn } from "@/core/due-groups";
 import { MailAccessError, type MailReader } from "@/core/mail";
 import type { MailTaskDetector } from "@/core/mail-detection";
-import { scanMailbox, type MailScanReport } from "@/core/mail-scan";
+import { scanMailbox, type MailScanLog, type MailScanReport } from "@/core/mail-scan";
 import type { ProposalRepository } from "@/core/proposal";
 import { createSupabaseUsageCounter } from "@/lib/assistant/usage";
 import { getMailTaskDetector, isMailScanAvailable } from "@/lib/detection";
@@ -10,6 +10,7 @@ import { createSupabaseProposalRepository } from "@/lib/proposals/supabase-repos
 import { readSupabaseConfig } from "@/lib/tasks/supabase-table";
 import type { GmailTokenStore } from "./gmail-auth";
 import { getMailReader } from "./index";
+import { createSupabaseScanLog } from "./supabase-scan-log";
 import { createSupabaseTokenStore } from "./supabase-token-store";
 
 /**
@@ -40,6 +41,7 @@ export interface DailyScanParts {
   proposals: ProposalRepository;
   detector: MailTaskDetector;
   tokenStore: GmailTokenStore;
+  scanLog: MailScanLog;
 }
 
 /**
@@ -66,6 +68,7 @@ function ownerParts(env: Env, now: Date): DailyScanParts {
     // The locale only matters to the sample detector (local tests).
     detector: getMailTaskDetector(todayIn(APP_TIME_ZONE, now), "fr", env, createSupabaseUsageCounter(config)),
     tokenStore,
+    scanLog: createSupabaseScanLog(config),
   };
 }
 
@@ -76,10 +79,12 @@ export async function runDailyScan(
 ): Promise<DailyScanResult> {
   // Online accounts only: never the demo, nor the local file.
   if (env.DATA_PROVIDER !== "supabase" || !isMailScanAvailable(env)) return { status: "unavailable" };
-  const { tokenStore, ...parts } = buildParts(env, now);
+  const { tokenStore, scanLog, ...parts } = buildParts(env, now);
   const before = await tokenStore.load();
   try {
-    return { status: "done", ...(await scanMailbox({ ...parts, now, unreadOnly: true })) };
+    const report = await scanMailbox({ ...parts, now, unreadOnly: true });
+    await rememberScan(scanLog, report, now);
+    return { status: "done", ...report };
   } catch (error) {
     if (!(error instanceof MailAccessError)) throw error;
     // Google cut the connection (7 days in Testing): forget the dead token, so the app shows it at the next visit.
@@ -87,5 +92,14 @@ export async function runDailyScan(
     const current = await tokenStore.load();
     if (current?.refreshToken === before?.refreshToken) await tokenStore.clear();
     return { status: "mailDisconnected" };
+  }
+}
+
+/** Saves the date and the numbers shown in the inbox (US-17.3). The scan itself worked: a failure here only goes to the logs. */
+async function rememberScan(scanLog: MailScanLog, report: MailScanReport, now: Date): Promise<void> {
+  try {
+    await scanLog.save({ scannedAt: now.toISOString(), ...report });
+  } catch (error) {
+    console.error("[daily scan] result not saved:", error instanceof Error ? error.message : error);
   }
 }

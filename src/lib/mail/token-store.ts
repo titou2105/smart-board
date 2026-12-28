@@ -1,6 +1,8 @@
 import { readAccessToken } from "@/lib/auth";
+import type { MailScanLog } from "@/core/mail-scan";
 import { readSupabaseUserConfig } from "@/lib/tasks/supabase-table";
 import { DEFAULT_GMAIL_TOKEN_FILE, createFileTokenStore, type GmailTokenStore } from "./gmail-auth";
+import { createSupabaseScanLog } from "./supabase-scan-log";
 import { createSupabaseTokenStore } from "./supabase-token-store";
 
 type Env = Record<string, string | undefined>;
@@ -22,4 +24,9 @@ export function getGmailTokenStore(env: Env = process.env): GmailTokenStore {
  */
 export function canConnectGmailInApp(env: Env = process.env): boolean {
   return env.DATA_PROVIDER === "supabase" && env.MAIL_PROVIDER === "gmail";
+}
+
+/** The signed-in user's last daily scan (US-17.3). Real online tasks only: the scan does not run elsewhere. */
+export function getMailScanLog(env: Env = process.env): MailScanLog {
+  return createSupabaseScanLog(readSupabaseUserConfig(env, readAccessToken));
 }

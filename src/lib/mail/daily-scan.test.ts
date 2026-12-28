@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { MailAccessError } from "@/core/mail";
+import type { LastMailScan } from "@/core/mail-scan";
 import type { TaskProposal } from "@/core/proposal";
 import { isCronRequest, runDailyScan, withFreshAccess, type DailyScanParts } from "./daily-scan";
 import type { GmailToken } from "./gmail-auth";
@@ -14,6 +15,7 @@ const online = { DATA_PROVIDER: "supabase", VERCEL: "1", LLM_PROVIDER: "claude",
 function fakeParts(overrides: Partial<DailyScanParts> = {}) {
   const saved: TaskProposal[] = [];
   const scanned: string[] = [];
+  const remembered: LastMailScan[] = [];
   const parts = {
     reader: createMockMailReader(() => NOW),
     proposals: {
@@ -29,9 +31,10 @@ function fakeParts(overrides: Partial<DailyScanParts> = {}) {
     },
     detector: { detect: vi.fn(async () => [{ mailId: "m03", title: "Payer la facture", description: "84,20 €.", dueDate: "" }]) },
     tokenStore: { load: async (): Promise<GmailToken | null> => token, save: async () => {}, clear: vi.fn(async () => {}) },
+    scanLog: { load: async () => null, save: async (scan: LastMailScan) => void remembered.push(scan) },
     ...overrides,
   };
-  return { parts, saved, scanned };
+  return { parts, saved, scanned, remembered };
 }
 
 describe("isCronRequest (US-7.7)", () => {
@@ -62,14 +65,33 @@ describe("runDailyScan (US-7.7)", () => {
     expect(parts.detector.detect).toHaveBeenCalledTimes(1);
   });
 
+  it("remembers the date and the numbers of a successful scan, nothing from the emails (US-17.3)", async () => {
+    const { parts, remembered } = fakeParts();
+    await runDailyScan(online, NOW, () => parts);
+    expect(remembered).toEqual([{ scannedAt: NOW.toISOString(), read: 18, analysed: 18, added: 1 }]);
+  });
+
+  it("still succeeds when its result cannot be saved, e.g. table missing (US-17.3)", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    const save = async () => {
+      throw new Error("table absente");
+    };
+    const { parts, saved } = fakeParts({ scanLog: { load: async () => null, save } });
+    expect(await runDailyScan(online, NOW, () => parts)).toMatchObject({ status: "done", added: 1 });
+    expect(saved).toHaveLength(1);
+    expect(log).toHaveBeenCalledTimes(1);
+    log.mockRestore();
+  });
+
   it("forgets the dead Gmail connection, so the app shows it", async () => {
     const reader = {
       listRecent: async () => {
         throw new MailAccessError("connexion expirée");
       },
     };
-    const { parts } = fakeParts({ reader });
+    const { parts, remembered } = fakeParts({ reader });
     expect(await runDailyScan(online, NOW, () => parts)).toEqual({ status: "mailDisconnected" });
+    expect(remembered).toEqual([]);
     expect(parts.tokenStore.clear).toHaveBeenCalledTimes(1);
     expect(parts.detector.detect).not.toHaveBeenCalled();
   });
@@ -99,10 +121,11 @@ describe("runDailyScan (US-7.7)", () => {
         throw new Error("API en panne");
       },
     };
-    const { parts, scanned } = fakeParts({ detector });
+    const { parts, scanned, remembered } = fakeParts({ detector });
     await expect(runDailyScan(online, NOW, () => parts)).rejects.toThrow(/en panne/);
     expect(parts.tokenStore.clear).not.toHaveBeenCalled();
     expect(scanned).toEqual([]);
+    expect(remembered).toEqual([]);
   });
 
   it("does nothing on the demo, with the local file, or without the paid assistant", async () => {
