@@ -3,7 +3,7 @@
   "project": {
     "name": "Smart Board",
     "tagline": "« Dis-le, c'est rangé. » Une to-do où l'assistant te pose les questions qui manquent.",
-    "updatedAt": "2026-12-28"
+    "updatedAt": "2026-12-29"
   },
   "milestones": [
     {
@@ -795,14 +795,14 @@
       "epic": "E17",
       "title": "Accepter une proposition sans jamais créer de doublon",
       "size": "S",
-      "status": "todo",
+      "status": "in_progress",
       "story": "En tant que Thomas, je veux qu'une proposition acceptée deux fois ne crée qu'une tâche, afin de garder une liste juste.",
       "criteria": [
         "Étant donné la même proposition ouverte dans deux onglets, quand je l'accepte dans les deux, alors une seule tâche existe.",
         "Étant donné une tâche créée mais une proposition restée dans la boîte (panne au milieu), quand je l'accepte à nouveau, alors aucune seconde tâche n'est créée et la proposition disparaît.",
         "Les deux cas sont couverts par un test automatique."
       ],
-      "note": "Proposition de l'audit, à valider par Thomas. Aujourd'hui, la tâche est ajoutée puis la proposition retirée, en deux étapes séparées. Peut demander une migration Supabase (contrainte d'unicité), à lancer par Thomas.",
+      "note": "Proposition de l'audit, validée par Thomas le 29 décembre 2026. Aujourd'hui, la tâche est ajoutée puis la proposition retirée, en deux étapes séparées. Sans migration Supabase : l'identifiant de la tâche vient de la proposition.",
       "issue": "https://github.com/titou2105/smart-board/issues/113"
     },
     {
