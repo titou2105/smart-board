@@ -93,6 +93,8 @@ Bon à savoir :
   401 : rien n'est lu ni écrit, mais un échec s'affiche chaque jour dans l'historique. Pour l'éviter, désactive la tâche
   `scan-mails` dans le projet Vercel de la démo.
 - Un relevé raté n'est pas relancé : les mails encore non lus sont repris le lendemain.
+- **Le dernier relevé réussi** (date, heure de Paris, nombres) s'affiche dans la boîte « À trier depuis tes mails ». Plus de
+  36 heures sans succès : un avertissement s'affiche au-dessus. « Chercher dans mes mails » ne compte pas (US-17.3).
 - Le résultat est dans Vercel → **Logs**, ligne `[daily scan]` : un statut et des nombres, jamais le contenu d'un mail.
 
 ## Couper l'accès (US-8.3)

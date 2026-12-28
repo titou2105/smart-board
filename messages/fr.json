@@ -184,6 +184,9 @@
       "mailDisconnected": "Gmail n'est pas connecté, ou sa connexion a expiré. Reconnecte-le sur cet ordinateur, puis réessaie.",
       "mailReconnect": "Ta connexion Gmail a expiré (ou n'est pas faite). Clique sur « Reconnecter Gmail », puis réessaie."
     },
+    "lastScan": "Dernier relevé automatique réussi : {date}. {read, plural, one {# mail non lu trouvé} other {# mails non lus trouvés}}, {analysed, plural, one {# analysé} other {# analysés}}, {added, plural, one {# tâche proposée} other {# tâches proposées}}.",
+    "lastScanNone": "Aucun relevé automatique enregistré pour l'instant.",
+    "lastScanStale": "Aucun relevé automatique de tes mails n'a réussi depuis plus de {hours} heures. Dernier réussi : {date}. En attendant le prochain, utilise « Chercher dans mes mails ».",
     "gmailConnect": "Connecter Gmail",
     "gmailReconnect": "Reconnecter Gmail",
     "gmailDisconnected": "Gmail n'est pas connecté : l'app ne cherche plus de tâches dans tes mails chaque jour. Clique sur « Connecter Gmail » pour reprendre.",

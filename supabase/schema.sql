@@ -38,3 +38,4 @@ grant select, insert, update, delete on public.tasks to authenticated, service_r
 -- Gmail connection for the online app (US-7.6): see supabase/migrations/005-gmail-tokens.sql, to run as well.
 -- Daily email scan (US-7.7): see supabase/migrations/006-daily-scan.sql, to run as well.
 -- Optional description of the proposals (US-19.6): see supabase/migrations/007-optional-description.sql, to run as well.
+-- Last successful daily scan (US-17.3): see supabase/migrations/008-mail-scans.sql, to run as well.

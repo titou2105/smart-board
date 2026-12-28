@@ -29,7 +29,9 @@ Lance ensuite, de la même façon, les autres fichiers de `supabase/migrations/`
 - [`006-daily-scan.sql`](../supabase/migrations/006-daily-scan.sql) : une fonction qui compte l'appel payant du relevé
   automatique (US-7.7). Aucune table ne change ;
 - [`007-optional-description.sql`](../supabase/migrations/007-optional-description.sql) : la description devient facultative
-  (US-19.6). Aucune tâche ne change. Vérifie : le résultat affiche une seule ligne, `proposals_description_check`.
+  (US-19.6). Aucune tâche ne change. Vérifie : le résultat affiche une seule ligne, `proposals_description_check` ;
+- [`008-mail-scans.sql`](../supabase/migrations/008-mail-scans.sql) : la date et les nombres du dernier relevé automatique
+  réussi (US-17.3). Vérifie : le résultat affiche une seule ligne, `mail_scans` et `true`.
 
 ## 3. Copier l'adresse et les clés dans `.env.local`
 1. **Project Settings** → **Data API** (ou le bouton **Connect**) : copie l'**URL** du projet (`https://….supabase.co`).

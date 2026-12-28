@@ -177,3 +177,7 @@
 - 2026-12-27 — Page introuvable (US-17.2) : la route attrape-tout `[locale]/[...rest]` affiche elle-même le message, sans
   `notFound()`. Pourquoi : avec `cacheComponents`, `notFound()` envoie un document vide que le navigateur remplit ensuite, et
   l'écran restait blanc environ 6 secondes. Contrepartie : le code HTTP est 200 et non 404 ; `noindex` écarte ces adresses des moteurs.
+- 2026-12-28 — Dernier relevé (US-17.3) : table `mail_scans` (migration 008), une ligne par compte, remplacée à chaque relevé
+  automatique réussi : une date et des nombres. L'utilisateur la lit, seule la clé secrète l'écrit. Un échec
+  d'enregistrement ou une table absente va dans les logs, sans gêner le relevé ni la boîte. Pourquoi : pas d'historique à
+  garder (Vercel l'a), et un relevé réussi ne doit pas passer pour raté à cause de son compte rendu.
