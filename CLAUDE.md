@@ -63,7 +63,7 @@ Voir `.env.example`. Copier en `.env.local`. Ne jamais commiter `.env.local`.
   puis vérifier avec `npm run lock:check`.
 
 ## Où on en est
-2026-12-28 — M3 terminé, sans Yahoo (D33). US-17.3 codée et testée sur `us-17.3-dernier-releve`. Reste, dans l'ordre : Thomas lance `supabase/migrations/008-mail-scans.sql` dans Supabase et dit « fait », mettre cette ligne à jour, CI verte, fusion. Le lendemain après 6 h 15 : contrôler que la date du relevé s'affiche dans la boîte.
+2026-12-28 — M3 terminé, sans Yahoo (D33). US-17.3 livrée, migration 008 lancée : tout le backlog planifié est fait. À contrôler le 29 décembre après 6 h 15 : la date du relevé s'affiche dans la boîte « À trier depuis tes mails ».
 Relevé automatique contrôlé dans Vercel → Schedules : terminé chaque matin du 25 au 28 décembre (échec le 24). Démo : tâche `scan-mails` à désactiver dans Vercel (sinon un échec 401 par jour, sans effet).
 À tester sur un vrai iPhone : design et clavier avec le champ fixe. Ensuite : utiliser l'app 2 semaines, aucune nouvelle source avant (D34).
 Client Google Web « smart-board en ligne » : 2ᵉ compte Google, projet « My First Project ».
