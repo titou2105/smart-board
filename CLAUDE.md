@@ -63,10 +63,9 @@ Voir `.env.example`. Copier en `.env.local`. Ne jamais commiter `.env.local`.
   puis vérifier avec `npm run lock:check`.
 
 ## Où on en est
-2026-12-27 — M3 terminé, sans Yahoo (D33) : US-8.4 et 8.5 passées dans « Après l'horizon ». Relevé automatique des mails chaque matin à 6 h (US-7.7, docs/gmail.md). Audits terminés : technique (PR 105 à 108), fonctionnel et UX (`docs/audit-fonctionnel-ux.md`).
-À contrôler : le premier relevé réel, dans Vercel → Logs (`[daily scan]`). Démo : tâche `scan-mails` à désactiver dans Vercel (sinon un échec 401 par jour, sans effet).
-EPIC E19 livrée en entier (US-19.1 à 19.6), puis US-17.2 (page introuvable, page d'erreur, déconnexion sans réseau). À tester sur un vrai iPhone : design et clavier avec le champ fixe.
-Ensuite : utiliser l'app 2 semaines pour de vrai. Aucune nouvelle source avant (D34).
+2026-12-28 — M3 terminé, sans Yahoo (D33). US-17.3 en cours, branche `us-17.3-dernier-releve` : plan validé, dans la note de l'US (backlog). Rien n'est codé. Prochaine étape : construire, sans redemander de validation.
+Relevé automatique contrôlé dans Vercel → Schedules : terminé chaque matin du 25 au 28 décembre (échec le 24). Démo : tâche `scan-mails` à désactiver dans Vercel (sinon un échec 401 par jour, sans effet).
+À tester sur un vrai iPhone : design et clavier avec le champ fixe. Ensuite : utiliser l'app 2 semaines, aucune nouvelle source avant (D34).
 Client Google Web « smart-board en ligne » : 2ᵉ compte Google, projet « My First Project ».
 Blocages : SMTP gratuit Supabase = environ 2 mails par heure. Supabase gratuit se met en pause après 7 jours sans usage. Gmail en mode Test : reconnexion tous les 7 jours.
 

@@ -3,7 +3,7 @@
   "project": {
     "name": "Smart Board",
     "tagline": "« Dis-le, c'est rangé. » Une to-do où l'assistant te pose les questions qui manquent.",
-    "updatedAt": "2026-12-27"
+    "updatedAt": "2026-12-28"
   },
   "milestones": [
     {
@@ -826,14 +826,14 @@
       "epic": "E17",
       "title": "Voir quand mes mails ont été relevés pour la dernière fois",
       "size": "S",
-      "status": "todo",
+      "status": "in_progress",
       "story": "En tant que Thomas, je veux voir la date et le résultat du dernier relevé automatique, afin de savoir qu'il marche sans ouvrir les journaux de Vercel.",
       "criteria": [
         "La boîte de réception affiche la date et l'heure du dernier relevé réussi, à l'heure de Paris.",
         "Si le dernier relevé réussi date de plus de 36 heures, un avertissement le dit.",
         "Seuls la date et des nombres sont enregistrés, jamais un contenu de mail."
       ],
-      "note": "Proposition de l'audit, à valider par Thomas. La déconnexion de Gmail est déjà signalée (US-7.6), pas un relevé qui échoue ou ne part pas. Demande une migration Supabase, à lancer par Thomas.",
+      "note": "Validée par Thomas le 2026-12-28, avec ce plan. Migration 008-mail-scans.sql : table mail_scans, une ligne par compte (date, mails lus, analysés, proposés) ; lecture de sa ligne par l'utilisateur, écriture par le serveur seul (service_role). Enregistrée par runDailyScan à la fin d'un relevé réussi ; un échec d'enregistrement va dans les logs sans faire échouer le relevé. Seul le relevé automatique compte, pas le bouton « Chercher dans mes mails ». Affichage (en, fr, heure de Paris) dans la boîte ouverte, date et nombres ; avertissement au-dessus de la boîte après plus de 36 h, sauf si l'alerte Gmail déconnecté est déjà là. Aucune ligne : phrase neutre. Table absente : l'app marche comme avant. Rien sur la démo ni en local. Tests : 36 h, heure de Paris, table absente, aucun contenu de mail ; essai de l'écran avec une fausse base. SQL à donner à Thomas avant la fusion. Contrôle du 2026-12-28 dans Vercel > Schedules : terminé du 25 au 28 décembre, échec le 24 (cause inconnue).",
       "issue": "https://github.com/titou2105/smart-board/issues/115"
     },
     {
