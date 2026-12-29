@@ -1,5 +1,5 @@
 import { TaskSourceError, type TaskRepository } from "@/core/task-repository";
-import { addTasks, deleteTask, updateTask, validateTaskFile, CURRENT_SCHEMA_VERSION, type TaskFile } from "@/core/task-file";
+import { addTaskOnce, addTasks, deleteTask, updateTask, validateTaskFile, CURRENT_SCHEMA_VERSION, type TaskFile } from "@/core/task-file";
 import type { Task } from "@/core/task";
 
 /**
@@ -9,6 +9,8 @@ import type { Task } from "@/core/task";
 export interface TaskTable {
   listAll(): Promise<Task[]>;
   insert(tasks: Task[]): Promise<void>;
+  /** Inserts the task unless its id is taken (the database decides, so two requests at once are safe). False if it was. */
+  insertIfAbsent(task: Task): Promise<boolean>;
   replace(task: Task): Promise<void>;
   remove(id: string): Promise<void>;
 }
@@ -42,6 +44,16 @@ export function createSupabaseRepository(table: TaskTable): TaskRepository {
       if (!result.ok) throw new TaskSourceError("La tâche n'a pas été ajoutée.", result.errors);
       await table.insert(result.added);
       return result.added[0];
+    },
+
+    async addOnce(id, input) {
+      const result = addTaskOnce(await load(), id, input, new Date());
+      if (!result.ok) throw new TaskSourceError("La tâche n'a pas été ajoutée.", result.errors);
+      if (!result.created || (await table.insertIfAbsent(result.task))) return result.task;
+      // Another tab added it since we read the list: that one is kept.
+      const winner = (await load()).tasks.find((task) => task.id === id);
+      if (!winner) throw new TaskSourceError("La tâche n'a pas été ajoutée.", [`La tâche « ${id} » vient d'être supprimée.`]);
+      return winner;
     },
 
     async delete(id) {

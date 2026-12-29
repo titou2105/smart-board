@@ -1,7 +1,7 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
 import { TaskSourceError, type TaskRepository } from "@/core/task-repository";
-import { addTasks, deleteTask, emptyTaskFile, updateTask, validateTaskFile, type TaskFile } from "@/core/task-file";
+import { addTaskOnce, addTasks, deleteTask, emptyTaskFile, updateTask, validateTaskFile, type TaskFile } from "@/core/task-file";
 
 /**
  * Reads and updates the tasks written by /tache in data/tasks.json (server side only).
@@ -52,6 +52,13 @@ export function createFileRepository(path: string): TaskRepository {
       if (!result.ok) throw new TaskSourceError("La tâche n'a pas été ajoutée.", result.errors);
       await save(result.file);
       return result.added[0];
+    },
+
+    async addOnce(id, input) {
+      const result = addTaskOnce(await load(), id, input, new Date());
+      if (!result.ok) throw new TaskSourceError("La tâche n'a pas été ajoutée.", result.errors);
+      if (result.created) await save(result.file);
+      return result.task;
     },
 
     async delete(id) {

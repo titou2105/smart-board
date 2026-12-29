@@ -185,6 +185,15 @@ export function createSupabaseTable(config: SupabaseConfig, fetchFn: typeof fetc
       if (tasks.length === 0) return;
       await call("", { method: "POST", body: JSON.stringify(tasks.map(toInsertedRow)) });
     },
+    async insertIfAbsent(task) {
+      // Same as the proposals: the primary key (user_id, id) makes Postgres skip a row already there; only a new one comes back.
+      const response = await call(
+        "?on_conflict=user_id,id&select=id",
+        { method: "POST", body: JSON.stringify([toInsertedRow(task)]) },
+        "resolution=ignore-duplicates,return=representation",
+      );
+      return ((await response.json()) as unknown[]).length > 0;
+    },
     async replace(task) {
       const { id, ...fields } = toRow(task);
       await call(byId(id), { method: "PATCH", body: JSON.stringify(fields) });

@@ -1,4 +1,4 @@
-import { addTasks, CURRENT_SCHEMA_VERSION, deleteTask, updateTask, type TaskFile } from "@/core/task-file";
+import { addTaskOnce, addTasks, CURRENT_SCHEMA_VERSION, deleteTask, updateTask, type TaskFile } from "@/core/task-file";
 import { TaskSourceError, type TaskRepository } from "@/core/task-repository";
 import type { Locale } from "@/i18n/routing";
 import { buildSampleTasks } from "@/mocks/tasks";
@@ -56,6 +56,15 @@ export function createDemoRepository(
       if (!result.ok) throw new TaskSourceError("La tâche n'a pas été ajoutée.", result.errors);
       await save(result.file);
       return result.added[0];
+    },
+    async addOnce(id, input) {
+      const file = await load();
+      const result = addTaskOnce(file, id, input, new Date());
+      if (!result.ok) throw new TaskSourceError("La tâche n'a pas été ajoutée.", result.errors);
+      if (!result.created) return result.task; // nothing to write: works even when the demo is full
+      if (file.tasks.length >= DEMO_MAX_TASKS) throw new DemoFullError();
+      await save(result.file);
+      return result.task;
     },
     async delete(id) {
       const result = deleteTask(await load(), id);
