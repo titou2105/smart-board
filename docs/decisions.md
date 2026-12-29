@@ -181,3 +181,7 @@
   automatique réussi : une date et des nombres. L'utilisateur la lit, seule la clé secrète l'écrit. Un échec
   d'enregistrement ou une table absente va dans les logs, sans gêner le relevé ni la boîte. Pourquoi : pas d'historique à
   garder (Vercel l'a), et un relevé réussi ne doit pas passer pour raté à cause de son compte rendu.
+- 2026-12-29 — Acceptation sans doublon (US-17.1) : l'identifiant de la tâche vient de la proposition (`t-mail-…`), et
+  `addOnce` renvoie la tâche déjà là au lieu d'en créer une autre. Dans Supabase, la clé primaire (`user_id`, `id`) tranche
+  entre deux onglets simultanés. La tâche existante n'est jamais modifiée par une seconde acceptation, même avec d'autres
+  valeurs. Pourquoi : pas de transaction ni de migration, et chaque étape peut être rejouée sans risque.

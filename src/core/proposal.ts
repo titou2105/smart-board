@@ -31,7 +31,7 @@ export interface TaskProposal {
 
 /**
  * Where proposals wait (D32): a local file or Supabase for Thomas, the visitor's cookie for the demo.
- * Accepting is "add the task, then remove the proposal"; rejecting is only "remove the proposal".
+ * Accepting is "add the task, then remove the proposal" (accept-proposal.ts); rejecting is only "remove the proposal".
  */
 export interface ProposalRepository {
   /** Proposals still waiting, oldest email first. Throws a TaskSourceError if the source is broken. */

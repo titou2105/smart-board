@@ -12,6 +12,11 @@ export interface TaskRepository {
   update(id: string, changes: TaskChanges): Promise<Task>;
   /** Creates one task (id, status "todo" and timestamps are filled in). Throws a TaskSourceError if it is incomplete. */
   add(input: NewTaskInput): Promise<Task>;
+  /**
+   * Creates one task under the given id, or returns the one already there, untouched (US-17.1).
+   * Asking twice, even at the same time, never creates two tasks.
+   */
+  addOnce(id: string, input: NewTaskInput): Promise<Task>;
   /** Removes one task for good (US-4.1). Throws a TaskSourceError if the id is unknown. */
   delete(id: string): Promise<void>;
 }

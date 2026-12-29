@@ -106,6 +106,21 @@ function nextId(existingIds: Set<string>, day: string): string {
   return prefix + counter;
 }
 
+function buildTask(id: string, input: NewTaskInput, timestamp: string): Task {
+  const task: Task = {
+    id,
+    title: input.title.trim(),
+    description: input.description?.trim() ?? "",
+    dueDate: input.dueDate.trim(),
+    status: "todo",
+    source: input.source ?? "claude-code",
+    createdAt: timestamp,
+    updatedAt: timestamp,
+  };
+  if (input.category?.trim()) task.category = input.category.trim();
+  return task;
+}
+
 /**
  * Adds new tasks to a file, without mutating it.
  * The code handles the mechanical part (id, status, timestamps); the caller only
@@ -124,23 +139,30 @@ export function addTasks(file: TaskFile, inputs: NewTaskInput[], now: Date): Add
   const added: Task[] = inputs.map((input) => {
     const id = nextId(existingIds, day);
     existingIds.add(id);
-    const task: Task = {
-      id,
-      title: input.title.trim(),
-      description: input.description?.trim() ?? "",
-      dueDate: input.dueDate.trim(),
-      status: "todo",
-      source: input.source ?? "claude-code",
-      createdAt: timestamp,
-      updatedAt: timestamp,
-    };
-    if (input.category?.trim()) task.category = input.category.trim();
-    return task;
+    return buildTask(id, input, timestamp);
   });
 
   // Final safety net: the whole file must still be valid after the addition.
   const result = validateTaskFile({ ...file, tasks: [...file.tasks, ...added] });
   return result.ok ? { ok: true, file: result.file, added } : result;
+}
+
+export type AddTaskOnceResult = { ok: true; file: TaskFile; task: Task; created: boolean } | { ok: false; errors: string[] };
+
+/**
+ * Adds one task under an id chosen by the caller, without mutating the file (US-17.1).
+ * If that id is already there, the task is left exactly as it is: the same request made twice adds one task.
+ */
+export function addTaskOnce(file: TaskFile, id: string, input: NewTaskInput, now: Date): AddTaskOnceResult {
+  const existing = file.tasks.find((task) => task.id === id);
+  if (existing) return { ok: true, file, task: existing, created: false };
+
+  const missing = findMissingFields(input);
+  if (missing.length > 0) return { ok: false, errors: missing.map((field) => `nouvelle tâche : « ${field} » manquant ou invalide.`) };
+
+  const task = buildTask(id, input, now.toISOString());
+  const result = validateTaskFile({ ...file, tasks: [...file.tasks, task] });
+  return result.ok ? { ok: true, file: result.file, task, created: true } : result;
 }
 
 /** Fields that can be changed on an existing task (id, source and creation date never change). An empty category removes it (US-19.3). */

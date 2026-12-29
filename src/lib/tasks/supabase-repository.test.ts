@@ -28,6 +28,12 @@ function memoryTable(initial: Task[] = []) {
       for (const task of tasks) rows.set(task.id, task);
       writes.push(...tasks.map((task) => `insert ${task.id}`));
     },
+    async insertIfAbsent(task) {
+      if (rows.has(task.id)) return false;
+      rows.set(task.id, task);
+      writes.push(`insert ${task.id}`);
+      return true;
+    },
     async replace(task) {
       rows.set(task.id, task);
       writes.push(`replace ${task.id}`);
@@ -165,6 +171,17 @@ describe("createSupabaseTable, user access (app)", () => {
     const fetchFn = vi.fn(async () => new Response(null, { status: 201 }));
     await createSupabaseTable(readSupabaseUserConfig(userEnv, async () => "user-jwt"), fetchFn).insert([sample]);
     expect(JSON.parse(String(lastCall(fetchFn).init.body))[0]).not.toHaveProperty("user_id");
+  });
+
+  it("lets the database skip a task already there (US-17.1)", async () => {
+    const answers = ['[{"id":"t-mail-m01"}]', "[]"];
+    const fetchFn = vi.fn(async () => new Response(answers.shift(), { status: 201 }));
+    const table = createSupabaseTable(readSupabaseUserConfig(userEnv, async () => "user-jwt"), fetchFn);
+    expect(await table.insertIfAbsent({ ...sample, id: "t-mail-m01" })).toBe(true);
+    expect(await table.insertIfAbsent({ ...sample, id: "t-mail-m01" })).toBe(false);
+    const { url, headers } = lastCall(fetchFn);
+    expect(url).toBe("https://demo.supabase.co/rest/v1/tasks?on_conflict=user_id,id&select=id");
+    expect(headers.Prefer).toBe("resolution=ignore-duplicates,return=representation");
   });
 
   it("asks to sign in when there is no token or it is refused", async () => {

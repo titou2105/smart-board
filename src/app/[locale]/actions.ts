@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { classifyAssistantError, type AssistantFailure, type AssistantTurn } from "@/core/assistant";
 import { addDays, APP_TIME_ZONE, canPostponeToTomorrow, todayIn } from "@/core/due-groups";
-import { proposalToTask } from "@/core/proposal";
+import { acceptProposalOnce } from "@/core/accept-proposal";
 import { isIsoDate, isTaskCategory, TASK_STATUSES, type TaskCategory, type TaskDraft, type TaskSource, type TaskStatus } from "@/core/task";
 import type { TaskChanges } from "@/core/task-file";
 import { hasFieldErrors, validateTaskFields, type TaskFieldErrors } from "@/core/task-validation";
@@ -208,28 +208,21 @@ export async function deleteTask(id: string): Promise<{ ok: boolean }> {
 type AcceptResult = { ok: true; task: SavedTask } | { ok: false; demoFull?: boolean };
 
 /**
- * Accepts a proposal from the inbox (US-7.1): adds the task (source "mail"), then removes the proposal.
+ * Accepts a proposal from the inbox (US-7.1), never adding its task twice (US-17.1, see acceptProposalOnce).
  * The proposal is read again here, by its id: the browser never sends the proposed values themselves.
  */
 async function acceptWith(id: string, edits: TaskDraft & { category?: TaskCategory }): Promise<AcceptResult> {
   if (typeof id !== "string" || !id.trim()) return { ok: false };
-  const proposals = getProposalRepository();
   let task: SavedTask;
   try {
-    const proposal = (await proposals.list()).find((candidate) => candidate.id === id);
-    const input = proposal && proposalToTask(proposal, edits);
-    if (!input) return { ok: false };
-    const { id: taskId, category } = await getTaskRepository().add(input);
-    task = { id: taskId, category };
+    const accepted = await acceptProposalOnce(getTaskRepository(), getProposalRepository(), id, edits);
+    if (!accepted) return { ok: false };
+    // The task is saved: only the proposal stays in the inbox, and accepting it again finishes the job.
+    if (accepted.removeError) logSourceError("inbox", accepted.removeError);
+    task = { id: accepted.task.id, category: accepted.task.category };
   } catch (error) {
     logSourceError("inbox", error);
     return { ok: false, demoFull: error instanceof DemoFullError };
-  }
-  try {
-    await proposals.remove(id);
-  } catch (error) {
-    // The task is saved: only the proposal stays in the inbox, and the user can reject it.
-    logSourceError("inbox", error);
   }
   refresh();
   return { ok: true, task };
