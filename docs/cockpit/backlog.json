@@ -795,7 +795,8 @@
       "epic": "E17",
       "title": "Accepter une proposition sans jamais créer de doublon",
       "size": "S",
-      "status": "in_progress",
+      "status": "done",
+      "doneAt": "2026-12-29",
       "story": "En tant que Thomas, je veux qu'une proposition acceptée deux fois ne crée qu'une tâche, afin de garder une liste juste.",
       "criteria": [
         "Étant donné la même proposition ouverte dans deux onglets, quand je l'accepte dans les deux, alors une seule tâche existe.",
